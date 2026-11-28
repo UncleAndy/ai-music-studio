@@ -78,7 +78,7 @@ metadata (title, artist, album, ISRC, cover); several formats in one go; presets
    presets for the chain; rendering on the backend so preview and file sound the same.
 3. **Output menu** with all formats, sample rates, dither, metadata, batch.
 4. **Assistant** (analysis and proposals, reference match), editing functions.
-5. **VST3 host:** finish `packages/vst-bridge` (today only two header files), real plugin scan with name, maker,
+5. **VST3 host:** (`packages/plugin-host`, the old `vst-bridge` stub is gone) real plugin scan with name, maker,
    category, Settings → Plugins list with ticks, plugin windows, plugins in the Mastering chain and in the Studio
    (track inserts, master). Ship oXygen and ZL Limiter as optional plugins.
 6. **Album assembly** and DDP.

@@ -74,6 +74,40 @@ export function setupCrashLog(): void {
   process.on('unhandledRejection', (e) => logCrash('main', `unhandledRejection: ${(e as Error)?.stack ?? String(e)}`))
 }
 
+// ── crash detection ───────────────────────────────────────────────────────
+// While the app runs, a small file "session.lock" exists; a clean end removes it. A file that is still there at the
+// next start means the app was closed unexpectedly (crash, killed, power loss). The page then offers to prepare a
+// report. Only the installed app does this: while developing, the process is stopped all the time.
+export type PendingCrash = { kind: 'closed' | 'page'; version: string; when: string; detail?: string }
+let pendingCrash: PendingCrash | null = null
+const logsDir = (): string => join(app.getPath('userData'), 'logs')
+const lockPath = (): string => join(logsDir(), 'session.lock')
+const neverAskPath = (): string => join(logsDir(), 'crash-prompt.off')
+
+export function endSession(): void {
+  try { unlinkSync(lockPath()) } catch { /* not there */ }
+}
+
+export function startSessionWatch(): void {
+  if (!app.isPackaged) return
+  try {
+    mkdirSync(logsDir(), { recursive: true })
+    if (existsSync(lockPath())) {
+      const old = JSON.parse(readFileSync(lockPath(), 'utf-8')) as { version?: string; started?: string }
+      pendingCrash = { kind: 'closed', version: String(old.version ?? '?'), when: String(old.started ?? '') }
+      logCrash('main', `the last session (v${pendingCrash.version}, started ${pendingCrash.when}) did not end cleanly`)
+    }
+    writeFileSync(lockPath(), JSON.stringify({ version: app.getVersion(), started: new Date().toISOString() }))
+  } catch { /* read-only profile: no crash detection */ }
+  app.on('will-quit', endSession)
+}
+
+// the page stopped (blank window): it is loaded again, then it can offer the report
+export function noteRendererGone(reason: string): void {
+  logCrash('main', `the page stopped: ${reason}`)
+  if (app.isPackaged) pendingCrash = { kind: 'page', version: app.getVersion(), when: new Date().toISOString(), detail: reason }
+}
+
 function win(e: IpcMainInvokeEvent): BrowserWindow | null {
   return BrowserWindow.fromWebContents(e.sender)
 }
@@ -188,6 +222,18 @@ export function registerFileHandlers(): void {
     return r.filePath
   })
   ipcMain.handle('app:open-feedback', () => { void shell.openExternal(FEEDBACK_URL) })
+  // crash report: the page asks at its start whether the last run ended badly, and the user decides
+  ipcMain.handle('crash:status', () => (existsSync(neverAskPath()) ? null : pendingCrash))
+  ipcMain.handle('crash:dismiss', (_, never: boolean) => {
+    pendingCrash = null
+    if (never) { try { mkdirSync(logsDir(), { recursive: true }); writeFileSync(neverAskPath(), new Date().toISOString()) } catch { /* stays asking */ } }
+  })
+  // opens the prepared GitHub issue in the browser: only our own "new issue" page, nothing else
+  ipcMain.handle('app:open-issue', (_, url: string) => {
+    if (typeof url !== 'string' || url.length > 8000 || !url.startsWith(FEEDBACK_URL + '?')) return false
+    void shell.openExternal(url)
+    return true
+  })
   ipcMain.handle('app:show-crash-log', () => { shell.showItemInFolder(crashLogPath()) })
   ipcMain.handle('app:basename', (_, p: string) => basename(p))
 }

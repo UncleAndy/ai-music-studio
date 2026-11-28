@@ -3,6 +3,7 @@ import { api } from '../../lib/api'
 import { useProjectStore } from '../../stores/project.store'
 import { copyText } from '../../lib/clipboard'
 import { diagIsOn, flushDiag, setDiag } from '../../lib/diagLog'
+import { fitIssueUrl, issueTitle, redactPaths } from '../../lib/issueReport'
 import { tr } from '../../i18n/tr'
 
 // Collects what a developer needs to understand a problem. Nothing is sent anywhere: the user copies it.
@@ -37,18 +38,36 @@ export async function buildReport(note: string): Promise<string> {
     '== Backend log (end) ==',
     log
   ]
-  return lines.join('\n')
+  return redactPaths(lines.join('\n'))
+}
+
+// Prepares a GitHub issue: the full report goes to the clipboard, the browser opens the "new issue" page with the
+// start and the end of it filled in. The user reads it and decides to press Submit. Nothing is sent by the app.
+export async function prepareIssue(note: string, kind: 'problem' | 'crash'): Promise<{ copied: boolean; cut: boolean; opened: boolean }> {
+  const report = await buildReport(note)
+  const { url, cut } = fitIssueUrl(issueTitle(note, kind, __APP_VERSION__), report)
+  const copied = await copyText(report)
+  const opened = await window.api.feedback.openIssue(url)
+  return { copied, cut, opened }
 }
 
 export function FeedbackButton(): React.ReactElement {
   const [open, setOpen] = useState(false)
   const [note, setNote] = useState('')
-  const [state, setState] = useState<'idle' | 'busy' | 'copied' | 'failed'>('idle')
+  const [state, setState] = useState<'idle' | 'busy' | 'copied' | 'failed' | 'issue'>('idle')
 
   const copy = async (): Promise<void> => {
     setState('busy')
     try {
       setState((await copyText(await buildReport(note))) ? 'copied' : 'failed')
+    } catch { setState('failed') }
+  }
+
+  const toGithub = async (): Promise<void> => {
+    setState('busy')
+    try {
+      const r = await prepareIssue(note, 'problem')
+      setState(r.opened ? 'issue' : 'failed')
     } catch { setState('failed') }
   }
 
@@ -71,11 +90,13 @@ export function FeedbackButton(): React.ReactElement {
               <button className="btn btn-primary" disabled={state === 'busy'} onClick={() => void copy()}>
                 {state === 'busy' ? tr('Preparing…') : tr('Copy report')}
               </button>
+              <button className="btn btn-primary" disabled={state === 'busy'} onClick={() => void toGithub()} title={tr('Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.')}>{tr('Report on GitHub')}</button>
               <button className="btn btn-ghost" onClick={() => void window.api.feedback.openIssues()}>{tr('Open GitHub issues')}</button>
               <button className="btn btn-ghost" onClick={() => void window.api.feedback.showCrashLog()}>{tr('Show error log')}</button>
               <span style={{ flex: 1 }} />
               <button className="btn btn-ghost" onClick={() => setOpen(false)}>{tr('Close')}</button>
             </div>
+            {state === 'issue' && <div style={{ color: 'var(--green)', fontSize: 12 }}>{tr('GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.')}</div>}
             {state === 'copied' && <div style={{ color: 'var(--green)', fontSize: 12 }}>{tr('Copied. Paste it into the issue (Ctrl+V).')}</div>}
             {state === 'failed' && <div style={{ color: 'var(--red)', fontSize: 12 }}>{tr('Could not copy to the clipboard.')}</div>}
             <DiagSection note={note} />

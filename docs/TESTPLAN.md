@@ -1045,3 +1045,19 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 |---|---|---|---|---|---|
 | 73.1 | Create: ACE-Step v1 (3.5B) wählen, einen kurzen Song erzeugen (NVIDIA, neue PyTorch-Version) | Der Song wird fertig und liegt in den Takes; kein Fehler „TorchCodec is required“ | | Braucht einen PC mit ACE-Step v1 (Nutzer aus Issue #171) | 1.0.1 |
 | 73.2 | Nur ACE-Step 1.5 installiert (ohne v1): Create zum ersten Mal öffnen | Das Modell steht auf ACE-Step 1.5, nicht auf „Engine not installed“ | | | 1.0.1 |
+
+## 74. Neu in 1.0.2: Problem auf GitHub melden, Absturz-Abfrage
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 74.1 | Unten rechts **Feedback**: Es gibt jetzt **Auf GitHub melden** (blau) neben **Bericht kopieren** | Beide Knöpfe da, Layout sauber | | | 1.0.2 |
+| 74.2 | Etwas in das Textfeld schreiben, **Auf GitHub melden** | Der Browser öffnet „New issue“ von pierrecinema/ai-music-studio mit Titel = erste Zeile, Text mit Systemdaten, Engine-Status, Fehlerzeilen; grüner Hinweis in der App; **nichts** wird ohne „Submit“ gesendet | | | 1.0.2 |
+| 74.3 | In GitHub **Strg+V** in das Textfeld (vorher leeren) | Der ganze Bericht ist da (Zwischenablage) | | | 1.0.2 |
+| 74.4 | Im Bericht nach dem Windows-Benutzernamen suchen (`C:\Users\…`) | Überall `C:\Users\<user>`, kein echter Name | | | 1.0.2 |
+| 74.5 | Ohne Text im Feld melden | Titel „Problem report (v1.0.2)“ | | | 1.0.2 |
+| 74.6 | App im Task-Manager beenden (Task beenden), neu starten | Frage „Die App wurde beim letzten Mal unerwartet beendet“ mit **Bericht vorbereiten**, **Jetzt nicht**, „Nicht mehr fragen“ | | Nur installierte App | 1.0.2 |
+| 74.7 | **Bericht vorbereiten** | Browser öffnet das vorbereitete Issue (Titel „Crash report (v1.0.2)“), Hinweis „GitHub ist geöffnet…“, **Schließen** | | | 1.0.2 |
+| 74.8 | Normal beenden und neu starten | Keine Frage | | | 1.0.2 |
+| 74.9 | Wieder abbrechen (74.6), **Nicht mehr fragen** anhaken, **Jetzt nicht**; noch einmal abbrechen und neu starten | Die Frage kommt nicht mehr | | | 1.0.2 |
+| 74.10 | Update-Neustart (neue Version) | Danach keine Absturz-Frage | | | 1.0.2 |
+| 74.11 | Alle Sprachen: Texte des Dialogs | Übersetzt | | | 1.0.2 |

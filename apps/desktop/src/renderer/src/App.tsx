@@ -30,6 +30,7 @@ import { BeatMatchCard } from './beatmatch/BeatMatchCard'
 import { QuantizeDialog } from './edit/GridControls'
 import { AskTextDialog } from './components/common/AskText'
 import { FeedbackButton } from './components/common/Feedback'
+import { CrashPrompt } from './components/common/CrashPrompt'
 import { Mastering } from './components/mastering/Mastering'
 import { KaraokeExport } from './components/karaoke/KaraokeExport'
 import { watchHostDevice } from './audio/output'
@@ -267,6 +268,7 @@ export default function App(): React.ReactElement {
       <QuantizeDialog />
       <AskTextDialog />
       <CloseGuard />
+      <CrashPrompt />
     </div>
   )
 }
