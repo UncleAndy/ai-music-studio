@@ -2262,5 +2262,15 @@
  "More options": "Plus d'options",
  "Result": "Résultat",
  "Sure": "Fiabilité",
- "1 suggestion": "1 suggestion"
+ "1 suggestion": "1 suggestion",
+ "Don't ask again": "Ne plus demander",
+ "GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.": "GitHub est ouvert dans votre navigateur. Lisez le texte et appuyez sur « Submit ». Le rapport complet est aussi dans le presse-papiers (Ctrl+V) si le texte est coupé.",
+ "GitHub is open in your browser. Read the text, add what you did before, and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut. Thank you!": "GitHub est ouvert dans votre navigateur. Lisez le texte, ajoutez ce que vous avez fait avant, et appuyez sur « Submit ». Le rapport complet est aussi dans le presse-papiers (Ctrl+V) si le texte est coupé. Merci !",
+ "Not now": "Pas maintenant",
+ "Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.": "Ouvre GitHub dans votre navigateur avec le rapport prérempli. Vous le lisez et appuyez sur « Submit » ; rien n'est envoyé sans vous.",
+ "Prepare report": "Préparer le rapport",
+ "Report on GitHub": "Signaler sur GitHub",
+ "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Désolé (version {v}). Votre projet a été sauvegardé automatiquement. Voulez-vous signaler le problème ? Le navigateur ouvre un ticket GitHub prérempli avec les données de votre système, l'état des moteurs et les dernières lignes d'erreur. Vous le lisez et décidez d'appuyer ou non sur « Submit » : l'application n'envoie rien d'elle-même. Votre nom d'utilisateur Windows est retiré des chemins de fichiers.",
+ "The app closed unexpectedly last time": "L'application s'est fermée de façon inattendue la dernière fois",
+ "The window stopped working": "La fenêtre a cessé de fonctionner"
 }

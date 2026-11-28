@@ -157,6 +157,9 @@ declare global {
         crashTail: () => Promise<string>
         openIssues: () => Promise<void>
         showCrashLog: () => Promise<void>
+        crashStatus: () => Promise<{ kind: 'closed' | 'page'; version: string; when: string; detail?: string } | null>
+        crashDismiss: (never: boolean) => Promise<void>
+        openIssue: (url: string) => Promise<boolean>
       }
       diag: {
         get: () => Promise<boolean>

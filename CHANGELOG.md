@@ -3,6 +3,18 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.2
+
+### New
+
+- **Report a problem on GitHub in two clicks:** *Feedback → Report on GitHub* opens GitHub in your browser with a prepared issue (your description, system details, engine status, the latest errors). The full report is also copied to the clipboard in case the text in the browser is cut. You read it and press Submit; the app sends nothing by itself.
+- **Crash report after a crash:** if the app closed unexpectedly or the window stopped working, the next start asks whether to prepare such a report (with "Don't ask again"). Only the installed app does this.
+- **Privacy:** your Windows user name is removed from file paths in every report (also in the copied one).
+
+### Cleaned up
+
+- Removed the unfinished VST3 Bridge package from the source code (it never shipped). The VST host in the app is not affected.
+
 ## 1.0.1
 
 ### Fixed

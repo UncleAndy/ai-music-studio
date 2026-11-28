@@ -18,6 +18,7 @@ import { minMax } from '../src/renderer/src/audio/wave'
 import { applyDeltas, lowShare, roleOf, suggest as mixSuggest, type TrackStat } from '../src/renderer/src/audio/mixAssist'
 import { buildMultiBank } from '../src/renderer/src/audio/soundbank'
 import { cleanPlugins } from '../src/renderer/src/lib/pluginList'
+import { fitIssueUrl, issueTitle, redactPaths } from '../src/renderer/src/lib/issueReport'
 import { adjustChain, albumFileName, planLoudness, planTone, toneOf } from '../src/renderer/src/audio/master/album'
 import { defaultChain } from '../src/renderer/src/audio/master/chain'
 import { measureBalance, PROFILES, suggest, bassWidth } from '../src/renderer/src/audio/master/assistant'
@@ -634,6 +635,16 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   const t2 = useProjectStore.getState().project.tracks
   check('mix assistant: a lift past 0 dB moves everything down and keeps the balance', Math.abs(t1[1].volume - 1) < 0.01 && Math.abs(t2[0].volume - 1) < 0.01 && Math.abs(t2[1].volume - 0.5) < 0.01)
   useProjectStore.getState().setProject(before)
+
+  // problem report as a prepared GitHub issue: no user name in it, and the address stays short
+  check('issue report: the Windows user name is removed from paths', redactPaths('C:\\Users\\Max Muster\\AppData\\x.log and c:/users/Eve/y') === 'C:\\Users\\<user>\\AppData\\x.log and c:/users/<user>/y')
+  check('issue report: Linux and Mac home folders are removed too', redactPaths('/home/anna/x /Users/bob/y') === '/home/<user>/x /Users/<user>/y')
+  const small = fitIssueUrl('T', 'short text')
+  check('issue report: a short report is sent as it is', !small.cut && small.url.includes('title=T') && small.url.includes('short%20text'))
+  const bigBody = 'START\n' + 'x'.repeat(50000) + '\nEND-OF-LOG'
+  const big = fitIssueUrl('T', bigBody)
+  check('issue report: a long report is cut to a short address, keeps beginning and end', big.cut && big.url.length <= 7000 && big.url.includes('START') && big.url.includes('END-OF-LOG'))
+  check('issue report: the title comes from the description or from the kind', issueTitle('  It crashed\nwhen I', 'problem', '1.0.2') === 'It crashed' && issueTitle('', 'crash', '1.0.2') === 'Crash report (v1.0.2)')
 }
 
 console.log(`${passed} passed, ${failed} failed`)

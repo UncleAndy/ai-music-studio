@@ -2279,5 +2279,15 @@
  "More options": "Ещё параметры",
  "Result": "Результат",
  "Sure": "Уверенность",
- "1 suggestion": "1 предложение"
+ "1 suggestion": "1 предложение",
+ "Don't ask again": "Больше не спрашивать",
+ "GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.": "GitHub открыт в браузере. Прочитайте текст и нажмите «Submit». Полный отчёт также в буфере обмена (Ctrl+V), если текст там обрезан.",
+ "GitHub is open in your browser. Read the text, add what you did before, and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut. Thank you!": "GitHub открыт в браузере. Прочитайте текст, добавьте, что вы делали раньше, и нажмите «Submit». Полный отчёт также в буфере обмена (Ctrl+V), если текст там обрезан. Спасибо!",
+ "Not now": "Не сейчас",
+ "Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.": "Открывает GitHub в браузере с готовым отчётом. Вы читаете его и нажимаете «Submit»; без вас ничего не отправляется.",
+ "Prepare report": "Подготовить отчёт",
+ "Report on GitHub": "Сообщить на GitHub",
+ "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Приносим извинения (версия {v}). Ваш проект сохранён автоматически. Хотите сообщить об ошибке? Браузер откроет подготовленный GitHub issue с данными вашей системы, состоянием движков и последними строками ошибок. Вы читаете его и сами решаете, нажимать ли «Submit»: приложение само ничего не отправляет. Ваше имя пользователя Windows удаляется из путей к файлам.",
+ "The app closed unexpectedly last time": "Приложение в прошлый раз неожиданно закрылось",
+ "The window stopped working": "Окно перестало работать"
 }

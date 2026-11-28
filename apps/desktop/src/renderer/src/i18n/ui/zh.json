@@ -2262,5 +2262,15 @@
  "More options": "更多选项",
  "Result": "结果",
  "Sure": "可信度",
- "1 suggestion": "1 条建议"
+ "1 suggestion": "1 条建议",
+ "Don't ask again": "不再询问",
+ "GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.": "GitHub 已在浏览器中打开。请阅读文本并点击“Submit”。如果文本被截断，完整报告也在剪贴板中（Ctrl+V）。",
+ "GitHub is open in your browser. Read the text, add what you did before, and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut. Thank you!": "GitHub 已在浏览器中打开。请阅读文本，补充你之前做了什么，然后点击“Submit”。如果文本被截断，完整报告也在剪贴板中（Ctrl+V）。谢谢！",
+ "Not now": "暂不",
+ "Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.": "在浏览器中打开 GitHub，并已填好报告。你阅读后自行点击“Submit”；没有你的操作不会发送任何内容。",
+ "Prepare report": "准备报告",
+ "Report on GitHub": "在 GitHub 上报告",
+ "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "很抱歉（版本 {v}）。你的项目已自动备份。要报告此问题吗？浏览器会打开一个预填好的 GitHub issue，包含你的系统信息、引擎状态和最后的错误行。你阅读后自行决定是否点击“Submit”：应用本身不会发送任何内容。文件路径中的 Windows 用户名会被移除。",
+ "The app closed unexpectedly last time": "应用上次意外关闭",
+ "The window stopped working": "窗口停止工作"
 }

@@ -138,7 +138,10 @@ const api = {
     logError: (message: string) => ipcRenderer.invoke('log:renderer', message),
     crashTail: () => ipcRenderer.invoke('log:crash-tail'),
     openIssues: () => ipcRenderer.invoke('app:open-feedback'),
-    showCrashLog: () => ipcRenderer.invoke('app:show-crash-log')
+    showCrashLog: () => ipcRenderer.invoke('app:show-crash-log'),
+    crashStatus: () => ipcRenderer.invoke('crash:status'),
+    crashDismiss: (never: boolean) => ipcRenderer.invoke('crash:dismiss', never),
+    openIssue: (url: string) => ipcRenderer.invoke('app:open-issue', url)
   },
   diag: {
     get: () => ipcRenderer.invoke('diag:get'),

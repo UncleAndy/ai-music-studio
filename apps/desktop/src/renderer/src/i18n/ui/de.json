@@ -2314,5 +2314,15 @@
  "More options": "Weitere Optionen",
  "Result": "Ergebnis",
  "Sure": "Sicher",
- "1 suggestion": "1 Vorschlag"
+ "1 suggestion": "1 Vorschlag",
+ "Don't ask again": "Nicht mehr fragen",
+ "GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.": "GitHub ist im Browser geöffnet. Lies den Text und drücke „Submit“. Der ganze Bericht liegt auch in der Zwischenablage (Strg+V), falls der Text dort gekürzt ist.",
+ "GitHub is open in your browser. Read the text, add what you did before, and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut. Thank you!": "GitHub ist im Browser geöffnet. Lies den Text, ergänze, was du vorher gemacht hast, und drücke „Submit“. Der ganze Bericht liegt auch in der Zwischenablage (Strg+V), falls der Text dort gekürzt ist. Danke!",
+ "Not now": "Jetzt nicht",
+ "Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.": "Öffnet GitHub im Browser mit dem fertigen Bericht. Du liest ihn und drückst „Submit“; ohne dich wird nichts gesendet.",
+ "Prepare report": "Bericht vorbereiten",
+ "Report on GitHub": "Auf GitHub melden",
+ "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Das tut uns leid (Version {v}). Dein Projekt wurde automatisch gesichert. Möchtest du den Fehler melden? Der Browser öffnet ein vorbereitetes GitHub-Issue mit deinen Systemdaten, dem Engine-Status und den letzten Fehlerzeilen. Du liest es und entscheidest, ob du „Submit“ drückst: die App sendet selbst nichts. Dein Windows-Benutzername wird aus Dateipfaden entfernt.",
+ "The app closed unexpectedly last time": "Die App wurde beim letzten Mal unerwartet beendet",
+ "The window stopped working": "Das Fenster hat nicht mehr funktioniert"
 }

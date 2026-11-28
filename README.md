@@ -29,10 +29,11 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.1: fixes for ACE-Step
+### New in 1.0.2: report a problem on GitHub in two clicks
 
-- **ACE-Step v1 songs no longer fail when saving** on PCs with a new PyTorch (the "TorchCodec is required" error).
-- **The Create page starts on a model that is installed**, so you do not land on "Engine not installed" when only ACE-Step 1.5 is installed.
+- **Feedback → Report on GitHub** opens GitHub in your browser with a prepared issue: your system details, the engine status and the last error lines are already in it. You read it and press Submit; the app never sends anything by itself.
+- **After a crash** the next start offers to prepare such a report (you can switch that off). Your Windows user name is removed from file paths.
+- 1.0.1 fixed ACE-Step v1 saving with new PyTorch versions and the Create page starting on a model that is not installed.
 
 ### 1.0: the first stable version
 
@@ -188,8 +189,7 @@ ai-music-studio/
 │   ├── desktop/      # Electron app (TypeScript + React)
 │   └── server/       # FastAPI backend (Python)
 ├── packages/
-│   ├── plugin-host/  # JUCE C++ host for VST3 / VST2 plugins
-│   └── vst-bridge/   # VST3 Bridge Plugin (JUCE C++)
+│   └── plugin-host/  # JUCE C++ host for VST3 / VST2 plugins
 ```
 
 ## Optional: build from source (developers only)
@@ -200,7 +200,7 @@ ai-music-studio/
 
 - Node.js 20+ and pnpm
 - Python 3.11+
-- CMake 3.22+ (for the JUCE plugin host / VST bridge)
+- CMake 3.22+ (for the JUCE plugin host)
 - JUCE 7.x (auto-downloaded via CMake)
 
 ### Install & Run
@@ -221,15 +221,6 @@ python main.py
 # 4. In another terminal — start the Electron app
 cd ../..
 pnpm dev
-```
-
-### Build the VST3 Bridge Plugin
-
-```bash
-cd packages/vst-bridge
-cmake -B build -DCMAKE_BUILD_TYPE=Release
-cmake --build build --config Release
-# Plugin installs to C:\Program Files\Common Files\VST3\AMS Bridge.vst3
 ```
 
 ## AI Configuration

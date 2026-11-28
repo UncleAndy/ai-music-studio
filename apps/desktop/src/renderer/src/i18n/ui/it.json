@@ -2262,5 +2262,15 @@
  "More options": "Altre opzioni",
  "Result": "Risultato",
  "Sure": "Affidabilità",
- "1 suggestion": "1 suggerimento"
+ "1 suggestion": "1 suggerimento",
+ "Don't ask again": "Non chiedere più",
+ "GitHub is open in your browser. Read the text and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut.": "GitHub è aperto nel browser. Leggi il testo e premi «Submit». Il rapporto completo è anche negli appunti (Ctrl+V) se il testo è tagliato.",
+ "GitHub is open in your browser. Read the text, add what you did before, and press Submit. The full report is also in the clipboard (Ctrl+V) if the text there is cut. Thank you!": "GitHub è aperto nel browser. Leggi il testo, aggiungi cosa hai fatto prima e premi «Submit». Il rapporto completo è anche negli appunti (Ctrl+V) se il testo è tagliato. Grazie!",
+ "Not now": "Non ora",
+ "Opens GitHub in your browser with the report filled in. You read it and press Submit; nothing is sent without you.": "Apre GitHub nel browser con il rapporto già compilato. Lo leggi e premi «Submit»; senza di te non viene inviato nulla.",
+ "Prepare report": "Prepara rapporto",
+ "Report on GitHub": "Segnala su GitHub",
+ "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Ci dispiace (versione {v}). Il progetto è stato salvato automaticamente. Vuoi segnalare il problema? Il browser apre una segnalazione GitHub già compilata con i dati del sistema, lo stato dei motori e le ultime righe di errore. La leggi e decidi se premere «Submit»: l'app non invia nulla da sola. Il tuo nome utente Windows viene rimosso dai percorsi dei file.",
+ "The app closed unexpectedly last time": "L'app si è chiusa in modo imprevisto l'ultima volta",
+ "The window stopped working": "La finestra ha smesso di funzionare"
 }

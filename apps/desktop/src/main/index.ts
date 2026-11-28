@@ -4,7 +4,7 @@ import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { ServerManager } from './server-manager'
 import { registerIpcHandlers } from './ipc-handlers'
 import { setupUpdater } from './updater'
-import { registerFileHandlers, setupCrashLog } from './files-ipc'
+import { endSession, noteRendererGone, registerFileHandlers, setupCrashLog, startSessionWatch } from './files-ipc'
 import { registerPluginHostHandlers, stopPluginHost } from './plugin-host'
 import { registerFreePluginHandlers } from './free-plugins'
 import { registerSoundPackHandlers } from './sound-pack'
@@ -45,6 +45,7 @@ function createWindow(): void {
   mainWindow.webContents.on('render-process-gone', (_e, d) => {
     console.error(`[app] the page stopped (${d.reason}); loading it again`)
     if (d.reason === 'clean-exit') return
+    noteRendererGone(d.reason)
     setTimeout(() => { if (mainWindow && !mainWindow.isDestroyed()) mainWindow.reload() }, 500)
   })
 
@@ -103,6 +104,7 @@ setupCrashLog()
 if (!app.requestSingleInstanceLock()) {
   app.quit()
 } else {
+  startSessionWatch()
   app.on('second-instance', () => {
     // the app was still running without a window (it had not quit completely): open the window again
     if (!mainWindow || mainWindow.isDestroyed()) {
@@ -166,7 +168,7 @@ app.whenReady().then(async () => {
 // running in the background (seen in the Task Manager) kept the next start from opening any window.
 app.on('window-all-closed', async () => {
   if (process.platform === 'darwin') { await serverManager.stop(); return }
-  quitting = setTimeout(() => app.exit(0), 8000)
+  quitting = setTimeout(() => { endSession(); app.exit(0) }, 8000)
   quitting.unref?.()
   try { stopPluginHost() } catch { /* already gone */ }
   await Promise.race([serverManager.stop().catch(() => undefined), new Promise((r) => setTimeout(r, 5000))])
