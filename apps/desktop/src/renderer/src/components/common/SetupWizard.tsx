@@ -110,11 +110,11 @@ export function SetupWizard({ status, onClose, onFinish }: { status: EngineStatu
                 <div style={{ fontSize: 13, color: 'var(--text-secondary)', marginTop: 6, lineHeight: 1.55 }}>{tr('The app gets itself ready in a few minutes. First, what this computer brings along:')}</div>
               </div>
               <div>
-                {row('Graphics card', status.gpu === 'nvidia' ? tr('NVIDIA: the AI runs on the graphics card (fast)') : status.gpu === 'amd' ? tr('AMD: the AI runs on the processor, some parts on the graphics card') : tr('None found: the AI runs on the processor (slower, but it works)'), status.gpu === 'nvidia' ? true : null)}
+                {row('Graphics card', status.gpu === 'nvidia' ? tr('NVIDIA: the AI runs on the graphics card (fast)') : status.gpu === 'amd' ? tr('AMD: the AI runs on the processor, some parts on the graphics card') : status.gpu === 'unknown' ? tr('Could not be detected: the AI runs on the processor. Choose the graphics card under Settings · AI Engines when there is one.') : tr('None found: the AI runs on the processor (slower, but it works)'), status.gpu === 'nvidia' ? true : null)}
                 {row('Processor', status.cpu || '—', null)}
                 {row('Memory', status.ramGb ? `${status.ramGb} GB RAM${status.ramGb < 12 ? ` · ${tr('little for the music AI; the rest runs fine')}` : ''}` : '—', status.ramGb ? status.ramGb >= 12 : null)}
                 {row('Free space', free !== null ? `${free} GB` : '—', free !== null ? free >= 15 : null)}
-                {row('Python', status.pythonOk ? trf('Python {v} is there', { v: status.pythonVersion ?? '' }) : status.pythonFound ? trf('Python {v} is too new for the AI: the app sets up its own Python 3.11 (nothing to do)', { v: status.pythonVersion ?? '' }) : tr('Not installed: the app sets up its own Python 3.11 (nothing to do)'), status.pythonOk ? true : null)}
+                {row('Python', status.pythonOk ? trf('Python {v} is there', { v: status.pythonVersion ?? '' }) : status.platform === 'win32' ? (status.pythonFound ? trf('Python {v} is too new for the AI: the app sets up its own Python 3.11 (nothing to do)', { v: status.pythonVersion ?? '' }) : tr('Not installed: the app sets up its own Python 3.11 (nothing to do)')) : tr(status.pythonHint || 'Not installed'), status.pythonOk ? true : null)}
               </div>
               <span style={{ flex: 1 }} />
               <div style={{ display: 'flex', justifyContent: 'flex-end' }}>

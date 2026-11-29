@@ -19,9 +19,13 @@ export interface EngineStatus {
   cpu: string
   venvReady: boolean
   installed: Record<string, boolean>
-  gpu: 'nvidia' | 'amd' | 'none'
+  gpu: GpuVendor                    // "unknown": no tool could be asked — not the same as "none"
+  platform: string                  // "win32" | "linux" | "darwin": the page hides what does not exist here
+  pythonHint: string                // what to do about Python on this system (see platform.ts)
   serverReady: boolean
 }
+
+export type GpuVendor = 'nvidia' | 'amd' | 'none' | 'unknown'
 
 interface PythonCmd { cmd: string; args: string[]; version: string }
 
@@ -284,32 +288,46 @@ export async function findPython(): Promise<PythonCmd | null> {
   return null
 }
 
-async function detectGpuNow(): Promise<'nvidia' | 'amd' | 'none'> {
+async function detectGpuNow(): Promise<GpuVendor> {
   // The registry first: instant and it works where WMI does not answer (owner's PC: PowerShell's
   // Get-CimInstance gave nothing, the registry named the "AMD Radeon R9 200 Series"). Then PowerShell; wmic is
   // removed from recent Windows 11. Laptops often list an integrated and a discrete chip: NVIDIA wins, then AMD.
-  const attempts: Array<[string, string[]]> = [
+  const windowsAttempts: Array<[string, string[]]> = [
     ['reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', 'DriverDesc']],
     ['powershell', ['-NoProfile', '-NonInteractive', '-Command', '(Get-CimInstance Win32_VideoController).Name']],
     ['wmic', ['path', 'win32_VideoController', 'get', 'name']]
   ]
+  // Linux: no registry to read, so ask the drivers themselves and the PCI bus as the last resort.
+  const linuxAttempts: Array<[string, string[]]> = [
+    ['nvidia-smi', ['--query-gpu=name', '--format=csv,noheader']],
+    ['rocm-smi', ['--showproductname']],
+    ['lspci', ['-nn']]
+  ]
+  const attempts = isWindows() ? windowsAttempts : linuxAttempts
   for (const [cmd, args] of attempts) {
-    let out = (await capture(cmd, args, 20000)).out.toLowerCase()
+    const r = await capture(cmd, args, 20000)
+    if (r.code !== 0) continue                        // the tool is not installed (or failed)
+    let out = r.out.toLowerCase()
     if (cmd === 'reg') out = out.split(/\r?\n/).filter((l) => l.includes('driverdesc')).join('\n')
     if (!out.trim()) continue
     if (/nvidia|geforce|rtx|gtx|quadro/.test(out)) return 'nvidia'
     if (/radeon|amd/.test(out)) return 'amd'
     return 'none'
   }
-  return 'none'
+  // Nothing answered: "I could not look" is not "there is no card". Answering "none" here made the
+  // installer pick the processor wheels without a word on a machine that has a card — and told the
+  // user his card does not exist.
+  return 'unknown'
 }
 
 // the graphics card does not change while the app runs: ask once
 // "none" is not kept: on a busy PC (AI workers running) PowerShell can take longer than the timeout and the card was
 // then reported as missing until the next start (owner, R9 290 shown as "none · CPU")
-let gpuOnce: Promise<'nvidia' | 'amd' | 'none'> | null = null
-export function detectGpu(): Promise<'nvidia' | 'amd' | 'none'> {
-  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none') gpuOnce = null; return g })
+let gpuOnce: Promise<GpuVendor> | null = null
+export function detectGpu(): Promise<GpuVendor> {
+  // only a real answer is kept: "none" (a card may still be busy) and "unknown" (a tool may have been
+  // missing) are asked again on the next look
+  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none' || g === 'unknown') gpuOnce = null; return g })
   return gpuOnce
 }
 
@@ -353,6 +371,8 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
     venvReady: hasVenv(),
     installed,
     gpu,
+    pythonHint: pythonGuidance(process.platform, osReleaseText()),
+    platform: process.platform,
     serverReady
   }
 }
