@@ -19,7 +19,7 @@ apps/server/models/weights/
 *.tsbuildinfo
 
 # local C++ build directories of the VST plugin host
-build-ph/
+build-ph*/
 phbuild/
 
 # test plugins for the plugin-host end-to-end test (see .github/workflows/build.yml)
