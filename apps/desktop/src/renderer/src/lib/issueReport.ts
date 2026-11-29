@@ -40,3 +40,28 @@ export function issueTitle(note: string, kind: 'problem' | 'crash', version: str
   if (first) return first
   return kind === 'crash' ? `Crash report (v${version})` : `Problem report (v${version})`
 }
+
+// crash.log holds every error of every version, so the report would show weeks old errors of old versions.
+// An entry starts with "[2026-11-20T15:35:27.889Z] [main] v0.81.0 ..." and may have stack lines below it.
+export function recentCrashEntries(text: string, now: number, days = 7, maxLines = 25): { text: string; hidden: number } {
+  const entries: { at: number; lines: string[] }[] = []
+  for (const line of text.split(/\r?\n/)) {
+    const m = /^\[(\d{4}-\d\d-\d\dT[\d:.]+Z)\]/.exec(line)
+    if (m) entries.push({ at: Date.parse(m[1]), lines: [line] })
+    else if (line.trim() && entries.length) entries[entries.length - 1].lines.push(line)
+  }
+  const limit = now - days * 86_400_000
+  const recent = entries.filter((e) => e.at >= limit)
+  const lines = recent.flatMap((e) => e.lines).slice(-maxLines)
+  return { text: lines.join('\n'), hidden: entries.length - recent.length }
+}
+
+// the last lines of a log, without empty lines and progress bars, long lines shortened
+export function tailLines(text: string, n: number, maxLen = 300): string {
+  return text.split(/\r?\n/)
+    .flatMap((l) => l.split('\r'))
+    .filter((l) => l.trim() && !/it\/s\]|s\/it\]/.test(l))
+    .slice(-n)
+    .map((l) => (l.length > maxLen ? l.slice(0, maxLen) + '…' : l))
+    .join('\n')
+}

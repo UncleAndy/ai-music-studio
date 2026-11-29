@@ -3,11 +3,12 @@ import { api } from '../../lib/api'
 import { useProjectStore } from '../../stores/project.store'
 import { copyText } from '../../lib/clipboard'
 import { diagIsOn, flushDiag, setDiag } from '../../lib/diagLog'
-import { fitIssueUrl, issueTitle, redactPaths } from '../../lib/issueReport'
+import { fitIssueUrl, issueTitle, recentCrashEntries, redactPaths, tailLines } from '../../lib/issueReport'
 import { tr } from '../../i18n/tr'
 
-// Collects what a developer needs to understand a problem. Nothing is sent anywhere: the user copies it.
-export async function buildReport(note: string): Promise<string> {
+// Collects what a developer needs to understand a problem. Nothing is sent anywhere: the user copies it or
+// opens a prepared GitHub issue. "compact" is the short form for the address of that issue.
+export async function buildReport(note: string, compact = false): Promise<string> {
   const { project } = useProjectStore.getState()
   const [cap, eng, log, crash] = await Promise.all([
     api.system.capabilities().catch(() => null),
@@ -15,6 +16,23 @@ export async function buildReport(note: string): Promise<string> {
     window.api.server.logTail().catch(() => ''),
     window.api.feedback.crashTail().catch(() => '')
   ])
+  const errors = recentCrashEntries(crash, Date.now(), 7, compact ? 15 : 40)
+  const errorText = (errors.text || '(none in the last 7 days)') + (errors.hidden ? `\n(${errors.hidden} older errors hidden)` : '')
+  let hardware: string
+  let engines: string
+  if (!cap) hardware = 'backend not reachable'
+  else if (compact) {
+    const notReady = cap.features.filter((f) => f.status !== 'ready').map((f) => `${f.id}: ${f.status}`).join(', ')
+    hardware = `tier ${cap.tier}; ${JSON.stringify(cap.machine)}\nnot ready: ${notReady || '-'}`
+  } else {
+    hardware = JSON.stringify({ tier: cap.tier, machine: cap.machine, features: cap.features.map((f) => `${f.id}: ${f.status} ${f.reason}`) }, null, 1)
+  }
+  if (compact && eng && typeof eng === 'object' && 'installed' in eng) {
+    const e = eng as unknown as { installed: Record<string, boolean>; pythonVersion?: string; gpu?: string; serverReady?: boolean }
+    const names = Object.keys(e.installed)
+    engines = `python ${e.pythonVersion ?? '?'}, gpu ${e.gpu ?? '?'}, backend ${e.serverReady ? 'ready' : 'not ready'}\n` +
+      `installed: ${names.filter((k) => e.installed[k]).join(', ')}\nmissing: ${names.filter((k) => !e.installed[k]).join(', ') || '-'}`
+  } else engines = JSON.stringify(eng, null, 1)
   const lines = [
     `AI Music Studio v${__APP_VERSION__}`,
     `Windows: ${navigator.userAgent}`,
@@ -27,16 +45,16 @@ export async function buildReport(note: string): Promise<string> {
       `${project.tracks.reduce((n, t) => n + t.clips.length, 0)} clips`,
     '',
     '== Hardware ==',
-    cap ? JSON.stringify({ tier: cap.tier, machine: cap.machine, features: cap.features.map((f) => `${f.id}: ${f.status} ${f.reason}`) }, null, 1) : 'backend not reachable',
+    hardware,
     '',
     '== Engines ==',
-    JSON.stringify(eng, null, 1),
+    engines,
     '',
-    '== Errors of the app ==',
-    crash || '(none)',
+    '== Errors of the app (last 7 days) ==',
+    errorText,
     '',
-    '== Backend log (end) ==',
-    log
+    compact ? '== Backend log (last lines) ==' : '== Backend log (end) ==',
+    compact ? tailLines(log, 25) : log
   ]
   return redactPaths(lines.join('\n'))
 }
@@ -44,8 +62,8 @@ export async function buildReport(note: string): Promise<string> {
 // Prepares a GitHub issue: the full report goes to the clipboard, the browser opens the "new issue" page with the
 // start and the end of it filled in. The user reads it and decides to press Submit. Nothing is sent by the app.
 export async function prepareIssue(note: string, kind: 'problem' | 'crash'): Promise<{ copied: boolean; cut: boolean; opened: boolean }> {
-  const report = await buildReport(note)
-  const { url, cut } = fitIssueUrl(issueTitle(note, kind, __APP_VERSION__), report)
+  const [report, short] = await Promise.all([buildReport(note), buildReport(note, true)])
+  const { url, cut } = fitIssueUrl(issueTitle(note, kind, __APP_VERSION__), short)
   const copied = await copyText(report)
   const opened = await window.api.feedback.openIssue(url)
   return { copied, cut, opened }

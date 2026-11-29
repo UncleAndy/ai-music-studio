@@ -1061,3 +1061,5 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 74.9 | Wieder abbrechen (74.6), **Nicht mehr fragen** anhaken, **Jetzt nicht**; noch einmal abbrechen und neu starten | Die Frage kommt nicht mehr | | | 1.0.2 |
 | 74.10 | Update-Neustart (neue Version) | Danach keine Absturz-Frage | | | 1.0.2 |
 | 74.11 | Alle Sprachen: Texte des Dialogs | Übersetzt | | | 1.0.2 |
+| 74.12 | Report auf GitHub: Abschnitt „Errors of the app (last 7 days)“ | Nur Fehler der letzten 7 Tage; ältere werden als „(n older errors hidden)“ gezählt | | | 1.0.3 |
+| 74.13 | Der Text im Browser (kompakt) | Kurz: System, Engines „installed / missing“, Fehler, die letzten 25 Zeilen des Backend-Logs ohne Fortschrittsbalken; **Strg+V** zeigt den vollen Bericht | | | 1.0.3 |

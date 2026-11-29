@@ -29,11 +29,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.2: report a problem on GitHub in two clicks
+### New in 1.0.3: cleaner problem reports
 
-- **Feedback → Report on GitHub** opens GitHub in your browser with a prepared issue: your system details, the engine status and the last error lines are already in it. You read it and press Submit; the app never sends anything by itself.
-- **After a crash** the next start offers to prepare such a report (you can switch that off). Your Windows user name is removed from file paths.
-- 1.0.1 fixed ACE-Step v1 saving with new PyTorch versions and the Create page starting on a model that is not installed.
+- **Feedback → Report on GitHub** now opens a short, tidy issue (system, engines, the latest errors, the end of the backend log) and keeps the full report in your clipboard. Old errors from earlier versions are no longer listed.
+- Since 1.0.2: after a crash the next start offers to prepare such a report (you can switch that off). Nothing is sent by the app itself, and your Windows user name is removed from file paths.
 
 ### 1.0: the first stable version
 
