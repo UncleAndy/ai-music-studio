@@ -17,6 +17,8 @@ on its GitHub release page, so every version needs a `## <version>` section here
 - **"No card" is no longer claimed when nothing could be looked at.** With no tool to ask, the profile says `unknown` — the setup assistant and the installer say so instead of quietly choosing the processor wheels.
 - **Linux: the whole backend is stopped.** The model workers are children of the backend; closing the window used to end only the backend itself and they kept the processor busy. It now runs in its own process group and is ended as one.
 - **Linux: the cache page** points at the real folders (`~/.cache/…`) instead of `~/AppData/Local/…`.
+- **Fast vocal separation: no more "operator torchvision::nms does not exist" on the first split.** `audio-separator` brought a `torchvision` from PyPI that did not belong to the PyTorch installed from the torch index; torchvision is now installed from that same index and the environment is started once as a check (the same way ACE-Step is checked).
+- **The voice exchange (Seed-VC) installs on Linux.** Its release archive is a ZIP, which the installer unpacked with `tar` — that reads ZIP files on Windows and macOS, but GNU tar on Linux refuses it, so the voice exchange stayed half installed.
 - **32-bit plugins on Linux** are answered with "32-bit plugins are not supported on Linux: use 64-bit plugins" instead of "the 32-bit plugin host is not installed with this version".
 - **The audio page does not talk about ASIO on Linux** (there it is ALSA), and the sentence about the previews is system-neutral now.
 - **DiffRhythm's eSpeak NG hint** names the package manager on Linux instead of the Windows `.msi`.
