@@ -63,7 +63,7 @@ footer a{font-weight:700}
 <main id="songs"></main>
 <section class="vids" id="videos"><h3>Videos</h3><div class="vgrid" id="vgrid"></div></section>
 <section class="cta-box"><div><h3>Make your own</h3><p>Download AI Music Studio and create songs, loops and whole albums on your own computer. Free, no account, open source (GPL-3.0).</p></div>
-<div class="btns"><a class="btn p" href="https://github.com/pierrecinema/ai-music-studio/releases/latest">Download for Windows</a><a class="btn" href="https://github.com/pierrecinema/ai-music-studio">GitHub</a><a class="btn" href="https://www.youtube.com/watch?v=bilnzK7DVCc">Watch the video</a></div></section>
+<div class="btns"><a class="btn p" href="https://github.com/pierrecinema/ai-music-studio/releases/latest">Download for Windows</a><a class="btn" href="https://github.com/pierrecinema/ai-music-studio">GitHub</a><a class="btn" href="https://www.youtube.com/@AiMusicStudioPidi">YouTube channel</a></div></section>
 <footer><span>The songs are AI generated, made with AI Music Studio. Free to listen.</span><span><a href="https://github.com/pierrecinema/ai-music-studio">Main page</a> · <a href="https://github.com/pierrecinema/ai-music-studio/issues">Bugs and ideas</a> · <a href="https://github.com/pierrecinema/ai-music-studio/wiki">Wiki</a></span></footer>
 </div>
 <script>
@@ -71,12 +71,13 @@ const SONGS=[{"title": "Listen to the Drum", "tag": "Afro House · Deep House ·
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 const VIDEOS=[
- {id:'bilnzK7DVCc',title:'AI Music Studio: Mastering Tutorial'},
- {id:'-RmKFy6dFB4',title:'AI Music Studio: Mastering Tutorial'},
- {id:'FTNmsRxWuy4',title:'AI Music Studio: 0.60 tour'}];
-const CHANNEL='';
+ {id:'-RmKFy6dFB4',title:'Free AI Mastering Tutorial – Master Songs & Albums, No Plugin Needed | AI Music Studio (100% Local)'},
+ {id:'bilnzK7DVCc',title:'AI Music Studio 1.0 – 100% Free & Local: VST + ASIO, Stems, Mastering | Free AI Music Maker & DAW'},
+ {id:'FTNmsRxWuy4',title:'AI Music Studio – NEW: VST Instruments, ASIO & 5 Looks | Free AI Music Maker & DAW'},
+ {id:'F1hakwjWwEc',title:'AI Music Studio – Free AI Music Maker & DAW for Windows | Local AI, Loops, Stems, Mastering'}];
+const CHANNEL='https://www.youtube.com/@AiMusicStudioPidi';
 document.getElementById('vgrid').innerHTML=VIDEOS.map(v=>`<a href="https://www.youtube.com/watch?v=${v.id}"><img loading="lazy" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt=""><span>${esc(v.title)}</span></a>`).join('');
-if(CHANNEL)document.querySelector('.vids h3').insertAdjacentHTML('afterend',`<p><a href="${CHANNEL}">All videos on the YouTube channel</a></p>`);
+if(CHANNEL)document.querySelector('.vids h3').insertAdjacentHTML('afterend',`<p><a href="${CHANNEL}">All videos on the YouTube channel →</a></p>`);
 const main=document.getElementById('songs');
 SONGS.forEach((s,i)=>{
   const el=document.createElement('article');el.className='song';
