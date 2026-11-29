@@ -8,6 +8,7 @@ import { randomBytes } from 'crypto'
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { join, dirname } from 'path'
 import { pluginFolders } from './plugin-folders'
+import { isWindows } from './platform'
 
 // two hosts: the 64-bit one for 64-bit plugins and a 32-bit one for 32-bit plugins (ams-plugin-host32.exe)
 export type Arch = 'x64' | 'x86'
@@ -27,7 +28,15 @@ const infos = new Map<Arch, Promise<{ port: number; token: string }>>()
 
 function start(arch: Arch): Promise<{ port: number; token: string }> {
   const exe = hostPath(arch)
-  if (!exe) return Promise.reject(new Error(arch === 'x86' ? 'The 32-bit plugin host is not installed with this version.' : 'The plugin host is not installed with this version.'))
+  if (!exe) {
+    // on Linux there is no 32-bit host at all — plugins there are 64-bit. Saying "not installed with
+    // this version" would send the user looking for a broken installation.
+    const why = arch !== 'x86'
+      ? 'The plugin host is not installed with this version.'
+      : isWindows() ? 'The 32-bit plugin host is not installed with this version.'
+                    : '32-bit plugins are not supported on Linux: use 64-bit plugins.'
+    return Promise.reject(new Error(why))
+  }
   const token = randomBytes(24).toString('hex')
   return new Promise((resolve, reject) => {
     const p = spawn(exe, [], { env: { ...process.env, AMS_HOST_TOKEN: token }, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })

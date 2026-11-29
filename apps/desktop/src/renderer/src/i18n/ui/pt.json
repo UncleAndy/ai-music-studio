@@ -1274,7 +1274,7 @@
  "Update": "Atualizar",
  "VST instruments": "Instrumentos VST",
  "What plays the notes of this track": "O que toca as notas desta faixa",
- "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the Windows device. Only one program can use an ASIO driver at a time.": "Com ASIO, o Estúdio, a Masterização e o tom de teste tocam através do host de plugins neste dispositivo; as pré-visualizações da Biblioteca e de Criar música ficam no dispositivo do Windows. Só um programa de cada vez pode usar um driver ASIO.",
+ "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the system device. Only one program can use an ASIO driver at a time.": "Com ASIO, o Estúdio, a Masterização e o tom de teste tocam através do host de plugins neste dispositivo; as pré-visualizações da Biblioteca e de Criar música ficam no dispositivo do Windows. Só um programa de cada vez pode usar um driver ASIO.",
  "not found": "não encontrado",
  "searching": "a procurar",
  "starting": "a iniciar",
