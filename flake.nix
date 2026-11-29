@@ -13,7 +13,12 @@
         # nix build .#   ->  ./result/bin/ai-music-studio   (no FUSE, no /lib64 — see nix/appimage.nix)
         ai-music-studio = pkgs.callPackage ./nix/appimage.nix {
           version = "1.1.0";
-          localAppImage = ./dist/AIMusicStudio-1.1.0.AppImage;
+          # A locally built AppImage cannot be named here: the source of a flake is what Git tracks, and
+          # dist/ is ignored. Without it the released asset of `version` is fetched (then fill in `hash`
+          # in nix/appimage.nix: nix-prefetch-url <url>). For a local build use:
+          #   nix build --impure --expr '((builtins.getFlake (toString ./.))
+          #     .packages.x86_64-linux.ai-music-studio).override { localAppImage = /abs/path/AIMusicStudio-1.1.0.AppImage; }'
+          localAppImage = null;
         };
         default = self.packages.${pkgs.system}.ai-music-studio;
       });

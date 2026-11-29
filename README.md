@@ -37,9 +37,24 @@ chmod +x AIMusicStudio-<version>.AppImage
 ./AIMusicStudio-<version>.AppImage
 ```
 
+   Should it stop with `dlopen(): error loading libfuse.so.2`, then FUSE 2 is missing (Ubuntu and Debian: `sudo apt install libfuse2`). These run it without FUSE:
+
+```bash
+./AIMusicStudio-<version>.AppImage --appimage-extract-and-run         # unpacks itself, then starts
+nix run nixpkgs#appimage-run -- ./AIMusicStudio-<version>.AppImage    # NixOS
+```
+
 3. **For the AI features** (songs, loops, stems, mastering): the same **setup assistant** as on Windows checks the computer and installs a package with one click. On Linux it uses the Python 3.10 to 3.12 of your distribution — **Settings → AI Engines** shows which one was found, and when none is there it names the package manager of your distribution. The models download once (several GB).
 4. **Sound:** the Studio and the VST plugin host play through ALSA (PipeWire and PulseAudio work through it). **Settings → Audio** lets you pick the device, the buffer size and the sample rate; the Windows-only DirectML option is not offered — with an AMD card the AI runs on the processor in this version.
 5. **VST plugins:** 64-bit VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3` (plus your own folders). 32-bit plugins are Windows-only.
+
+**On NixOS** the repository carries a flake that builds a wrapper with the libraries of the distribution
+inside it — no FUSE, no `/lib64`, nothing to install by hand:
+
+```bash
+nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-music-studio
+./result/bin/ai-music-studio
+```
 
 **Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
 

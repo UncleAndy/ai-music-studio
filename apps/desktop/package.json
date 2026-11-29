@@ -102,6 +102,7 @@
       "include": "resources/installer.nsh"
     },
     "linux": {
+      "executableName": "ai-music-studio",
       "target": [
         {
           "target": "AppImage",
