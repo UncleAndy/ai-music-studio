@@ -6,7 +6,7 @@
 
 **🎬 [Watch the 0.60 tour on YouTube (2 minutes)](https://youtu.be/FTNmsRxWuy4)**
 
-**Free, open-source AI music studio for Windows:** make songs, seamless loops and stems with AI on your own PC, split songs into stems, turn audio into MIDI, sing your melodies with AI voices, play AI instruments, mix and master, and arrange it all in a full studio (DAW) with piano roll, mixer, automation and VST plugins. No account, no subscription. The AI assistant works with Claude, ChatGPT, Gemini, Grok or completely free and local with Ollama.
+**Free, open-source AI music studio for Windows and Linux:** make songs, seamless loops and stems with AI on your own PC, split songs into stems, turn audio into MIDI, sing your melodies with AI voices, play AI instruments, mix and master, and arrange it all in a full studio (DAW) with piano roll, mixer, automation and VST plugins. No account, no subscription. The AI assistant works with Claude, ChatGPT, Gemini, Grok or completely free and local with Ollama.
 
 Mastering Tutorial https://www.youtube.com/watch?v=-RmKFy6dFB4
 
@@ -25,6 +25,24 @@ No programming, no command line: just the installer.
 
 **[📖 Wiki: every menu and function explained](https://github.com/pierrecinema/ai-music-studio/wiki)** · Manual (German, incl. first-time setup): [docs/MANUAL.md](docs/MANUAL.md) · Testing and reporting problems: [docs/TESTING.md](docs/TESTING.md) · Test plan: [docs/TESTPLAN.md](docs/TESTPLAN.md)
 
+## Easy Linux installation (AppImage)
+
+No programming, no command line: one file, no installer.
+
+1. **Download** `AIMusicStudio-<version>.AppImage` from the **[latest release](https://github.com/pierrecinema/ai-music-studio/releases/latest)**.
+2. **Make it executable and start it:**
+
+```bash
+chmod +x AIMusicStudio-<version>.AppImage
+./AIMusicStudio-<version>.AppImage
+```
+
+3. **For the AI features** (songs, loops, stems, mastering): the same **setup assistant** as on Windows checks the computer and installs a package with one click. On Linux it uses the Python 3.10 to 3.12 of your distribution — **Settings → AI Engines** shows which one was found, and when none is there it names the package manager of your distribution. The models download once (several GB).
+4. **Sound:** the Studio and the VST plugin host play through ALSA (PipeWire and PulseAudio work through it). **Settings → Audio** lets you pick the device, the buffer size and the sample rate; the Windows-only DirectML option is not offered — with an AMD card the AI runs on the processor in this version.
+5. **VST plugins:** 64-bit VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3` (plus your own folders). 32-bit plugins are Windows-only.
+
+**Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
+
 ### ☕ Buy me a coffee
 
 AI Music Studio is free and stays free, made in my spare time. If it saves you time or makes you a track you love, you can buy me a coffee. It keeps the project going: new features, more AI models and code signing for the installer. A ⭐ on GitHub helps too!
@@ -33,12 +51,14 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.6: smoother Mastering, a fader per album song
+### New in 1.1.0: a Linux version (AppImage)
 
-- **No more crackle when you turn a knob in Mastering:** settings glide to their new value instead of jumping.
-- **Album mastering:** drag the loudness bar of any song like a fader to make it louder or quieter.
-- **Create:** *Songs*, *Versions* and *Queue* are labelled again (and Songs / Versions are in the Simple mode too).
-- Since 1.0.5: a warning before PyTorch is installed on a disk that is too full. Since 1.0.2: **Feedback → Report on GitHub**.
+- **AI Music Studio runs on Linux now:** one AppImage, the same app — the setup assistant installs the AI engines, VST3 plugins play through ALSA/PipeWire, updates come automatically, and all eight languages are there.
+- **The graphics card is found on Linux.** Until now the card's name was read from the Windows registry only, so a Linux machine was treated as CPU-only even with a working CUDA or ROCm build of PyTorch. The app now asks `nvidia-smi`, `rocm-smi` and `lspci`, lets PyTorch decide what really runs, and — when nothing can be looked at — says so instead of claiming there is no card.
+- **Settings → AI Engines** names the right package manager when Python is missing (Linux), instead of pointing at python.org.
+- **VST plugin search** looks where plugins really live on the running system, and 32-bit plugins are reported as unsupported on Linux instead of as a broken installation.
+- **Free plugins** (Surge XT, Dexed, Stochas) come from the Linux releases of their projects; CHOW Kick publishes only a `.deb`, so it stays Windows-only.
+- **Closing the window stops everything:** the AI workers of the backend are ended as a group on Linux too.
 
 ### 1.0: the first stable version
 
@@ -199,7 +219,7 @@ ai-music-studio/
 
 ## Optional: build from source (developers only)
 
-*Not needed to use the app: the [Windows installer](#easy-windows-installation) is all you need.* This is for people who want to change the code.
+*Not needed to use the app: the [Windows installer](#easy-windows-installation) or the [Linux AppImage](#easy-linux-installation-appimage) is all you need.* This is for people who want to change the code.
 
 ### Prerequisites
 
@@ -218,6 +238,7 @@ pnpm install
 cd apps/server
 python -m venv .venv
 .venv\Scripts\activate      # Windows
+source .venv/bin/activate    # Linux / macOS
 pip install -r requirements.txt
 
 # 3. Start the Python backend

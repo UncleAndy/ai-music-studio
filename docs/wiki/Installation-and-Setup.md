@@ -11,6 +11,15 @@
 
 Only one window runs at a time: starting the app again brings the open window to the front.
 
+## On Linux (AppImage)
+
+1. Download `AIMusicStudio-<version>.AppImage` from the [latest release](https://github.com/pierrecinema/ai-music-studio/releases/latest).
+2. Make it executable and start it: `chmod +x AIMusicStudio-<version>.AppImage` then `./AIMusicStudio-<version>.AppImage`. Nothing is installed system-wide; the app keeps its settings, engines and models under `~/.config/desktop` and `~/.ai-music-studio`.
+3. The AI engines are installed the same way as on Windows: **Settings → AI Engines → Install selected** (or the setup assistant on the first start). Linux uses the Python 3.10 to 3.12 of your distribution; when none is there, the page names the package manager of your distribution. On NixOS, start the app from a shell that carries a Python (or set the interpreter on that page).
+4. Sound goes through ALSA, so PipeWire and PulseAudio work as well. **Settings → Audio** has the device, the buffer size and the sample rate; the Windows-only DirectML option is not shown.
+5. VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3`, plus the folders you add under **Settings → Plugins**. 32-bit plugins are Windows-only.
+6. Updates: the AppImage updates itself (Settings → Updates). It is not code-signed — the signing on Windows comes from the SignPath Foundation.
+
 ## Install the AI engines (once)
 
 The AI features (songs, loops, stems, mastering, Audio → MIDI) run in a Python environment that the app sets up by itself.

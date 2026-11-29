@@ -3,6 +3,30 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.1.0
+
+### New
+
+- **AI Music Studio runs on Linux.** An AppImage is built and released next to the Windows installer, with automatic updates for the AppImage. The setup assistant installs the AI engines on Linux exactly as it does on Windows; the VST plugin host is built for Linux (ALSA, no JACK needed) and 64-bit VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3`.
+- **The graphics card is detected on Linux.** The card's name was read from the Windows registry only, so a Linux machine was treated as CPU-only even with a working CUDA or ROCm build of PyTorch. The backend now asks `nvidia-smi`, `rocm-smi` and `lspci`, lets PyTorch decide what can really run and reports each card together with the tool it came from (`/health` → `hardware.gpu_source`).
+- **Free plugins per system:** Surge XT, Dexed and Stochas are fetched from the Linux releases of their projects (`.tar.gz` / `.zip`); a project without a Linux build says so instead of downloading a Windows file.
+
+### Fixed
+
+- **Linux: installed engines are found again.** The Python of a virtual environment was looked for as `Scripts/python.exe` and its packages as `Lib/site-packages` on every system, so an engine installed on Linux was shown as "not installed" and the backend never learned where its engines are (`AMS_*_PYTHON`).
+- **"No card" is no longer claimed when nothing could be looked at.** With no tool to ask, the profile says `unknown` — the setup assistant and the installer say so instead of quietly choosing the processor wheels.
+- **Linux: the whole backend is stopped.** The model workers are children of the backend; closing the window used to end only the backend itself and they kept the processor busy. It now runs in its own process group and is ended as one.
+- **Linux: the cache page** points at the real folders (`~/.cache/…`) instead of `~/AppData/Local/…`.
+- **32-bit plugins on Linux** are answered with "32-bit plugins are not supported on Linux: use 64-bit plugins" instead of "the 32-bit plugin host is not installed with this version".
+- **The audio page does not talk about ASIO on Linux** (there it is ALSA), and the sentence about the previews is system-neutral now.
+- **DiffRhythm's eSpeak NG hint** names the package manager on Linux instead of the Windows `.msi`.
+
+### Notes
+
+- The Linux AppImage is **not code-signed**: the free SignPath signing covers Windows installers only. The SHA-512 of the download is in `latest-linux.yml` on the release page.
+- **AMD graphics on Linux (ROCm)** is not offered by the engine installer yet: the CUDA variant is for NVIDIA, everything else runs on the processor.
+- On NixOS the engines' Python packages need the system libraries on the loader path (`LD_LIBRARY_PATH`, see the wiki page).
+
 ## 1.0.6
 
 ### Fixed
