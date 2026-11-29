@@ -17,3 +17,7 @@ models/weights/
 apps/server/models/weights/
 
 *.tsbuildinfo
+
+# local C++ build directories of the VST plugin host
+build-ph/
+phbuild/
