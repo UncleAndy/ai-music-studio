@@ -1063,3 +1063,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 74.11 | Alle Sprachen: Texte des Dialogs | Übersetzt | | | 1.0.2 |
 | 74.12 | Report auf GitHub: Abschnitt „Errors of the app (last 7 days)“ | Nur Fehler der letzten 7 Tage; ältere werden als „(n older errors hidden)“ gezählt | | | 1.0.3 |
 | 74.13 | Der Text im Browser (kompakt) | Kurz: System, Engines „installed / missing“, Fehler, die letzten 25 Zeilen des Backend-Logs ohne Fortschrittsbalken; **Strg+V** zeigt den vollen Bericht | | | 1.0.3 |
+
+## 75. Neu in 1.0.4: AI Chat nicht mehr im linken Menü
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 75.1 | Linkes Menü ansehen (alle Looks, auch Swiss mit Leiste unten) | Kein Eintrag „AI Chat“ mehr; sonst alles wie vorher | | | 1.0.4 |
+| 75.2 | Rechts das Panel „AI Assistant“ | Ist da und funktioniert (Frage stellen, Antwort) | | | 1.0.4 |
+| 75.3 | Panel mit dem × schließen | Oben in der Leiste erscheint **✦ AI assistant** | | | 1.0.4 |
+| 75.4 | **✦ AI assistant** drücken | Das Panel ist wieder da | | | 1.0.4 |
+| 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | | | 1.0.4 |

@@ -27,7 +27,6 @@ const NAV_ITEMS: NavItem[] = [
   { view: 'mastering',      icon: '◎',  labelKey: 'sidebar.mastering',     fallback: 'Mastering' },
   { view: 'karaoke',        icon: '🎙', labelKey: 'sidebar.karaoke',       fallback: 'Karaoke Export' },
   { view: 'video-composer', icon: '🎬', labelKey: 'sidebar.videoComposer', fallback: 'Video Composer' },
-  { view: 'ai-chat',        icon: '💬', labelKey: 'sidebar.aiChat',        fallback: 'AI Chat' },
   { view: 'cloud',          icon: '☁',  labelKey: 'sidebar.cloud',         fallback: 'Cloud Rendering (Pro)' },
 ]
 

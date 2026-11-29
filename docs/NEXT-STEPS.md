@@ -31,6 +31,12 @@ Kept for the next working session (also read by Claude: see CLAUDE.md). State: v
 A user asked for "YuE2" (no model of that name found; YuE by HKUST / M-A-P exists). Already listed as "planned" in `apps/server/services/music_engines.py`. Needs a lot of VRAM (about 16–24 GB for short pieces, more for full songs), so only as an optional engine for big GPUs; ACE-Step 1.5 covers lyrics to song on small PCs. Check the weight license first (code Apache 2.0, weights reported as Apache 2.0 or CC BY-NC 4.0). Ask the user for a link to "YuE2" and for a tester with 24 GB or more. A GitHub issue tracks it.
 
 
+### Wishes from users (to plan)
+
+- **Better covers, closer to the original** (GitHub issue #178, 29.11.2026): a cover of an existing song that keeps the original rhythm, instruments and sound quality. Today: Create → Advanced → *Source and reference* (ACE-Step cover/remix); how close it stays depends on the model and settings. Look at what the model can do (strength of the source, repaint), maybe a clear "Cover" mode with a strength slider and a short guide in the wiki.
+- **Same issue, to check with the user's answers:** songs feel too short (point to Length in Song parameters; ACE-Step v1 up to 10 minutes), audio quality (steps, FLAC/WAV), render time (hardware). Wait for model, steps and graphics card before changing anything.
+- YuE as an optional engine: see above (issue #172).
+
 ### Done in 1.0.2 (28.11.2026)
 
 - VST3 bridge package removed (it was never built or shipped; the working VST host is `packages/plugin-host`).
