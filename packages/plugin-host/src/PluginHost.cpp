@@ -84,7 +84,9 @@ static juce::var describe (const juce::PluginDescription& d)
     return o;
 }
 
-// 32 or 64 bit: the machine field of the Windows binary (PE header). A .vst3 bundle has a folder per architecture.
+// 32 or 64 bit, read from the file itself: the machine field of a Windows binary (PE header) or of a
+// Linux one (ELF header). A .vst3 bundle carries one folder per architecture instead.
+// readShort() is the little-endian variant, which is what both headers use.
 static juce::String binaryArch (const juce::File& f)
 {
     if (f.isDirectory())
@@ -92,17 +94,31 @@ static juce::String binaryArch (const juce::File& f)
         auto contents = f.getChildFile ("Contents");
         if (contents.getChildFile ("x86_64-win").isDirectory()) return "x64";
         if (contents.getChildFile ("x86-win").isDirectory()) return "x86";
+        if (contents.getChildFile ("x86_64-linux").isDirectory()) return "x64";
+        if (contents.getChildFile ("i386-linux").isDirectory()) return "x86";
         return "x64";
     }
+
     juce::FileInputStream in (f);
-    if (! in.openedOk() || in.readByte() != 'M' || in.readByte() != 'Z') return "x64";
-    in.setPosition (0x3C);
-    auto peOffset = in.readInt();
-    if (peOffset <= 0 || peOffset > 1 << 20) return "x64";
-    in.setPosition (peOffset);
-    if (in.readInt() != 0x00004550) return "x64";            // "PE\0\0"
-    auto machine = (uint16_t) in.readShort();
-    return machine == 0x014c ? "x86" : "x64";
+    if (! in.openedOk()) return "x64";
+
+    if (in.readByte() == 'M' && in.readByte() == 'Z')             // Windows: "MZ", then the PE header
+    {
+        in.setPosition (0x3C);
+        auto peOffset = in.readInt();
+        if (peOffset <= 0 || peOffset > 1 << 20) return "x64";
+        in.setPosition (peOffset);
+        if (in.readInt() != 0x00004550) return "x64";            // "PE\0\0"
+        return (uint16_t) in.readShort() == 0x014c ? "x86" : "x64";
+    }
+
+    in.setPosition (0);
+    if (in.readByte() == 0x7f)                                    // Linux: 0x7f 'E' 'L' 'F'
+    {
+        in.setPosition (0x12);                                    // e_machine
+        return (uint16_t) in.readShort() == 0x0003 ? "x86" : "x64";   // EM_386, otherwise 64-bit
+    }
+    return "x64";
 }
 
 PluginHost::PluginHost (juce::String t) : token (std::move (t))
