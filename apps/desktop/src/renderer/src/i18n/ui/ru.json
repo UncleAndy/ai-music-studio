@@ -2293,5 +2293,7 @@
  "Versions": "Версии",
  "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "Сколько песен и сколько версий каждой песни создавать. Песни — отдельные планы, версии — рендеры каждого плана с последующими seed.",
  "Drag the bar: this song gets louder or quieter": "Перетащите полосу: эта песня станет громче или тише",
- "Setting the level of {name} (round {n} of 2)…": "Настройка уровня {name} (проход {n} из 2)…"
+ "Setting the level of {name} (round {n} of 2)…": "Настройка уровня {name} (проход {n} из 2)…",
+ "1 take will be made.": "Будет создан 1 дубль.",
+ "{n} takes will be made: Songs × Versions × Queue.": "Будет создано дублей: {n} (песни × версии × очередь)."
 }

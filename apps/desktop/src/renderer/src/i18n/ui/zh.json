@@ -2276,5 +2276,7 @@
  "Versions": "版本",
  "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "要生成多少首歌曲，以及每首歌曲生成多少个版本。歌曲是各自独立的方案，版本是用后续种子对每个方案进行的渲染。",
  "Drag the bar: this song gets louder or quieter": "拖动进度条：让这首歌更响或更轻",
- "Setting the level of {name} (round {n} of 2)…": "正在调整 {name} 的音量（第 {n} 轮，共 2 轮）…"
+ "Setting the level of {name} (round {n} of 2)…": "正在调整 {name} 的音量（第 {n} 轮，共 2 轮）…",
+ "1 take will be made.": "将生成 1 个 Take。",
+ "{n} takes will be made: Songs × Versions × Queue.": "将生成 {n} 个 Take：歌曲 × 版本 × 队列。"
 }

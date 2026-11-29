@@ -12,7 +12,7 @@ import { TrainLora } from './TrainLora'
 import { importAudioFiles } from '../timeline/Timeline'
 import { seedAnalysis } from '../../beatmatch/store'
 import { useMusicJob } from '../../stores/musicJob.store'
-import { tr } from '../../i18n/tr'
+import { tr, trf } from '../../i18n/tr'
 import {
   DEFAULT_PARAMS, GENRES, KEYS, LANGUAGES, LAYERS, TIME_SIGNATURES, toRequest,
   type MusicParams
@@ -734,6 +734,9 @@ export function CreateMusic(): React.ReactElement {
                 </>
               )}
             </RackRow>
+            <div style={{ padding: '0 12px 8px', fontSize: 10.5, lineHeight: 1.4, color: 'var(--text-muted)' }}>
+              {count === 1 ? tr('1 take will be made.') : trf('{n} takes will be made: Songs × Versions × Queue.', { n: count })}
+            </div>
             {studio && (
               <>
                 <RackRow k={tr("Seed")}>
