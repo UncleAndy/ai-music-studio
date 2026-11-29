@@ -1072,4 +1072,4 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 75.2 | Rechts das Panel „AI Assistant“ | Ist da und funktioniert (Frage stellen, Antwort) | ✅ | | 1.0.4 |
 | 75.3 | Panel mit dem × schließen | Oben in der Leiste erscheint **✦ AI assistant** | ✅ | | 1.0.4 |
 | 75.4 | **✦ AI assistant** drücken | Das Panel ist wieder da | ✅ | | 1.0.4 |
-| 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | | | 1.0.4 |
+| 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | ✅ | | 1.0.4 |
