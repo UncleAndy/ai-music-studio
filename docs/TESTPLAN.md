@@ -1073,3 +1073,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 75.3 | Panel mit dem × schließen | Oben in der Leiste erscheint **✦ AI assistant** | ✅ | | 1.0.4 |
 | 75.4 | **✦ AI assistant** drücken | Das Panel ist wieder da | ✅ | | 1.0.4 |
 | 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | ✅ | | 1.0.4 |
+
+## 76. Neu in 1.0.5: Warnung bei zu wenig Speicherplatz vor der PyTorch-Installation
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 76.1 | Normale Installation / „Install selected“ mit genug freiem Platz (über 10 GB) | Wie bisher, kein Hinweis | | | 1.0.5 |
+| 76.2 | PC mit wenig freiem Platz (unter 8 GB auf dem Laufwerk der App-Daten) und kaputtem oder fehlendem PyTorch: „Install selected“ (Demucs) | Das Log zeigt „Not enough free disk space for installing PyTorch: x GB free, about 8 GB needed …“; es wird nichts verändert; unten „Done, but these packages failed: torch“ | | Schwer zu testen; geht mit einer kleinen virtuellen Platte | 1.0.5 |
+| 76.3 | Nach dem Platz schaffen (über 10 GB) noch einmal „Install selected“ | PyTorch wird installiert / repariert, Stem Splitter geht | | | 1.0.5 |

@@ -19,6 +19,7 @@ If the app closed unexpectedly or the window stopped working, the next start ask
 | The AI uses the processor, not the graphics card | AMD / Intel: install *Graphics card support* and *Fast vocal separation*; NVIDIA: choose the CUDA variant of PyTorch |
 | A synced song is not quite in time | Check its tempo in the clip bar (÷2 / ×2 or type it); songs with an unsteady tempo get a warning: see [[Beat Matching and Sync]] |
 | ACE-Step 1.5: *paging file is too small* (error 1455) | On the processor the model needs about 12–14 GB. Windows search **Advanced system settings → Performance Settings… → Advanced → Virtual memory Change…**, tick *Automatically manage paging file size* (or set 16384–32768 MB on a drive with that much free space), restart Windows |
+| *Stem separation failed … Could not load this library … libtorchaudio.pyd*, or an install ends with "No space left on device" | PyTorch needs room while it is installed (about 8 GB free for the NVIDIA build). Free about 10 GB on the drive C: (Disk Cleanup, `%TEMP%`, recycle bin), then [[Settings]] → AI Engines → tick **Stem separation (Demucs)** → **Install selected** (or the **Setup assistant**), and restart the app. Since 1.0.5 the app warns before it starts when there is too little room |
 | Update not offered | [[Settings]] → Updates → Check for updates |
 | Settings do not close | ✕ at the top right, **Esc**, or the gear again |
 

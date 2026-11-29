@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.5
+
+### Fixed
+
+- **A full disk no longer leaves PyTorch broken.** Installing or repairing PyTorch (Settings → AI Engines → Install selected, or the setup assistant) is a big download: the CUDA build needs about 8 GB free while it is installed. If there is too little room, the app now says so first, with the numbers and what to do (free about 10 GB), and changes nothing. Before, the download stopped with "No space left on device" in the middle and stem splitting stayed broken (GitHub issue #118).
+
 ## 1.0.4
 
 ### Changed

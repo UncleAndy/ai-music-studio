@@ -18,6 +18,7 @@ import { minMax } from '../src/renderer/src/audio/wave'
 import { applyDeltas, lowShare, roleOf, suggest as mixSuggest, type TrackStat } from '../src/renderer/src/audio/mixAssist'
 import { buildMultiBank } from '../src/renderer/src/audio/soundbank'
 import { cleanPlugins } from '../src/renderer/src/lib/pluginList'
+import { lowSpaceMessage, torchSpaceNeededGb } from '../src/main/diskSpace'
 import { fitIssueUrl, issueTitle, recentCrashEntries, redactPaths, tailLines } from '../src/renderer/src/lib/issueReport'
 import { adjustChain, albumFileName, planLoudness, planTone, toneOf } from '../src/renderer/src/audio/master/album'
 import { defaultChain } from '../src/renderer/src/audio/master/chain'
@@ -645,6 +646,10 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   const big = fitIssueUrl('T', bigBody)
   check('issue report: a long report is cut to a short address, keeps beginning and end', big.cut && big.url.length <= 7000 && big.url.includes('START') && big.url.includes('END-OF-LOG'))
   check('issue report: the title comes from the description or from the kind', issueTitle('  It crashed\nwhen I', 'problem', '1.0.2') === 'It crashed' && issueTitle('', 'crash', '1.0.2') === 'Crash report (v1.0.2)')
+  // disk space check before PyTorch is installed or repaired (GitHub issue #118)
+  check('disk space: CUDA PyTorch needs more room than the processor build', torchSpaceNeededGb('cuda') > torchSpaceNeededGb('cpu') && torchSpaceNeededGb('cuda') >= 8)
+  check('disk space: too little room gives a message with the numbers', (lowSpaceMessage(4.3, 8, 'installing PyTorch') ?? '').includes('4.3 GB free') && (lowSpaceMessage(4.3, 8, 'x') ?? '').includes('about 8 GB'))
+  check('disk space: enough room, or an unknown size, gives no message', lowSpaceMessage(20, 8, 'x') === null && lowSpaceMessage(8, 8, 'x') === null && lowSpaceMessage(null, 8, 'x') === null)
   const now = Date.parse('2026-11-29T10:00:00Z')
   const crashText = '[2026-11-20T15:35:27.889Z] [main] v0.81.0 uncaughtException: old\n    at old.js:1\n[2026-11-28T10:00:00.000Z] [main] v1.0.2 uncaughtException: new\n    at new.js:2\n[2026-11-29T09:00:00.000Z] [renderer] v1.0.2 React error: newer'
   const rc = recentCrashEntries(crashText, now)
