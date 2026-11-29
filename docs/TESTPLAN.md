@@ -1081,3 +1081,18 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 76.1 | Normale Installation / „Install selected“ mit genug freiem Platz (über 10 GB) | Wie bisher, kein Hinweis | | | 1.0.5 |
 | 76.2 | PC mit wenig freiem Platz (unter 8 GB auf dem Laufwerk der App-Daten) und kaputtem oder fehlendem PyTorch: „Install selected“ (Demucs) | Das Log zeigt „Not enough free disk space for installing PyTorch: x GB free, about 8 GB needed …“; es wird nichts verändert; unten „Done, but these packages failed: torch“ | | Schwer zu testen; geht mit einer kleinen virtuellen Platte | 1.0.5 |
 | 76.3 | Nach dem Platz schaffen (über 10 GB) noch einmal „Install selected“ | PyTorch wird installiert / repariert, Stem Splitter geht | | | 1.0.5 |
+
+
+## 77. Neu in 1.0.6: Regler ohne Verzerren, Album-Fader, Takes mit Namen
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 77.1 | Mastering: Song laufen lassen, in der Kette (Equalizer, Compressor, Multiband, Stereo) an Reglern drehen, auch schnell | Kein kurzes Verzerren oder Knacken mehr beim Drehen | | Kopfhörer | 1.0.6 |
+| 77.2 | Den „Louder“-Regler und den Master-Fader während des Abspielens ziehen | Die Lautstärke gleitet, kein Sprung, kein Knacken | | | 1.0.6 |
+| 77.3 | Multiband / Stereo: Frequenzen und Breite ändern | Kein Knacken | | | 1.0.6 |
+| 77.4 | Album: Songs hineinziehen, **Measure**, dann den Balken eines Songs nach rechts oder links ziehen | Der Balken folgt der Maus, nach dem Loslassen („Setting the level…“) steht die neue Lautstärke (LUFS) da; der Song hat ein neues „Louder“ auf seiner Seite | | | 1.0.6 |
+| 77.5 | Album: Balken ziehen, ohne vorher zu messen | Nichts passiert (Hinweis „Not measured yet“) | | | 1.0.6 |
+| 77.6 | Album: eine Zeile am Griff ⋮⋮ ziehen | Sortieren geht weiter wie bisher (der Balken stört nicht) | | | 1.0.6 |
+| 77.7 | Create, Modus Studio: **Takes** | Drei Zähler mit den Namen **Songs**, **Versions**, **Queue** | | | 1.0.6 |
+| 77.8 | Create, Modus Simple: **Takes** | **Songs** und **Versions** sind da (keine Queue); 2 × 2 erstellt vier Takes | | | 1.0.6 |
+| 77.9 | Alle Sprachen: die Beschriftungen | Übersetzt | | | 1.0.6 |

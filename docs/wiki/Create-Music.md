@@ -8,7 +8,7 @@ Make songs and loops with AI on your own PC. Three modes at the top right: **Sim
 ## The page
 - **Header:** the music model and its state (green dot: ready), Simple / Studio.
 - **Song** (left): title, tags for the Library, the style, genre suggestions and the **lyrics editor** with line numbers (section lines such as [Verse] in colour). Above it: *With music / Instrumental / A cappella*, 🎤 voice preview, ✦ auto structure, ✨ AI lyrics. Below it: buttons that insert a section at the cursor.
-- **Parameters** (right): model, compute, precision, length (in the Loops mode: the loop length in bars), tempo and key, time, language, voice, singer, steps, takes (songs × variations × queue) and seed. Everything rarely changed (LoRA, source and reference, language model and rendering settings, output) is under **Advanced**.
+- **Parameters** (right): model, compute, precision, length (in the Loops mode: the loop length in bars), tempo and key, time, language, voice, singer, steps, takes (**Songs** × **Versions** × **Queue**, each with its name; Songs and Versions are also in the Simple mode) and seed. Everything rarely changed (LoRA, source and reference, language model and rendering settings, output) is under **Advanced**.
 - **Takes** (below): every song of this session as a row with its waveform (click to play from there), its name (click to rename), seed, and → Studio, Master, Stems, → MIDI. A song being made shows its stages, the time left and what the computer is doing.
 - **Render bar** (bottom): **Create** (while making: **Stop**), where the songs go (*Library only* or *New track(s) in the Studio*) and the progress.
 
@@ -53,7 +53,7 @@ Style or sound add-ons for ACE-Step:
 - **Train your own LoRA…:** choose a folder of songs you own, describe each one, choose length and rank; trains on an NVIDIA card or builds a ZIP bundle for another PC.
 
 ## Quality and Advanced
-Steps, songs × variations, queue, seed; language-model level, rendering, LoRA per layer, output format (FLAC / MP3 / WAV), fade in/out.
+Steps, songs × versions, queue, seed; language-model level, rendering, LoRA per layer, output format (FLAC / MP3 / WAV), fade in/out.
 
 ## Create, cancel, results
 - **Create** starts; one job at a time, in the background. The progress shows the phase, percent, time left and what is used (graphics card or processor). It stays visible in the bottom bar when you switch menus.

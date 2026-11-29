@@ -2324,5 +2324,9 @@
  "Report on GitHub": "Auf GitHub melden",
  "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Das tut uns leid (Version {v}). Dein Projekt wurde automatisch gesichert. Möchtest du den Fehler melden? Der Browser öffnet ein vorbereitetes GitHub-Issue mit deinen Systemdaten, dem Engine-Status und den letzten Fehlerzeilen. Du liest es und entscheidest, ob du „Submit“ drückst: die App sendet selbst nichts. Dein Windows-Benutzername wird aus Dateipfaden entfernt.",
  "The app closed unexpectedly last time": "Die App wurde beim letzten Mal unerwartet beendet",
- "The window stopped working": "Das Fenster hat nicht mehr funktioniert"
+ "The window stopped working": "Das Fenster hat nicht mehr funktioniert",
+ "Versions": "Versionen",
+ "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "Wie viele Songs und wie viele Versionen von jedem Song erstellt werden. Songs sind getrennte Pläne, Versionen sind Durchläufe jedes Plans mit den nächsten Seeds.",
+ "Drag the bar: this song gets louder or quieter": "Balken ziehen: der Song wird lauter oder leiser",
+ "Setting the level of {name} (round {n} of 2)…": "Lautstärke von {name} wird eingestellt (Runde {n} von 2)…"
 }

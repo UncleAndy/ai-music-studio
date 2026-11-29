@@ -2272,5 +2272,9 @@
  "Report on GitHub": "在 GitHub 上报告",
  "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "很抱歉（版本 {v}）。你的项目已自动备份。要报告此问题吗？浏览器会打开一个预填好的 GitHub issue，包含你的系统信息、引擎状态和最后的错误行。你阅读后自行决定是否点击“Submit”：应用本身不会发送任何内容。文件路径中的 Windows 用户名会被移除。",
  "The app closed unexpectedly last time": "应用上次意外关闭",
- "The window stopped working": "窗口停止工作"
+ "The window stopped working": "窗口停止工作",
+ "Versions": "版本",
+ "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "要生成多少首歌曲，以及每首歌曲生成多少个版本。歌曲是各自独立的方案，版本是用后续种子对每个方案进行的渲染。",
+ "Drag the bar: this song gets louder or quieter": "拖动进度条：让这首歌更响或更轻",
+ "Setting the level of {name} (round {n} of 2)…": "正在调整 {name} 的音量（第 {n} 轮，共 2 轮）…"
 }

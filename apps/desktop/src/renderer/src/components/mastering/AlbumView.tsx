@@ -156,11 +156,41 @@ export function AlbumView({ target, onTarget, onOpenSong }: { target: string; on
     return { m, tones }
   }
 
+  // one song with its chain (after a change of its level): the bar and the numbers follow
+  const measureOne = async (path: string, chain: Chain): Promise<Measure> => {
+    const buf = await songBuffer(path)
+    const before = analyze(chansOf(buf), buf.sampleRate)
+    const out = await renderChain(buf, chain)
+    const after = analyze(chansOf(out), out.sampleRate)
+    const m: Measure = { before: before.integrated, after: after.integrated, peak: after.truePeak, seconds: buf.duration }
+    setMeasures((x) => ({ ...x, [path]: m }))
+    return m
+  }
+
   const run = async (what: () => Promise<void>): Promise<void> => {
     setError(null); setResults(null); stopRef.current = false
     try { await what() } catch (e) { setError((e as Error).message) }
     setBusy(null)
   }
+
+  // the bar of a song is a fader: dragging it sets how loud this song is (its own "Louder"); two rounds, because the
+  // limiter makes "Louder" not exactly 1:1
+  const [levelDrag, setLevelDrag] = useState<{ i: number; lufs: number } | null>(null)
+  const [barHot, setBarHot] = useState<number | null>(null)
+  const setSongLevel = (i: number, lufs: number): Promise<void> => run(async () => {
+    const s = songs[i]
+    let m = measures[s.path]
+    if (!m) return
+    let c = chainOf(s.path)
+    for (let round = 0; round < 2; round++) {
+      const d = lufs - m.after
+      if (Math.abs(d) < 0.2) break
+      c = adjustChain(c, d)
+      setBusy(trf('Setting the level of {name} (round {n} of 2)…', { name: s.name, n: round + 1 })); await later()
+      m = await measureOne(s.path, c)
+    }
+    setChainFor(s.path, c)
+  })
 
   // even the album out: tone first (gently, half way to the album's average), then loudness in two rounds (the
   // limiter makes "Louder" not exactly 1:1), each song's own chain is changed
@@ -326,6 +356,7 @@ export function AlbumView({ target, onTarget, onOpenSong }: { target: string; on
   const valid = Object.values(measures).filter((x) => songs.some((s) => measures[s.path] === x))
   const lo = Math.min(tgt.lufs - 6, ...valid.map((x) => x.after), ...valid.map((x) => x.before))
   const hi = Math.max(tgt.lufs + 2, ...valid.map((x) => x.after))
+  const lufsAt = (x: number, r: DOMRect): number => Math.round((lo + Math.max(0, Math.min(1, (x - r.left) / r.width)) * (hi - lo)) * 10) / 10
   const bar = (v: number): string => `${Math.max(2, Math.min(100, ((v - lo) / (hi - lo)) * 100))}%`
   const total = totalLen
   const card: React.CSSProperties = { background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 10, padding: 12, display: 'flex', flexDirection: 'column', gap: 8 }
@@ -366,7 +397,7 @@ export function AlbumView({ target, onTarget, onOpenSong }: { target: string; on
             const m = measures[s.path]
             return (
               <React.Fragment key={s.path}>
-                <div draggable
+                <div draggable={barHot !== i && !levelDrag}
                   onDragStart={(e) => { setDragFrom(i); e.dataTransfer.setData('text/ams-album-song', String(i)); e.dataTransfer.effectAllowed = 'move' }}
                   onDragEnd={() => { setDragFrom(null); setDragOver(null) }}
                   onDragOver={(e) => { if (!e.dataTransfer.types.includes('text/ams-album-song')) return; e.preventDefault(); e.stopPropagation(); const r = (e.currentTarget as HTMLElement).getBoundingClientRect(); setDragOver(e.clientY < r.top + r.height / 2 ? i : i + 1) }}
@@ -377,12 +408,18 @@ export function AlbumView({ target, onTarget, onOpenSong }: { target: string; on
                   <span style={{ color: 'var(--text-muted)', fontSize: 12, lineHeight: 1, letterSpacing: '-2px' }}>⋮⋮</span>
                   <span style={{ color: now === i ? 'var(--accent-light)' : 'var(--text-muted)', fontWeight: 700, cursor: 'pointer' }} title={tr('Play the album from this song')} onClick={() => void playFrom(starts[i])}>{now === i ? '♪' : String(i + 1).padStart(2, '0')}</span>
                   <span className="truncate" style={{ cursor: 'pointer', textDecoration: 'underline dotted' }} title={tr('Open this song on its own (its chain, editing, meters)')} onClick={() => onOpenSong(s)}>{s.name}</span>
-                  <div style={{ position: 'relative', height: 16, background: 'var(--bg-tertiary)', borderRadius: 4 }} title={m ? trf('Before {b} LUFS · after {a} LUFS', { b: m.before.toFixed(1), a: m.after.toFixed(1) }) : tr('Not measured yet')}>
+                  <div style={{ position: 'relative', height: 16, background: 'var(--bg-tertiary)', borderRadius: 4, cursor: m && !busy ? 'ew-resize' : 'default', touchAction: 'none' }}
+                    title={m ? `${trf('Before {b} LUFS · after {a} LUFS', { b: m.before.toFixed(1), a: m.after.toFixed(1) })} · ${tr('Drag the bar: this song gets louder or quieter')}` : tr('Not measured yet')}
+                    onPointerEnter={() => setBarHot(i)} onPointerLeave={() => { if (!levelDrag) setBarHot(null) }}
+                    onPointerDown={(e) => { if (!m || busy) return; e.stopPropagation(); e.currentTarget.setPointerCapture(e.pointerId); setLevelDrag({ i, lufs: lufsAt(e.clientX, e.currentTarget.getBoundingClientRect()) }) }}
+                    onPointerMove={(e) => { if (levelDrag?.i === i) setLevelDrag({ i, lufs: lufsAt(e.clientX, e.currentTarget.getBoundingClientRect()) }) }}
+                    onPointerUp={() => { if (levelDrag?.i === i) { const t = levelDrag.lufs; setLevelDrag(null); setBarHot(null); void setSongLevel(i, t) } }}>
                     {m && <div style={{ position: 'absolute', left: 0, top: 3, height: 4, width: bar(m.before), background: '#6b7280', borderRadius: 2 }} />}
-                    {m && <div style={{ position: 'absolute', left: 0, bottom: 3, height: 6, width: bar(m.after), background: Math.abs(m.after - tgt.lufs) <= 1 + album.keep * 4 ? 'var(--green)' : 'var(--yellow)', borderRadius: 2 }} />}
+                    {m && <div style={{ position: 'absolute', left: 0, bottom: 3, height: 6, width: bar(levelDrag?.i === i ? levelDrag.lufs : m.after), background: Math.abs((levelDrag?.i === i ? levelDrag.lufs : m.after) - tgt.lufs) <= 1 + album.keep * 4 ? 'var(--green)' : 'var(--yellow)', borderRadius: 2 }} />}
+                    {m && <div style={{ position: 'absolute', left: bar(levelDrag?.i === i ? levelDrag.lufs : m.after), top: 1, bottom: 1, width: 4, marginLeft: -2, borderRadius: 2, background: '#e5e7eb', boxShadow: '0 1px 3px rgba(0,0,0,0.6)' }} />}
                     <div style={{ position: 'absolute', left: bar(tgt.lufs), top: 0, bottom: 0, width: 2, background: 'var(--accent-light)' }} />
                   </div>
-                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{m ? `${m.after.toFixed(1)} LUFS · ${m.peak.toFixed(1)} dBTP · ${clock(m.seconds)}` : '–'}</span>
+                  <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{m ? `${(levelDrag?.i === i ? levelDrag.lufs : m.after).toFixed(1)} LUFS · ${m.peak.toFixed(1)} dBTP · ${clock(m.seconds)}` : '–'}</span>
                   <span style={{ display: 'flex', gap: 2, justifyContent: 'flex-end' }}>
                     <button className="btn btn-ghost" style={{ fontSize: 10, padding: '1px 6px' }} title={tr('Earlier')} disabled={i === 0} onClick={() => move(i, -1)}>▲</button>
                     <button className="btn btn-ghost" style={{ fontSize: 10, padding: '1px 6px' }} title={tr('Later')} disabled={i === songs.length - 1} onClick={() => move(i, 1)}>▼</button>

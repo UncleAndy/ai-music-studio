@@ -211,11 +211,13 @@ export class LimiterCore {
     this.state = 1
     this.n = 0
     this.reduction = 1
+    this.gc = 1                                       // the gain in use: follows `gain` smoothly (about 8 ms), a step would click
+    this.gk = 1 - Math.exp(-1 / (0.008 * opts.sr))
     this.set({ gainDb: 0, ceilingDb: -1, releaseMs: 120 })
   }
 
   set(p: { gainDb?: number; ceilingDb?: number; releaseMs?: number }): void {
-    if (p.gainDb !== undefined) this.gain = Math.pow(10, p.gainDb / 20)
+    if (p.gainDb !== undefined) { this.gain = Math.pow(10, p.gainDb / 20); if (this.n === 0) this.gc = this.gain }   // before the first sample: no ramp
     if (p.ceilingDb !== undefined) this.ceil = Math.pow(10, p.ceilingDb / 20) * 0.9995
     if (p.releaseMs !== undefined) this.rel = Math.exp(-1 / (Math.max(1, p.releaseMs) * this.sr / 1000))
   }
@@ -228,7 +230,8 @@ export class LimiterCore {
     let minG = 1
     for (let i = 0; i < frames; i++) {
       const n = this.n
-      for (let c = 0; c < this.chs; c++) this.buf[c][n & m] = (inp[c] ? inp[c][i] : inp[0][i]) * this.gain
+      this.gc += (this.gain - this.gc) * this.gk
+      for (let c = 0; c < this.chs; c++) this.buf[c][n & m] = (inp[c] ? inp[c][i] : inp[0][i]) * this.gc
       // the peak of sample k = n - D: the sample itself and the three points after it (4x oversampled)
       const k = n - D
       let pk = 0
@@ -282,6 +285,9 @@ export class CompressorCore {
     this.env = 0
     this.gr = 0
     this.reduction = 0
+    this.mc = 1                                       // the make-up gain in use: follows `makeup` smoothly (about 10 ms)
+    this.mk = 1 - Math.exp(-1 / (0.01 * opts.sr))
+    this.started = false
     this.set({ thresholdDb: -18, ratio: 2, attackMs: 20, releaseMs: 200, kneeDb: 6, makeupDb: 0 })
   }
 
@@ -291,7 +297,7 @@ export class CompressorCore {
     if (p.attackMs !== undefined) this.att = Math.exp(-1 / (Math.max(0.05, p.attackMs) * this.sr / 1000))
     if (p.releaseMs !== undefined) this.relc = Math.exp(-1 / (Math.max(1, p.releaseMs) * this.sr / 1000))
     if (p.kneeDb !== undefined) this.knee = Math.max(0, p.kneeDb)
-    if (p.makeupDb !== undefined) this.makeup = Math.pow(10, p.makeupDb / 20)
+    if (p.makeupDb !== undefined) { this.makeup = Math.pow(10, p.makeupDb / 20); if (!this.started) this.mc = this.makeup }
   }
 
   /** Gain reduction in dB for an input level in dB (soft knee). */
@@ -304,13 +310,15 @@ export class CompressorCore {
 
   process(inp: Float32Array[], out: Float32Array[], frames: number): void {
     let most = 0
+    this.started = true
     for (let i = 0; i < frames; i++) {
+      this.mc += (this.makeup - this.mc) * this.mk
       let a = 0
       for (let c = 0; c < this.chs; c++) { const v = Math.abs(inp[c] ? inp[c][i] : inp[0][i]); if (v > a) a = v }
       const x = a > 1e-9 ? 20 * Math.log10(a) : -180
       const want = -this.curve(x)                   // dB of reduction wanted (positive)
       this.gr = want > this.gr ? want + (this.gr - want) * this.att : want + (this.gr - want) * this.relc
-      const g = Math.pow(10, -this.gr / 20) * this.makeup
+      const g = Math.pow(10, -this.gr / 20) * this.mc
       for (let c = 0; c < this.chs; c++) out[c][i] = (inp[c] ? inp[c][i] : inp[0][i]) * g
       if (this.gr > most) most = this.gr
     }
@@ -342,6 +350,8 @@ export class MultibandCore {
     this.Bank = opts.Bank
     this.bands = [0, 1, 2].map(() => new opts.Comp({ sr: opts.sr, channels: opts.channels }))
     this.level = [1, 1, 1]
+    this.lc = [1, 1, 1]                               // the band levels in use: follow `level` smoothly
+    this.started = false
     this.setXo(opts.xo)
     this.tmp = [0, 1, 2].map(() => Array.from({ length: opts.channels }, () => new Float32Array(128)))
     this.reductions = [0, 0, 0]
@@ -351,6 +361,13 @@ export class MultibandCore {
   /** xo: [[low1, high1], [low2, high2]] coefficients of the two crossovers (from crossover()). */
   setXo(xo: number[][][]): void {
     const B = this.Bank, ch = this.chs
+    if (this.f) {
+      // the same filters get the new coefficients and keep their memory: new filter objects would start from zero and
+      // click, and this runs on every change in the chain, whichever knob was turned
+      const to = (banks: Array<{ c: number[] }>, c: number[]): void => { for (const b of banks) b.c = c }
+      to(this.f.l1, xo[0][0]); to(this.f.h1, xo[0][1]); to(this.f.l2, xo[1][0]); to(this.f.h2, xo[1][1]); to(this.f.apL, xo[1][0]); to(this.f.apH, xo[1][1])
+      return
+    }
     // band 1: low of xo1 (twice = LR4); rest: high of xo1, then split by xo2. The low band also runs through an
     // all-pass of xo2 (low2 + high2) so the three bands sum flat.
     this.f = {
@@ -361,7 +378,7 @@ export class MultibandCore {
   }
 
   set(band: number, p: Record<string, number>): void {
-    if (p.levelDb !== undefined) this.level[band] = Math.pow(10, p.levelDb / 20)
+    if (p.levelDb !== undefined) { this.level[band] = Math.pow(10, p.levelDb / 20); if (!this.started) this.lc[band] = this.level[band] }
     this.bands[band].set(p)
   }
 
@@ -385,9 +402,17 @@ export class MultibandCore {
       this.reductions[b] = this.bands[b].reduction        // each band keeps its strongest until it is read
     }
     this.reduction = Math.max(this.reductions[0], this.reductions[1], this.reductions[2])
+    this.started = true
+    const a = 1 - Math.exp(-frames / (0.01 * this.sr))
+    const l0 = [this.lc[0], this.lc[1], this.lc[2]]
+    for (let b = 0; b < 3; b++) this.lc[b] += (this.level[b] - this.lc[b]) * a
+    const d = [this.lc[0] - l0[0], this.lc[1] - l0[1], this.lc[2] - l0[2]]
     for (let c = 0; c < this.chs; c++) {
       const o = out[c]
-      for (let i = 0; i < frames; i++) o[i] = this.tmp[0][c][i] * this.level[0] + this.tmp[1][c][i] * this.level[1] + this.tmp[2][c][i] * this.level[2]
+      for (let i = 0; i < frames; i++) {
+        const t = (i + 1) / frames                          // level of each band: from the old to the new value across this block
+        o[i] = this.tmp[0][c][i] * (l0[0] + d[0] * t) + this.tmp[1][c][i] * (l0[1] + d[1] * t) + this.tmp[2][c][i] * (l0[2] + d[2] * t)
+      }
     }
   }
 }
@@ -396,27 +421,40 @@ export class MultibandCore {
 export class StereoCore {
   constructor(opts: { sr: number; Bank: typeof BiquadBank; hp: number[] | null }) {
     this.Bank = opts.Bank
+    this.sr = opts.sr
     this.width = 1
     this.balance = 0
+    this.wc = 1                                       // width and balance in use: follow the set values smoothly
+    this.bc = 0
+    this.started = false
     this.setMono(opts.hp)
   }
 
   /** hp: high-pass coefficients for the side signal (mono below that frequency), or null (off). */
   setMono(hp: number[] | null): void {
+    if (hp && this.hp) { this.hp[0].c = hp; this.hp[1].c = hp; return }       // same filters, new coefficients: no click
     this.hp = hp ? [new this.Bank(hp, 1), new this.Bank(hp, 1)] : null
   }
 
   set(p: { width?: number; balance?: number }): void {
     if (p.width !== undefined) this.width = Math.max(0, p.width)
     if (p.balance !== undefined) this.balance = Math.max(-1, Math.min(1, p.balance))
+    if (!this.started) { this.wc = this.width; this.bc = this.balance }
   }
 
   process(inp: Float32Array[], out: Float32Array[], frames: number): void {
     const L = inp[0], R = inp[1] ?? inp[0]
-    const gl = this.balance > 0 ? 1 - this.balance : 1, gr = this.balance < 0 ? 1 + this.balance : 1
+    this.started = true
+    const a = 1 - Math.exp(-frames / (0.01 * this.sr))
+    const w0 = this.wc, b0 = this.bc
+    this.wc += (this.width - this.wc) * a
+    this.bc += (this.balance - this.bc) * a
+    const dw = this.wc - w0, db = this.bc - b0
     for (let i = 0; i < frames; i++) {
+      const t = (i + 1) / frames, w = w0 + dw * t, bal = b0 + db * t
+      const gl = bal > 0 ? 1 - bal : 1, gr = bal < 0 ? 1 + bal : 1
       const mid = (L[i] + R[i]) * 0.5
-      let side = (L[i] - R[i]) * 0.5 * this.width
+      let side = (L[i] - R[i]) * 0.5 * w
       if (this.hp) side = this.hp[1].run(this.hp[0].run(side, 0), 0)
       out[0][i] = (mid + side) * gl
       if (out[1]) out[1][i] = (mid - side) * gr
@@ -498,6 +536,7 @@ export class SaturationCore {
     this.chs = opts.channels
     this.hp = []
     for (let c = 0; c < this.chs; c++) this.hp.push([0, 0, 0, 0])
+    this.started = false
     this.set({ driveDb: 6, mix: 0.5, exciteFreq: 6000, excite: 0, outDb: 0 })
   }
 
@@ -510,13 +549,22 @@ export class SaturationCore {
       const w = 2 * Math.PI * Math.min(p.exciteFreq, this.sr * 0.45) / this.sr, cs = Math.cos(w), al = Math.sin(w) / (2 * Math.SQRT1_2), a0 = 1 + al
       this.k = [(1 + cs) / 2 / a0, -(1 + cs) / a0, (1 + cs) / 2 / a0, -2 * cs / a0, (1 - al) / a0]
     }
+    if (!this.started) this.cur = [this.drive, this.norm, this.mix, this.excite, this.out]      // the values in use start where they are set
   }
 
   process(inp: Float32Array[], out: Float32Array[], frames: number): void {
-    const k = this.k, dr = this.drive, nm = this.norm, mx = this.mix, ex = this.excite, g = this.out
+    const k = this.k
+    this.started = true
+    const tg = [this.drive, this.norm, this.mix, this.excite, this.out]
+    const a = 1 - Math.exp(-frames / (0.01 * this.sr))
+    const c0 = this.cur.slice()                           // knob changes move smoothly across the block (no step = no click)
+    for (let j = 0; j < 5; j++) this.cur[j] += (tg[j] - this.cur[j]) * a
+    const dd = [this.cur[0] - c0[0], this.cur[1] - c0[1], this.cur[2] - c0[2], this.cur[3] - c0[3], this.cur[4] - c0[4]]
     for (let c = 0; c < this.chs; c++) {
       const x = inp[c] ?? inp[0], o = out[c], s = this.hp[c]
       for (let i = 0; i < frames; i++) {
+        const t = (i + 1) / frames
+        const dr = c0[0] + dd[0] * t, nm = c0[1] + dd[1] * t, mx = c0[2] + dd[2] * t, ex = c0[3] + dd[3] * t, g = c0[4] + dd[4] * t
         const v = x[i]
         let y = v * (1 - mx) + Math.tanh(v * dr) * nm * mx
         if (ex > 0) {

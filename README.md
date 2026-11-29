@@ -29,10 +29,12 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.5: a clear warning when the disk is too full
+### New in 1.0.6: smoother Mastering, a fader per album song
 
-- **Installing or repairing PyTorch checks the free disk space first** and tells you what to do if it is too little (about 10 GB are needed for the NVIDIA build), instead of stopping half way and leaving stem splitting broken.
-- Since 1.0.4: the AI Chat is the assistant panel on the right (reopen it with **✦ AI assistant** in the top bar). Since 1.0.2: **Feedback → Report on GitHub** opens a prepared issue (you press Submit; the app sends nothing by itself) and after a crash the next start offers to prepare such a report.
+- **No more crackle when you turn a knob in Mastering:** settings glide to their new value instead of jumping.
+- **Album mastering:** drag the loudness bar of any song like a fader to make it louder or quieter.
+- **Create:** *Songs*, *Versions* and *Queue* are labelled again (and Songs / Versions are in the Simple mode too).
+- Since 1.0.5: a warning before PyTorch is installed on a disk that is too full. Since 1.0.2: **Feedback → Report on GitHub**.
 
 ### 1.0: the first stable version
 

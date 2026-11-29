@@ -468,7 +468,7 @@ export function CreateMusic(): React.ReactElement {
     setError(null); setNotice(null); setJob(null); setPreviewJobId(null)
     try {
       const body = toRequest(p)
-      if (mode === 'simple') body.songs = body.variations = body.queue = 1
+      if (mode === 'simple') body.queue = 1          // Songs and Versions are set on the page, the queue is a Studio setting
       const { jobId } = await api.music.generate(body)
       setJob({ id: jobId, status: 'queued', warnings: [], results: [] })
       useMusicJob.getState().track(jobId)
@@ -723,15 +723,19 @@ export function CreateMusic(): React.ReactElement {
               <input type="range" min={4} max={100} step={1} value={p.steps} onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)' }} />
               <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.steps}</span>
             </RackRow>
+            <RackRow k={tr("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
+              <LabeledStepper label={tr('Songs')} value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} />
+              <span style={{ fontSize: 10.5, color: 'var(--text-muted)', paddingTop: 12 }}>×</span>
+              <LabeledStepper label={tr('Versions')} value={p.variations} min={1} max={8} onChange={(v) => set('variations', v)} />
+              {studio && (
+                <>
+                  <span style={{ fontSize: 10.5, color: 'var(--text-muted)', paddingTop: 12 }}>×</span>
+                  <LabeledStepper label={tr('Queue')} value={p.queue} min={1} max={16} onChange={(v) => set('queue', v)} />
+                </>
+              )}
+            </RackRow>
             {studio && (
               <>
-                <RackRow k={tr("Takes")} title={tr("Songs are separate plans, variations are renders of each plan with the next seeds.")}>
-                  <Stepper value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} title={tr('Songs')} />
-                  <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>×</span>
-                  <Stepper value={p.variations} min={1} max={8} onChange={(v) => set('variations', v)} title={tr('Variations')} />
-                  <span style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>×</span>
-                  <Stepper value={p.queue} min={1} max={16} onChange={(v) => set('queue', v)} title={tr('Queue')} />
-                </RackRow>
                 <RackRow k={tr("Seed")}>
                   <MiniSeg value={p.randomizeSeed ? 'rnd' : 'fix'} onChange={(v) => set('randomizeSeed', v === 'rnd')} options={[['rnd', tr('Random')], ['fix', tr('Fixed')]]} />
                   {!p.randomizeSeed && <input type="number" value={p.seed} placeholder="12345" onChange={(e) => set('seed', e.target.value)} style={{ ...lcdBox, width: 80 }} />}
@@ -1024,6 +1028,15 @@ function Stepper({ value, min, max, onChange, title }: { value: number; min: num
       <button onClick={() => onChange(Math.max(min, value - 1))} style={stepBtn}>−</button>
       <span style={{ ...lcdBox, border: 'none', borderRadius: 0, minWidth: 26, textAlign: 'center', padding: '2px 4px' }}>{value}</span>
       <button onClick={() => onChange(Math.min(max, value + 1))} style={stepBtn}>+</button>
+    </span>
+  )
+}
+// A stepper with its name above it: the number of songs, of versions and of queue runs must be readable at a glance.
+function LabeledStepper({ label, value, min, max, onChange }: { label: string; value: number; min: number; max: number; onChange: (v: number) => void }): React.ReactElement {
+  return (
+    <span style={{ display: 'inline-flex', flexDirection: 'column', alignItems: 'center', gap: 3 }}>
+      <span style={{ fontSize: 9.5, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', color: 'var(--text-muted)' }}>{label}</span>
+      <Stepper value={value} min={min} max={max} onChange={onChange} title={label} />
     </span>
   )
 }

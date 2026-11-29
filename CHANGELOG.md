@@ -3,6 +3,17 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.6
+
+### Fixed
+
+- **Mastering: turning a knob no longer makes the sound distort for a moment.** The cause: every change in the chain (whichever knob was turned) sent the settings to all processors, and the multiband compressor and the stereo / mono bass processor started their filters from zero each time, which clicked. They now keep their filters and only take the new values. Gains (the *Louder* knob and the master fader, make-up gain, band levels, stereo width and balance, saturation) and the EQ glide to a new value within about 10 ms instead of jumping.
+- **Create: the number of songs and versions is easy to find again.** *Takes* now shows three labelled steppers: **Songs**, **Versions** and **Queue** (before they were three numbers without names). *Songs* and *Versions* are also in the Simple mode now.
+
+### New
+
+- **Album mastering: the bar of each song is a fader.** Drag the bar of a song to make it louder or quieter; the song is measured again and gets its own *Louder* setting (two rounds, because of the limiter). Before, the bar only showed the loudness and could not be moved.
+
 ## 1.0.5
 
 ### Fixed
