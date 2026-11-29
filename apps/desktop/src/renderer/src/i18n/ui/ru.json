@@ -2289,5 +2289,9 @@
  "Report on GitHub": "Сообщить на GitHub",
  "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Приносим извинения (версия {v}). Ваш проект сохранён автоматически. Хотите сообщить об ошибке? Браузер откроет подготовленный GitHub issue с данными вашей системы, состоянием движков и последними строками ошибок. Вы читаете его и сами решаете, нажимать ли «Submit»: приложение само ничего не отправляет. Ваше имя пользователя Windows удаляется из путей к файлам.",
  "The app closed unexpectedly last time": "Приложение в прошлый раз неожиданно закрылось",
- "The window stopped working": "Окно перестало работать"
+ "The window stopped working": "Окно перестало работать",
+ "Versions": "Версии",
+ "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "Сколько песен и сколько версий каждой песни создавать. Песни — отдельные планы, версии — рендеры каждого плана с последующими seed.",
+ "Drag the bar: this song gets louder or quieter": "Перетащите полосу: эта песня станет громче или тише",
+ "Setting the level of {name} (round {n} of 2)…": "Настройка уровня {name} (проход {n} из 2)…"
 }

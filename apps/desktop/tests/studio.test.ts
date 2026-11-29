@@ -35,7 +35,7 @@ import { parseProject } from '../src/renderer/src/project/format'
 import { GENRES, generateSong, romanChord, toMode } from '../src/renderer/src/lib/songgen'
 import { buildMultiBank, noteNumber } from '../src/renderer/src/audio/soundbank'
 import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES, fillChords, guitarist, guitarVoicing, parseChord, parseProgression, BASS_STYLES, GUITAR_STYLES } from '../src/renderer/src/lib/band'
-import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
+import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
 
 let failed = 0
 let passed = 0
@@ -235,6 +235,54 @@ check('search by stem name and several words', matchesQuery(stemT, 'vocals midni
     worst = Math.max(worst, Math.abs(10 * Math.log10(e / ei)))
   }
   check('multiband with no compression sums flat (±0.05 dB)', worst < 0.05, worst.toFixed(3))
+}
+
+// turning a knob must not click: a new setting keeps the memory of the filters, and gains glide instead of jumping
+{
+  const sr = 48000, blocks = 24, len = blocks * 128
+  const tone = (f: number, a: number): Float32Array => Float32Array.from({ length: len }, (_, i) => a * Math.sin(2 * Math.PI * f * i / sr))
+  const xo = (): number[][][] => [crossover(sr, 200), crossover(sr, 3000)].map((z) => [z.low, z.high])
+  const worstDiff = (a: Float32Array, b: Float32Array): number => { let m = 0; for (let i = 0; i < a.length; i++) m = Math.max(m, Math.abs(a[i] - b[i])); return m }
+  const runMulti = (touch: boolean): Float32Array => {
+    const m = new MultibandCore({ sr, channels: 1, Comp: CompressorCore, Bank: BiquadBank, xo: xo() })
+    for (let b = 0; b < 3; b++) m.set(b, { thresholdDb: 0, ratio: 1 })
+    const x = tone(220, 0.5), out = new Float32Array(len)
+    for (let b = 0; b < blocks; b++) {
+      if (touch && b === 5) { m.setXo(xo()); for (let k = 0; k < 3; k++) m.set(k, { levelDb: 0 }) }      // what every change in the chain sends
+      m.process([x.subarray(b * 128, b * 128 + 128)], [out.subarray(b * 128, b * 128 + 128)], 128)
+    }
+    return out
+  }
+  check('multiband: sending the same settings again changes nothing (no reset, no click)', worstDiff(runMulti(false), runMulti(true)) < 1e-9)
+  const hp = crossover(sr, 120).high
+  const runStereo = (touch: boolean): Float32Array => {
+    const st = new StereoCore({ sr, Bank: BiquadBank, hp })
+    const l = tone(180, 0.5), r = tone(190, 0.4), out = new Float32Array(len), o2 = new Float32Array(len)
+    for (let b = 0; b < blocks; b++) {
+      if (touch && b === 5) { st.setMono(hp); st.set({ width: 1, balance: 0 }) }
+      st.process([l.subarray(b * 128, b * 128 + 128), r.subarray(b * 128, b * 128 + 128)], [out.subarray(b * 128, b * 128 + 128), o2.subarray(b * 128, b * 128 + 128)], 128)
+    }
+    return out
+  }
+  check('stereo: sending the same settings again changes nothing (no reset, no click)', worstDiff(runStereo(false), runStereo(true)) < 1e-9)
+  const dc = Float32Array.from({ length: len }, () => 0.1)
+  const maxStep = (y: Float32Array, from: number): number => { let m = 0; for (let i = from + 1; i < y.length; i++) m = Math.max(m, Math.abs(y[i] - y[i - 1])); return m }
+  const lim = new LimiterCore({ sr, channels: 1, tp: truePeakTaps() })
+  lim.set({ gainDb: 0, ceilingDb: -1 })
+  const lo = new Float32Array(len)
+  for (let b = 0; b < blocks; b++) {
+    if (b === 5) lim.set({ gainDb: 6 })                                                        // the Louder knob: 0 to +6 dB at once
+    lim.process([dc.subarray(b * 128, b * 128 + 128)], [lo.subarray(b * 128, b * 128 + 128)], 128)
+  }
+  check('limiter: a jump of the Louder knob glides (no step in the sound)', maxStep(lo, 400) < 0.01 && Math.abs(lo[len - 1] - 0.2) < 0.02, maxStep(lo, 400).toFixed(4))
+  const comp = new CompressorCore({ sr, channels: 1 })
+  comp.set({ thresholdDb: 0, ratio: 1, makeupDb: 0 })
+  const co = new Float32Array(len)
+  for (let b = 0; b < blocks; b++) {
+    if (b === 5) comp.set({ makeupDb: 6 })
+    comp.process([dc.subarray(b * 128, b * 128 + 128)], [co.subarray(b * 128, b * 128 + 128)], 128)
+  }
+  check('compressor: a jump of the make-up gain glides', maxStep(co, 100) < 0.01, maxStep(co, 100).toFixed(4))
 }
 
 // mastering edits: cut, crop, paste, silence, fades, gain, normalise, DC, trim

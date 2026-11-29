@@ -2272,5 +2272,9 @@
  "Report on GitHub": "Reportar no GitHub",
  "Sorry about that (version {v}). Your project was backed up automatically. Do you want to report it? The browser opens a prepared GitHub issue with your system details, the engine status and the last error lines. You read it and decide whether to press Submit: nothing is sent by the app itself. Your Windows user name is removed from file paths.": "Sentimos muito (versão {v}). Seu projeto foi salvo automaticamente. Quer reportar o problema? O navegador abre uma issue do GitHub preparada com os dados do seu sistema, o estado dos motores e as últimas linhas de erro. Você lê e decide se clica em «Submit»: o aplicativo não envia nada sozinho. Seu nome de usuário do Windows é removido dos caminhos de arquivo.",
  "The app closed unexpectedly last time": "O aplicativo foi encerrado inesperadamente da última vez",
- "The window stopped working": "A janela parou de funcionar"
+ "The window stopped working": "A janela parou de funcionar",
+ "Versions": "Versões",
+ "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "Quantas músicas e quantas versões de cada música criar. As músicas são planos separados; as versões são renderizações de cada plano com as próximas sementes.",
+ "Drag the bar: this song gets louder or quieter": "Arraste a barra: esta música fica mais alta ou mais baixa",
+ "Setting the level of {name} (round {n} of 2)…": "Ajustando o nível de {name} (rodada {n} de 2)…"
 }

@@ -118,7 +118,9 @@ export async function buildChain(ctx: BaseAudioContext, chain: Chain): Promise<C
     const inG = ctx.createGain(), wet = ctx.createGain(), dry = ctx.createGain(), sum = ctx.createGain()
     last.connect(inG); nodes.push(inG, wet, dry, sum)
     inG.connect(dry); dry.connect(sum)
-    const setOn = (on: boolean): void => { wet.gain.value = on ? 1 : 0; dry.gain.value = on ? 0 : 1 }
+    // live updates glide to the new value (a jump of a gain or filter setting clicks); the first values are set at once
+    const glide = (prm: AudioParam, v: number, live: boolean): void => { if (live) prm.setTargetAtTime(v, ctx.currentTime, 0.012); else prm.value = v }
+    const setOn = (on: boolean, live = false): void => { glide(wet.gain, on ? 1 : 0, live); glide(dry.gain, on ? 0 : 1, live) }
     setOn(slot.on)
     let head: AudioNode = inG, tail: AudioNode = inG
     if (slot.type === 'eq') {
@@ -126,33 +128,34 @@ export async function buildChain(ctx: BaseAudioContext, chain: Chain): Promise<C
       const f = [mk('highpass'), mk('lowshelf'), mk('peaking'), mk('peaking'), mk('peaking'), mk('highshelf'), mk('lowpass')]
       for (let i = 0; i < f.length - 1; i++) f[i].connect(f[i + 1])
       head = f[0]; tail = f[f.length - 1]
-      const set = (p: EqParams): void => {
-        f[0].frequency.value = p.lowCut > 0 ? p.lowCut : 1; f[0].Q.value = 0.7071
-        f[1].frequency.value = p.lowF; f[1].gain.value = p.lowG
-        f[2].frequency.value = p.p1F; f[2].gain.value = p.p1G; f[2].Q.value = p.p1Q
-        f[3].frequency.value = p.p2F; f[3].gain.value = p.p2G; f[3].Q.value = p.p2Q
-        f[4].frequency.value = p.p3F; f[4].gain.value = p.p3G; f[4].Q.value = p.p3Q
-        f[5].frequency.value = p.highF; f[5].gain.value = p.highG
-        f[6].frequency.value = p.highCut > 0 ? p.highCut : sr / 2 - 1; f[6].Q.value = 0.7071
+      const set = (p: EqParams, live = false): void => {
+        const g = (prm: AudioParam, v: number): void => glide(prm, v, live)
+        g(f[0].frequency, p.lowCut > 0 ? p.lowCut : 1); g(f[0].Q, 0.7071)
+        g(f[1].frequency, p.lowF); g(f[1].gain, p.lowG)
+        g(f[2].frequency, p.p1F); g(f[2].gain, p.p1G); g(f[2].Q, p.p1Q)
+        g(f[3].frequency, p.p2F); g(f[3].gain, p.p2G); g(f[3].Q, p.p2Q)
+        g(f[4].frequency, p.p3F); g(f[4].gain, p.p3G); g(f[4].Q, p.p3Q)
+        g(f[5].frequency, p.highF); g(f[5].gain, p.highG)
+        g(f[6].frequency, p.highCut > 0 ? p.highCut : sr / 2 - 1); g(f[6].Q, 0.7071)
       }
       set(slot.p)
-      updaters.push((c) => { const s = find(c); if (s?.type === 'eq') { set(s.p); setOn(s.on) } })
+      updaters.push((c) => { const s = find(c); if (s?.type === 'eq') { set(s.p, true); setOn(s.on, true) } })
       ;(result as ChainNodes & { eqNodes?: BiquadFilterNode[] }).eqNodes = f
     } else if (slot.type === 'comp') {
       const n = fx('comp', { params: slot.p })
       n.port.onmessage = (e) => { if (e.data.reduction !== undefined) { red.comp = e.data.reduction; result.onReduction?.(red) } }
       nodes.push(n); head = tail = n
-      updaters.push((c) => { const s = find(c); if (s?.type === 'comp') { n.port.postMessage(s.p); setOn(s.on) } })
+      updaters.push((c) => { const s = find(c); if (s?.type === 'comp') { n.port.postMessage(s.p); setOn(s.on, true) } })
     } else if (slot.type === 'multiband') {
       const p = slot.p
       const n = fx('multiband', { xo: xoCoeffs(sr, p.xo1, p.xo2), params: { bands: p.bands } })
       n.port.onmessage = (e) => { if (e.data.reductions) { red.bands = e.data.reductions; result.onReduction?.(red) } }
       nodes.push(n); head = tail = n
-      updaters.push((c) => { const s = find(c); if (s?.type === 'multiband') { n.port.postMessage({ xo: xoCoeffs(sr, s.p.xo1, s.p.xo2), bands: s.p.bands }); setOn(s.on) } })
+      updaters.push((c) => { const s = find(c); if (s?.type === 'multiband') { n.port.postMessage({ xo: xoCoeffs(sr, s.p.xo1, s.p.xo2), bands: s.p.bands }); setOn(s.on, true) } })
     } else if (slot.type === 'stereo') {
       const n = fx('stereo', { hp: sideHp(sr, slot.p.monoBelow), params: slot.p })
       nodes.push(n); head = tail = n
-      updaters.push((c) => { const s = find(c); if (s?.type === 'stereo') { n.port.postMessage({ ...s.p, hp: sideHp(sr, s.p.monoBelow) }); setOn(s.on) } })
+      updaters.push((c) => { const s = find(c); if (s?.type === 'stereo') { n.port.postMessage({ ...s.p, hp: sideHp(sr, s.p.monoBelow) }); setOn(s.on, true) } })
     } else if (slot.type === 'vst') {
       // the plugin keeps its delay when it is switched off (the chain stays in time): the switch goes to the plugin
       if (slot.p.vst) {
@@ -171,7 +174,7 @@ export async function buildChain(ctx: BaseAudioContext, chain: Chain): Promise<C
       if (slot.type === 'dyneq') n.port.onmessage = (e) => { if (e.data.reduction !== undefined) { red.dyneq = e.data.reduction; result.onReduction?.(red) } }
       nodes.push(n); head = tail = n
       const kind = slot.type
-      updaters.push((c) => { const s = find(c); if (s?.type === kind) { n.port.postMessage(s.p); setOn(s.on) } })
+      updaters.push((c) => { const s = find(c); if (s?.type === kind) { n.port.postMessage(s.p); setOn(s.on, true) } })
     }
     if (head !== inG) inG.connect(head)
     tail.connect(wet); wet.connect(sum)
@@ -188,13 +191,14 @@ export async function buildChain(ctx: BaseAudioContext, chain: Chain): Promise<C
   last.connect(lim); lim.connect(limWet); limWet.connect(out)
   last.connect(bypassGain); bypassGain.connect(bypass); bypass.connect(limDry); limDry.connect(out)
   lim.port.onmessage = (e) => { if (e.data.reduction !== undefined) { red.limiter = e.data.reduction; result.onReduction?.(red) } }
-  const setLim = (c: Chain): void => {
-    limWet.gain.value = c.limiter.on ? 1 : 0; limDry.gain.value = c.limiter.on ? 0 : 1
-    bypassGain.gain.value = Math.pow(10, c.louderDb / 20)
+  const setLim = (c: Chain, live = false): void => {
+    const g = (prm: AudioParam, v: number): void => { if (live) prm.setTargetAtTime(v, ctx.currentTime, 0.012); else prm.value = v }
+    g(limWet.gain, c.limiter.on ? 1 : 0); g(limDry.gain, c.limiter.on ? 0 : 1)
+    g(bypassGain.gain, Math.pow(10, c.louderDb / 20))
     lim.port.postMessage({ gainDb: c.louderDb, ceilingDb: c.limiter.ceilingDb, releaseMs: c.limiter.releaseMs })
   }
   setLim(chain)
-  updaters.push(setLim)
+  updaters.push((c) => setLim(c, true))
 
   result.output = out
   result.latency = latSamples / sr + vstLatency
