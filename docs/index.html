@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Music Studio: songs made on your own PC</title>
+<meta name="description" content="Demo songs made 100% locally with AI Music Studio, the free and open source AI music studio and DAW for Windows. Listen, and see the prompt and lyrics behind every song.">
+<meta property="og:title" content="AI Music Studio: songs made on your own PC">
+<meta property="og:description" content="Listen to demo songs made 100% locally with the free AI Music Studio, with the prompt and lyrics behind each one.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pierrecinema.github.io/ai-music-studio/">
+<meta property="og:image" content="https://pierrecinema.github.io/ai-music-studio/assets/logo.png">
+<link rel="icon" href="assets/logo.png">
+<style>
+:root{--bg:#f6f2ea;--ink:#16131f;--muted:#6b6577;--line:#16131f22;--acc:#ea580c;--wave:#c9c2b4;--card:#fffcf6}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,'Inter Display',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;line-height:1.5}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:22px 0;border-bottom:1.5px solid var(--line);flex-wrap:wrap}
+.nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.nav a{font-weight:700;font-size:15px;text-decoration:none;padding:8px 14px;border-radius:999px}.nav a:hover{background:#16131f12}
+.nav a.cta{background:var(--ink);color:#fff}.nav a.cta:hover{background:#2c2838}
+.mini{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:3px;font-size:14px;text-decoration:none}.mini img{width:38px;height:38px}
+.hero{padding:46px 0 14px}
+.hero .logo{width:78px;height:78px;margin-bottom:6px}
+.hero h1{margin:0;font-size:clamp(44px,8vw,104px);line-height:.95;font-weight:900;letter-spacing:-.045em}
+.hero h2{margin:14px 0 0;font-size:clamp(30px,5vw,60px);line-height:1;font-weight:900;letter-spacing:-.035em;color:var(--acc)}
+.hero p{font-size:clamp(17px,2vw,21px);color:#5a5566;max-width:760px;margin:22px 0 0}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.badges span{border:1.5px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:700;font-size:13px;background:#ffffff80}
+.song{margin-top:36px;padding:34px 0;border-top:1.5px solid var(--line);display:grid;grid-template-columns:110px minmax(0,1.15fr) minmax(0,1fr);gap:30px}
+.num{font-size:80px;font-weight:900;color:#16131f22;letter-spacing:-.05em;line-height:1}
+.song h3{margin:0;font-size:clamp(30px,4vw,46px);font-weight:900;letter-spacing:-.03em;line-height:1.05}
+.meta{color:var(--muted);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase;margin:8px 0 20px}
+.player{display:flex;gap:16px;align-items:center}
+.play{width:60px;height:60px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:20px;cursor:pointer;flex:none;display:grid;place-items:center;box-shadow:0 8px 24px #ea580c44}
+.play:hover{filter:brightness(1.08)}.play:focus-visible,.wave:focus-visible{outline:3px solid #16131f;outline-offset:3px}
+.wave{height:60px;flex:1;min-width:0;display:flex;align-items:center;gap:1px;cursor:pointer;touch-action:none;border-radius:6px}
+.wave i{flex:1;display:block;border-radius:2px;background:var(--wave);min-width:0}.wave i.on{background:var(--acc)}
+.time{flex:none;white-space:nowrap;font-weight:800;font-variant-numeric:tabular-nums;font-size:14px;min-width:96px;text-align:right}
+blockquote{margin:22px 0 0;padding:14px 20px;border-left:5px solid var(--acc);background:var(--card);font-size:17px;font-weight:600;border-radius:0 12px 12px 0}
+blockquote small{display:block;font-size:11px;letter-spacing:.2em;color:var(--acc);margin-bottom:4px;font-weight:800}
+.model{margin-top:10px;color:var(--muted);font-size:14px}
+.lh{font-size:11px;letter-spacing:.2em;color:var(--muted);font-weight:800;margin-bottom:10px}
+.ly{font-size:15px;line-height:1.65;color:#2c2838;max-height:300px;overflow:auto;padding-right:8px}.ly pre{margin:0;font-family:inherit;white-space:pre-wrap}.ly .sec{color:var(--acc);font-weight:800}
+.more{margin-top:10px;font-weight:800;font-size:14px;background:none;border:0;color:var(--ink);cursor:pointer;text-decoration:underline;padding:0}
+.vids{padding:34px 0 10px;border-top:1.5px solid var(--line);margin-top:20px}.vids h3{margin:0 0 18px;font-size:30px;font-weight:900;letter-spacing:-.03em}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px}.vgrid a{text-decoration:none;display:block;background:var(--card);border:1.5px solid var(--line);border-radius:14px;overflow:hidden}.vgrid a:hover{border-color:var(--acc)}
+.vgrid img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.vgrid span{display:block;padding:12px 14px;font-weight:800;font-size:15px;line-height:1.3}
+.cta-box{margin:20px 0 10px;padding:34px;border-radius:22px;background:var(--ink);color:#fff;display:flex;gap:24px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.cta-box h3{margin:0 0 6px;font-size:30px;letter-spacing:-.02em}.cta-box p{margin:0;color:#cfcbe0;max-width:640px}
+.cta-box .btns{display:flex;gap:12px;flex-wrap:wrap}.btn{display:inline-block;padding:13px 24px;border-radius:999px;font-weight:800;text-decoration:none;border:1.5px solid #ffffff55;color:#fff}.btn.p{background:var(--acc);border-color:var(--acc)}
+footer{padding:30px 0 56px;color:var(--muted);font-size:14px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1.5px solid var(--line);margin-top:30px}
+footer a{font-weight:700}
+@media(max-width:900px){.song{grid-template-columns:1fr;gap:14px}.num{font-size:48px}.time{min-width:84px}}
+@media(max-width:560px){.wrap{padding:0 18px}.player{gap:10px}.play{width:52px;height:52px}.wave{height:48px}.nav a{padding:6px 10px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+<div class="wrap">
+<header class="top"><a class="mini" href="./"><img src="assets/logo.png" alt="">AI MUSIC STUDIO</a>
+<nav class="nav" aria-label="Links"><a href="#songs">Songs</a><a href="#videos">Videos</a><a href="https://github.com/pierrecinema/ai-music-studio/wiki">Wiki</a><a href="https://github.com/pierrecinema/ai-music-studio">GitHub</a><a class="cta" href="https://github.com/pierrecinema/ai-music-studio/releases/latest">Download free</a></nav></header>
+<section class="hero"><img class="logo" src="assets/logo.png" alt="AI Music Studio logo">
+<h1>AI Music Studio</h1><h2>Songs made on your own PC.</h2>
+<p>The free and open source AI music studio and DAW for Windows. These demos were made 100% locally: a short prompt, some lyrics, a click on <b>Create</b>, then mastered on the Mastering page. Listen, and see what was typed in.</p>
+<div class="badges"><span>100% free</span><span>100% local</span><span>No account, no cloud</span><span>VST + ASIO</span></div></section>
+<main id="songs"></main>
+<section class="vids" id="videos"><h3>Videos</h3><div class="vgrid" id="vgrid"></div></section>
+<section class="cta-box"><div><h3>Make your own</h3><p>Download AI Music Studio and create songs, loops and whole albums on your own computer. Free, no account, open source (GPL-3.0).</p></div>
+<div class="btns"><a class="btn p" href="https://github.com/pierrecinema/ai-music-studio/releases/latest">Download for Windows</a><a class="btn" href="https://github.com/pierrecinema/ai-music-studio">GitHub</a><a class="btn" href="https://www.youtube.com/watch?v=bilnzK7DVCc">Watch the video</a></div></section>
+<footer><span>The songs are AI generated, made with AI Music Studio. Free to listen.</span><span><a href="https://github.com/pierrecinema/ai-music-studio">Main page</a> · <a href="https://github.com/pierrecinema/ai-music-studio/issues">Bugs and ideas</a> · <a href="https://github.com/pierrecinema/ai-music-studio/wiki">Wiki</a></span></footer>
+</div>
+<script>
+const SONGS=[{"title": "Listen to the Drum", "tag": "Afro House · Deep House · 122 BPM", "file": "demos/listen-to-the-drum.mp3", "dur": 98.3, "peaks": [0.851, 0.814, 0.831, 0.94, 0.869, 0.967, 0.89, 0.817, 0.891, 0.845, 0.937, 0.914, 0.834, 0.953, 0.809, 0.955, 0.875, 0.881, 0.811, 0.808, 0.855, 0.875, 0.784, 0.787, 0.859, 0.871, 0.934, 0.807, 0.832, 0.769, 0.863, 0.769, 0.915, 0.851, 0.968, 0.936, 0.957, 0.953, 0.922, 0.967, 0.957, 0.939, 1.0, 0.964, 0.924, 0.942, 0.915, 0.81, 0.902, 0.984, 0.945, 0.942, 0.925, 0.942, 0.941, 0.962, 0.936, 0.932, 0.943, 0.982, 0.956, 0.957, 0.946, 0.91, 0.942, 0.945, 0.913, 0.735, 0.811, 0.931, 0.961, 0.928, 0.942, 0.963, 0.959, 0.996, 0.924, 0.932, 0.923, 0.922, 0.977, 0.937, 0.94, 0.934, 0.922, 0.898, 0.969, 0.991, 0.913, 0.911, 0.951, 0.937, 0.915, 0.905, 0.975, 0.951, 0.978, 0.9, 0.947, 0.873, 0.941, 0.924, 0.936, 0.913, 0.951, 0.873, 0.931, 0.91, 0.961, 0.915, 0.976, 0.954, 0.901, 0.919, 0.882, 0.923, 0.957, 0.93, 0.892, 0.94, 0.889, 0.928, 0.898, 0.931, 0.929, 0.939, 0.901, 0.946, 0.958, 0.85, 0.911, 0.901, 0.946, 0.946, 0.918, 0.891, 0.904, 0.936, 0.81, 0.103], "prompt": "afro house, deep house deep and dark 122 bpm", "model": "ACE-Step v1", "lyrics": "[Verse 1]\nShadows falling on the drum,\nUnderneath the midnight sun.\nFeel the ground beneath us shift,\nIn the darkness, spirits drift.\nDeep in the low end, deep in the space,\nLost in the rhythm, lost in the place.\n\n[Chorus]\nEchoes in the dark, calling out your name,\nBurning like a slow, hypnotic flame.\nFeel the bassline pull you deep inside,\nNowhere left to run, nowhere to hide.\nListen to the drum...\nListen to the drum...\n\n[Verse 2]\nDust is rising off the floor,\nSweat and smoke, we ask for more.\nAncient pulse in a modern night,\nFading away from the daylight light.\nHold the tempo, keep it low,\nWhere the deep waters flow.\n\n[Chorus]\nEchoes in the dark, calling out your name,\nBurning like a slow, hypnotic flame.\nFeel the bassline pull you deep inside,\nNowhere left to run, nowhere to hide.\nListen to the drum...\nListen to the drum...\n\n[Bridge]\nClose your eyes, let the spirit speak,\nFind the power when the light is weak.\nOne pulse, one body, one soul,\nDark rhythm taking complete control.\n\n[Chorus]\nEchoes in the dark, calling out your name,\nBurning like a slow, hypnotic flame.\nFeel the bassline pull you deep inside,\nNowhere left to run, nowhere to hide.\nListen to the drum...\nListen to the drum...\n\n[Outro]\nInto the deep...\nInto the dark...\nListen to the drum...\nJust listen..."}, {"title": "High Energy", "tag": "Heavy Metal × Old-School Hip-Hop", "file": "demos/high-energy.mp3", "dur": 63.3, "peaks": [0.28, 0.051, 0.0, 0.0, 0.844, 0.846, 0.886, 0.858, 0.962, 0.764, 0.791, 0.706, 0.798, 0.703, 0.537, 0.439, 0.351, 0.83, 0.945, 0.904, 0.96, 0.924, 0.964, 0.974, 0.971, 0.943, 0.939, 0.917, 0.951, 0.955, 0.965, 0.972, 0.971, 0.982, 0.949, 1.0, 0.922, 0.796, 0.904, 0.936, 0.907, 0.958, 0.919, 0.924, 0.889, 0.896, 0.909, 0.95, 0.989, 0.777, 0.936, 0.904, 0.913, 0.907, 0.94, 0.837, 0.892, 0.866, 0.924, 0.85, 0.955, 0.945, 0.911, 0.903, 0.864, 0.914, 0.852, 0.946, 0.969, 0.978, 0.745, 0.826, 0.895, 0.868, 0.953, 0.874, 0.952, 0.984, 0.663, 0.873, 0.873, 0.924, 0.743, 0.913, 0.914, 0.915, 0.938, 0.95, 0.852, 0.94, 0.923, 0.988, 0.918, 0.971, 0.921, 0.944, 0.95, 0.846, 0.966, 0.973, 0.889, 0.943, 0.998, 0.852, 0.022, 0.002, 0.373, 0.946, 0.931, 0.941, 0.918, 0.86, 0.814, 0.868, 0.844, 0.61, 0.889, 0.947, 0.926, 0.934, 0.997, 0.98, 0.9, 0.905, 0.841, 0.817, 0.866, 0.943, 0.891, 0.863, 0.863, 0.793, 0.992, 0.932, 0.791, 0.895, 0.769, 0.827, 0.779, 0.159], "prompt": "", "model": "ACE-Step", "lyrics": ""}];
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const VIDEOS=[
+ {id:'bilnzK7DVCc',title:'AI Music Studio: Mastering Tutorial'},
+ {id:'-RmKFy6dFB4',title:'AI Music Studio: Mastering Tutorial'},
+ {id:'FTNmsRxWuy4',title:'AI Music Studio: 0.60 tour'}];
+const CHANNEL='';
+document.getElementById('vgrid').innerHTML=VIDEOS.map(v=>`<a href="https://www.youtube.com/watch?v=${v.id}"><img loading="lazy" src="https://img.youtube.com/vi/${v.id}/hqdefault.jpg" alt=""><span>${esc(v.title)}</span></a>`).join('');
+if(CHANNEL)document.querySelector('.vids h3').insertAdjacentHTML('afterend',`<p><a href="${CHANNEL}">All videos on the YouTube channel</a></p>`);
+const main=document.getElementById('songs');
+SONGS.forEach((s,i)=>{
+  const el=document.createElement('article');el.className='song';
+  const lyrics=s.lyrics?`<div><div class="lh">LYRICS</div><div class="ly"><pre>${esc(s.lyrics).split('\n').map(l=>l.startsWith('[')?'<span class="sec">'+l+'</span>':l).join('\n')}</pre></div></div>`:'<div></div>';
+  el.innerHTML=`<div class="num">${String(i+1).padStart(2,'0')}</div>
+  <div><h3>${esc(s.title)}</h3><div class="meta">${esc(s.tag)} · ${fmt(s.dur)}</div>
+  <div class="player"><button class="play" aria-label="Play ${esc(s.title)}">▶</button>
+  <div class="wave" role="slider" tabindex="0" aria-label="Position in ${esc(s.title)}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+  <div class="time">0:00 / ${fmt(s.dur)}</div></div>
+  ${s.prompt?`<blockquote><small>THE PROMPT</small>${esc(s.prompt)}</blockquote>`:''}<div class="model">Made with ${esc(s.model)} in Create music · mastered on the Mastering page</div></div>${lyrics}`;
+  main.appendChild(el);
+  const w=el.querySelector('.wave');
+  s.peaks.forEach(v=>{const b=document.createElement('i');b.style.height=Math.max(5,v*100)+'%';w.appendChild(b)});
+  s._el={play:el.querySelector('.play'),wave:w,bars:[...w.children],time:el.querySelector('.time')};
+});
+const audio=new Audio();audio.preload='none';let cur=-1;
+function paint(i,frac){const e=SONGS[i]._el;const n=Math.round(frac*e.bars.length);e.bars.forEach((b,k)=>b.classList.toggle('on',k<n));e.wave.setAttribute('aria-valuenow',Math.round(frac*100));e.time.textContent=fmt(frac*SONGS[i].dur)+' / '+fmt(SONGS[i].dur)}
+function reset(i){if(i<0)return;SONGS[i]._el.play.textContent='▶';SONGS[i]._el.play.setAttribute('aria-label','Play '+SONGS[i].title)}
+function toggle(i){
+  if(cur===i){if(audio.paused)audio.play();else audio.pause();return}
+  reset(cur);if(cur>=0)paint(cur,0);cur=i;audio.src=SONGS[i].file;audio.play();
+}
+function seek(i,frac){if(cur!==i){reset(cur);if(cur>=0)paint(cur,0);cur=i;audio.src=SONGS[i].file;audio.addEventListener('loadedmetadata',()=>{audio.currentTime=frac*audio.duration;audio.play()},{once:true});audio.load()}else if(audio.duration){audio.currentTime=frac*audio.duration;if(audio.paused)audio.play()}}
+SONGS.forEach((s,i)=>{
+  s._el.play.onclick=()=>toggle(i);
+  const at=e=>{const r=s._el.wave.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))};
+  s._el.wave.addEventListener('pointerdown',e=>{seek(i,at(e))});
+  s._el.wave.addEventListener('keydown',e=>{if(cur===i&&audio.duration){if(e.key==='ArrowRight'){audio.currentTime=Math.min(audio.duration,audio.currentTime+5);e.preventDefault()}if(e.key==='ArrowLeft'){audio.currentTime=Math.max(0,audio.currentTime-5);e.preventDefault()}}if(e.key===' '||e.key==='Enter'){toggle(i);e.preventDefault()}});
+});
+audio.addEventListener('play',()=>{if(cur>=0){SONGS[cur]._el.play.textContent='❚❚';SONGS[cur]._el.play.setAttribute('aria-label','Pause '+SONGS[cur].title)}});
+audio.addEventListener('pause',()=>{if(cur>=0){SONGS[cur]._el.play.textContent='▶';SONGS[cur]._el.play.setAttribute('aria-label','Play '+SONGS[cur].title)}});
+audio.addEventListener('timeupdate',()=>{if(cur>=0&&audio.duration)paint(cur,audio.currentTime/audio.duration)});
+audio.addEventListener('ended',()=>{const done=cur;paint(done,0);reset(done);if(done+1<SONGS.length){cur=done;toggle(done+1)}else cur=-1});
+</script></body></html>

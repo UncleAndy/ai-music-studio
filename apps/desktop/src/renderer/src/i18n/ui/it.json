@@ -2276,5 +2276,7 @@
  "Versions": "Versioni",
  "How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.": "Quanti brani e quante versioni di ogni brano creare. I brani sono piani separati, le versioni sono render di ogni piano con i seed successivi.",
  "Drag the bar: this song gets louder or quieter": "Trascina la barra: questo brano diventa più forte o più piano",
- "Setting the level of {name} (round {n} of 2)…": "Regolazione del livello di {name} (giro {n} di 2)…"
+ "Setting the level of {name} (round {n} of 2)…": "Regolazione del livello di {name} (giro {n} di 2)…",
+ "1 take will be made.": "Verrà creata 1 take.",
+ "{n} takes will be made: Songs × Versions × Queue.": "Verranno create {n} take: brani × versioni × coda."
 }
