@@ -1050,26 +1050,34 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 74.1 | Unten rechts **Feedback**: Es gibt jetzt **Auf GitHub melden** (blau) neben **Bericht kopieren** | Beide Knöpfe da, Layout sauber | | | 1.0.2 |
-| 74.2 | Etwas in das Textfeld schreiben, **Auf GitHub melden** | Der Browser öffnet „New issue“ von pierrecinema/ai-music-studio mit Titel = erste Zeile, Text mit Systemdaten, Engine-Status, Fehlerzeilen; grüner Hinweis in der App; **nichts** wird ohne „Submit“ gesendet | | | 1.0.2 |
-| 74.3 | In GitHub **Strg+V** in das Textfeld (vorher leeren) | Der ganze Bericht ist da (Zwischenablage) | | | 1.0.2 |
-| 74.4 | Im Bericht nach dem Windows-Benutzernamen suchen (`C:\Users\…`) | Überall `C:\Users\<user>`, kein echter Name | | | 1.0.2 |
-| 74.5 | Ohne Text im Feld melden | Titel „Problem report (v1.0.2)“ | | | 1.0.2 |
-| 74.6 | App im Task-Manager beenden (Task beenden), neu starten | Frage „Die App wurde beim letzten Mal unerwartet beendet“ mit **Bericht vorbereiten**, **Jetzt nicht**, „Nicht mehr fragen“ | | Nur installierte App | 1.0.2 |
-| 74.7 | **Bericht vorbereiten** | Browser öffnet das vorbereitete Issue (Titel „Crash report (v1.0.2)“), Hinweis „GitHub ist geöffnet…“, **Schließen** | | | 1.0.2 |
-| 74.8 | Normal beenden und neu starten | Keine Frage | | | 1.0.2 |
-| 74.9 | Wieder abbrechen (74.6), **Nicht mehr fragen** anhaken, **Jetzt nicht**; noch einmal abbrechen und neu starten | Die Frage kommt nicht mehr | | | 1.0.2 |
-| 74.10 | Update-Neustart (neue Version) | Danach keine Absturz-Frage | | | 1.0.2 |
-| 74.11 | Alle Sprachen: Texte des Dialogs | Übersetzt | | | 1.0.2 |
-| 74.12 | Report auf GitHub: Abschnitt „Errors of the app (last 7 days)“ | Nur Fehler der letzten 7 Tage; ältere werden als „(n older errors hidden)“ gezählt | | | 1.0.3 |
-| 74.13 | Der Text im Browser (kompakt) | Kurz: System, Engines „installed / missing“, Fehler, die letzten 25 Zeilen des Backend-Logs ohne Fortschrittsbalken; **Strg+V** zeigt den vollen Bericht | | | 1.0.3 |
+| 74.1 | Unten rechts **Feedback**: Es gibt jetzt **Auf GitHub melden** (blau) neben **Bericht kopieren** | Beide Knöpfe da, Layout sauber | ✅ | | 1.0.2 |
+| 74.2 | Etwas in das Textfeld schreiben, **Auf GitHub melden** | Der Browser öffnet „New issue“ von pierrecinema/ai-music-studio mit Titel = erste Zeile, Text mit Systemdaten, Engine-Status, Fehlerzeilen; grüner Hinweis in der App; **nichts** wird ohne „Submit“ gesendet | ✅ | | 1.0.2 |
+| 74.3 | In GitHub **Strg+V** in das Textfeld (vorher leeren) | Der ganze Bericht ist da (Zwischenablage) | ✅ | | 1.0.2 |
+| 74.4 | Im Bericht nach dem Windows-Benutzernamen suchen (`C:\Users\…`) | Überall `C:\Users\<user>`, kein echter Name | ✅ | | 1.0.2 |
+| 74.5 | Ohne Text im Feld melden | Titel „Problem report (v1.0.2)“ | ✅ | | 1.0.2 |
+| 74.6 | App im Task-Manager beenden (Task beenden), neu starten | Frage „Die App wurde beim letzten Mal unerwartet beendet“ mit **Bericht vorbereiten**, **Jetzt nicht**, „Nicht mehr fragen“ | ✅ | Nur installierte App | 1.0.2 |
+| 74.7 | **Bericht vorbereiten** | Browser öffnet das vorbereitete Issue (Titel „Crash report (v1.0.2)“), Hinweis „GitHub ist geöffnet…“, **Schließen** | ✅ | | 1.0.2 |
+| 74.8 | Normal beenden und neu starten | Keine Frage | ✅ | | 1.0.2 |
+| 74.9 | Wieder abbrechen (74.6), **Nicht mehr fragen** anhaken, **Jetzt nicht**; noch einmal abbrechen und neu starten | Die Frage kommt nicht mehr | ✅ | | 1.0.2 |
+| 74.10 | Update-Neustart (neue Version) | Danach keine Absturz-Frage | ✅ | | 1.0.2 |
+| 74.11 | Alle Sprachen: Texte des Dialogs | Übersetzt | ✅ | | 1.0.2 |
+| 74.12 | Report auf GitHub: Abschnitt „Errors of the app (last 7 days)“ | Nur Fehler der letzten 7 Tage; ältere werden als „(n older errors hidden)“ gezählt | ✅ | | 1.0.3 |
+| 74.13 | Der Text im Browser (kompakt) | Kurz: System, Engines „installed / missing“, Fehler, die letzten 25 Zeilen des Backend-Logs ohne Fortschrittsbalken; **Strg+V** zeigt den vollen Bericht | ✅ | | 1.0.3 |
 
 ## 75. Neu in 1.0.4: AI Chat nicht mehr im linken Menü
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 75.1 | Linkes Menü ansehen (alle Looks, auch Swiss mit Leiste unten) | Kein Eintrag „AI Chat“ mehr; sonst alles wie vorher | | | 1.0.4 |
-| 75.2 | Rechts das Panel „AI Assistant“ | Ist da und funktioniert (Frage stellen, Antwort) | | | 1.0.4 |
-| 75.3 | Panel mit dem × schließen | Oben in der Leiste erscheint **✦ AI assistant** | | | 1.0.4 |
-| 75.4 | **✦ AI assistant** drücken | Das Panel ist wieder da | | | 1.0.4 |
-| 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | | | 1.0.4 |
+| 75.1 | Linkes Menü ansehen (alle Looks, auch Swiss mit Leiste unten) | Kein Eintrag „AI Chat“ mehr; sonst alles wie vorher | ✅ | | 1.0.4 |
+| 75.2 | Rechts das Panel „AI Assistant“ | Ist da und funktioniert (Frage stellen, Antwort) | ✅ | | 1.0.4 |
+| 75.3 | Panel mit dem × schließen | Oben in der Leiste erscheint **✦ AI assistant** | ✅ | | 1.0.4 |
+| 75.4 | **✦ AI assistant** drücken | Das Panel ist wieder da | ✅ | | 1.0.4 |
+| 75.5 | App neu starten | Panel ist wieder offen (wie bisher) | ✅ | | 1.0.4 |
+
+## 76. Neu in 1.0.5: Warnung bei zu wenig Speicherplatz vor der PyTorch-Installation
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 76.1 | Normale Installation / „Install selected“ mit genug freiem Platz (über 10 GB) | Wie bisher, kein Hinweis | | | 1.0.5 |
+| 76.2 | PC mit wenig freiem Platz (unter 8 GB auf dem Laufwerk der App-Daten) und kaputtem oder fehlendem PyTorch: „Install selected“ (Demucs) | Das Log zeigt „Not enough free disk space for installing PyTorch: x GB free, about 8 GB needed …“; es wird nichts verändert; unten „Done, but these packages failed: torch“ | | Schwer zu testen; geht mit einer kleinen virtuellen Platte | 1.0.5 |
+| 76.3 | Nach dem Platz schaffen (über 10 GB) noch einmal „Install selected“ | PyTorch wird installiert / repariert, Stem Splitter geht | | | 1.0.5 |

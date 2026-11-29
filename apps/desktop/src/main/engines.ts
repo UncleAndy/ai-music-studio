@@ -6,6 +6,7 @@ import { join } from 'path'
 import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { modelsDir } from './settings'
+import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
 
 export interface EngineStatus {
   pythonFound: boolean
@@ -418,6 +419,9 @@ async function checkTorch(torchVariant: string, log: (l: string) => void): Promi
   if (/TORCH-OK/.test(r.out)) { log(`PyTorch check: ${r.out.split(/\r?\n/).find((l) => l.includes('TORCH-OK'))?.replace('TORCH-OK', '').trim()}`); return { ok: true } }
   if (!/No module named 'torch'/.test(r.out)) {
     log('PyTorch and torchaudio do not fit together: installing them again as a matching pair.')
+    // a full disk in the middle of this left PyTorch broken (issue #118): check the room first, change nothing if it is too small
+    const lowRepair = lowSpaceMessage(diskFreeGb(venvDir()), torchSpaceNeededGb(torchVariant), 'installing PyTorch again')
+    if (lowRepair) { log(lowRepair); return { ok: false, error: lowRepair } }
     const tags = torchVariant === 'cuda' ? await cudaIndexes() : [null]
     for (const tag of tags) {
       const args = tag ? torchArgs('cuda', tag) : torchArgs(torchVariant)
@@ -856,6 +860,14 @@ export async function installGroups(
     if (g === 'basicpitch') {
       // an earlier install may have left TensorFlow behind, which breaks with NumPy 2: remove it
       await run(venvPython(), ['-m', 'pip', 'uninstall', '-y', 'tensorflow', 'tensorflow-intel', 'tensorflow-cpu'], log)
+    }
+    if (g === 'torch') {
+      // PyTorch is not there yet: it is a big download, so be sure there is room before it starts
+      const have = await capture(venvPython(), ['-c', 'import torch'], 60000)
+      if (/No module named 'torch'/.test(have.out)) {
+        const low = lowSpaceMessage(diskFreeGb(venvDir()), torchSpaceNeededGb(torchVariant), 'installing PyTorch')
+        if (low) { log(low); return { ok: false, error: low } }
+      }
     }
     let code: number
     if (g === 'torch' && torchVariant === 'cuda') {

@@ -29,10 +29,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.4: a tidier menu
+### New in 1.0.5: a clear warning when the disk is too full
 
-- **The AI Chat is no longer in the left menu:** it is the assistant panel on the right of every page. If you closed it with the ×, open it again with **✦ AI assistant** in the top bar.
-- Since 1.0.2: **Feedback → Report on GitHub** opens a short, tidy issue with your system details (you read it and press Submit; the app sends nothing by itself), and after a crash the next start offers to prepare such a report.
+- **Installing or repairing PyTorch checks the free disk space first** and tells you what to do if it is too little (about 10 GB are needed for the NVIDIA build), instead of stopping half way and leaving stem splitting broken.
+- Since 1.0.4: the AI Chat is the assistant panel on the right (reopen it with **✦ AI assistant** in the top bar). Since 1.0.2: **Feedback → Report on GitHub** opens a prepared issue (you press Submit; the app sends nothing by itself) and after a crash the next start offers to prepare such a report.
 
 ### 1.0: the first stable version
 
