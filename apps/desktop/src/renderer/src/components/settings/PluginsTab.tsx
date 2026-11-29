@@ -78,6 +78,7 @@ function FreePlugins(): React.ReactElement {
 
 export function PluginsTab(): React.ReactElement {
   const s = usePluginsStore()
+  const usualFolders = usePluginsStore((s) => (s.defaultFolders.length ? s.defaultFolders : DEFAULT_FOLDERS))
   const [filter, setFilter] = useState('')
   const [showFailed, setShowFailed] = useState(false)
   useEffect(() => { if (!s.loaded) void s.load() }, [s.loaded])
@@ -108,7 +109,7 @@ export function PluginsTab(): React.ReactElement {
       <div style={box}>
         <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{tr('Folders')}</div>
         <div style={{ ...muted, marginBottom: 6 }}>{tr('Always searched (where plugins are usually installed):')}</div>
-        {DEFAULT_FOLDERS.map((f) => <div key={f} style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{f}</div>)}
+        {usualFolders.map((f) => <div key={f} style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{f}</div>)}
         {s.folders.length > 0 && <div style={{ ...muted, margin: '8px 0 4px' }}>{tr('Your folders:')}</div>}
         {s.folders.map((f) => (
           <div key={f} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, fontFamily: 'monospace' }}>

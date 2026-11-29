@@ -37,6 +37,7 @@ import { buildMultiBank, noteNumber } from '../src/renderer/src/audio/soundbank'
 import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES, fillChords, guitarist, guitarVoicing, parseChord, parseProgression, BASS_STYLES, GUITAR_STYLES } from '../src/renderer/src/lib/band'
 import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
 import { execSuffix, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from '../src/main/platform'
+import { pluginFolders } from '../src/main/plugin-folders'
 import { mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -738,6 +739,20 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
     && pythonGuidance('linux', 'ID=arch\n').toLowerCase().includes('pacman')
     && pythonGuidance('win32', '').includes('python.org'))
   rmSync(v, { recursive: true, force: true })
+}
+
+// ── plugin folders per platform (Linux adaptation) ──
+{
+  const win = pluginFolders('win32', '/home/andy')
+  const lin = pluginFolders('linux', '/home/andy')
+  check('plugin folders: Windows keeps Program Files, the 32-bit entries included',
+    win.some((f) => f.includes('Common Files\\VST3')) && win.some((f) => f.includes('(x86)')))
+  check('plugin folders: Linux lists the places JUCE looks in itself',
+    lin.includes('/usr/lib/vst3') && lin.includes('/usr/local/lib/vst3') && lin.includes('/home/andy/.vst3'))
+  check('plugin folders: every Linux path is absolute (the host drops the others)',
+    lin.every((f) => f.startsWith('/')))
+  check('plugin folders: no path of the other system leaks in',
+    lin.every((f) => !f.includes('Program Files')) && win.every((f) => !f.startsWith('/')))
 }
 
 console.log(`${passed} passed, ${failed} failed`)
