@@ -10,6 +10,8 @@
 
 Mastering Tutorial https://www.youtube.com/watch?v=-RmKFy6dFB4
 
+🎧 **[Listen to demo songs made with AI Music Studio](https://pierrecinema.github.io/ai-music-studio/)**
+
 ## Easy Windows installation
 
 No programming, no command line: just the installer.
