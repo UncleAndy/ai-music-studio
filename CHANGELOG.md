@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.4
+
+### Changed
+
+- **The AI Chat is no longer an item of the left menu.** It is the assistant panel on the right side of every page; if you closed it with the ×, open it again with **✦ AI assistant** in the top bar. The menu is shorter and shows only the pages.
+
 ## 1.0.3
 
 ### Improved

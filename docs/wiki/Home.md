@@ -42,7 +42,7 @@ The menu on the left of the app, from top to bottom:
 | ◎ [[Mastering]] | Master a song or an album: assistant with suggestions per genre, EQ, dynamic EQ, compressor, multiband, saturation, stereo, limiter to a loudness target, cutting and fades, every meter, export in all formats |
 | 🎙 Karaoke Export | [[Coming Soon]] |
 | 🎬 Video Composer | [[Coming Soon]] |
-| 💬 [[AI Chat]] | Music assistant that can use the app: Claude, ChatGPT, Gemini, Grok or free and local with Ollama |
+| 💬 [[AI Chat]] | The assistant panel on the right (reopen it with ✦ AI assistant in the top bar): a music assistant that can use the app: Claude, ChatGPT, Gemini, Grok or free and local with Ollama |
 | ☁ Cloud Rendering (Pro) | [[Coming Soon]] (optional, everything else stays free and local) |
 | ⚙ [[Settings]] | Language, AI keys, AI engines, hardware, models, shortcuts, audio, MIDI, looks, updates, about |
 
