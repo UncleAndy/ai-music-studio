@@ -194,7 +194,7 @@ export function registerFileHandlers(): void {
   ipcMain.handle('log:crash-tail', () => {
     try {
       const lines = readFileSync(crashLogPath(), 'utf-8').split(/\r?\n/).filter(Boolean)
-      return lines.slice(-25).join('\n')
+      return lines.slice(-400).join('\n')
     } catch { return '' }
   })
   ipcMain.handle('diag:get', () => diagEnabled())

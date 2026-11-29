@@ -2,7 +2,7 @@
 
 ## Report a problem
 Bottom right: **Feedback**. It collects system data, engine state and the last log lines; the app never sends anything by itself.
-1. Describe what happened, then press **Report on GitHub**: your browser opens a prepared [GitHub issue](https://github.com/pierrecinema/ai-music-studio/issues) with the report filled in. Read it and press **Submit**. The full report is also in the clipboard (Ctrl+V) in case the text in the browser is cut. You need a free GitHub account.
+1. Describe what happened, then press **Report on GitHub**: your browser opens a prepared [GitHub issue](https://github.com/pierrecinema/ai-music-studio/issues) with the report filled in. Read it and press **Submit**. The text in the browser is a short version (system, engines, errors of the last 7 days, the end of the backend log); the full report is also in the clipboard (Ctrl+V) in case the text in the browser is cut. You need a free GitHub account.
 2. For hard cases switch on **Detailed log**, reproduce the problem, **Save log as file…** (or copy it) and attach it to the issue together with a screenshot.
 
 Your Windows user name is removed from file paths in the report.

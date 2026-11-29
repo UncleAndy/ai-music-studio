@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.3
+
+### Improved
+
+- **Cleaner problem reports:** the errors in a report now show only the last 7 days (older ones from earlier versions are only counted, not shown), so nobody mistakes an old error for the current problem.
+- **Shorter text in the prepared GitHub issue:** the browser gets a compact report (system, engines that are installed or missing, the latest errors, the last 25 lines of the AI backend log without progress bars). The full report is still copied to the clipboard.
+
 ## 1.0.2
 
 ### New

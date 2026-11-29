@@ -18,7 +18,7 @@ import { minMax } from '../src/renderer/src/audio/wave'
 import { applyDeltas, lowShare, roleOf, suggest as mixSuggest, type TrackStat } from '../src/renderer/src/audio/mixAssist'
 import { buildMultiBank } from '../src/renderer/src/audio/soundbank'
 import { cleanPlugins } from '../src/renderer/src/lib/pluginList'
-import { fitIssueUrl, issueTitle, redactPaths } from '../src/renderer/src/lib/issueReport'
+import { fitIssueUrl, issueTitle, recentCrashEntries, redactPaths, tailLines } from '../src/renderer/src/lib/issueReport'
 import { adjustChain, albumFileName, planLoudness, planTone, toneOf } from '../src/renderer/src/audio/master/album'
 import { defaultChain } from '../src/renderer/src/audio/master/chain'
 import { measureBalance, PROFILES, suggest, bassWidth } from '../src/renderer/src/audio/master/assistant'
@@ -645,6 +645,14 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   const big = fitIssueUrl('T', bigBody)
   check('issue report: a long report is cut to a short address, keeps beginning and end', big.cut && big.url.length <= 7000 && big.url.includes('START') && big.url.includes('END-OF-LOG'))
   check('issue report: the title comes from the description or from the kind', issueTitle('  It crashed\nwhen I', 'problem', '1.0.2') === 'It crashed' && issueTitle('', 'crash', '1.0.2') === 'Crash report (v1.0.2)')
+  const now = Date.parse('2026-11-29T10:00:00Z')
+  const crashText = '[2026-11-20T15:35:27.889Z] [main] v0.81.0 uncaughtException: old\n    at old.js:1\n[2026-11-28T10:00:00.000Z] [main] v1.0.2 uncaughtException: new\n    at new.js:2\n[2026-11-29T09:00:00.000Z] [renderer] v1.0.2 React error: newer'
+  const rc = recentCrashEntries(crashText, now)
+  check('issue report: errors older than 7 days are hidden and counted', rc.hidden === 1 && !rc.text.includes('old.js') && rc.text.includes('new.js:2') && rc.text.includes('newer'))
+  check('issue report: no entries at all gives an empty text', recentCrashEntries('', now).text === '' && recentCrashEntries('', now).hidden === 0)
+  const bar = 'Fetching 14 files:   0%|          | 0/14 [00:00<?, ?it/s]\rFetching 14 files: 100%|██████████| 14/14 [00:00<00:00, 2469.83it/s]'
+  check('issue report: the log tail drops progress bars and empty lines and shortens long lines', tailLines(`a\n\n${bar}\nb\n${'x'.repeat(400)}`, 10) === `a\nb\n${'x'.repeat(300)}…`)
+  check('issue report: the log tail keeps only the last lines', tailLines('1\n2\n3\n4', 2) === '3\n4')
 }
 
 console.log(`${passed} passed, ${failed} failed`)
