@@ -499,6 +499,16 @@ export function isInstalling(): boolean {
 
 async function installDiffRhythm(py: PythonCmd | null, log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
   if (!py) return { ok: false, error: 'Python 3.10 to 3.12 was not found.' }
+  // DiffRhythm runs on an NVIDIA card only, and its environment pins the CUDA build of PyTorch
+  // (about 2.5 GB). On a machine where the card is known not to be an NVIDIA one that download would be
+  // useless — say so instead of pulling it. "unknown" (no tool could be asked) still installs: the user
+  // sees the engine in Settings and may know better than the detector.
+  const gpu = await detectGpu()
+  if (gpu === 'amd' || gpu === 'none') {
+    return { ok: false, error: gpu === 'amd'
+      ? 'DiffRhythm needs an NVIDIA card: this machine has an AMD one. The other music engines (ACE-Step 1.5, MusicGen) work on the processor.'
+      : 'DiffRhythm needs an NVIDIA card, and none was found on this machine. The other music engines (ACE-Step 1.5, MusicGen) work on the processor.' }
+  }
   if (Number(py.version.split('.')[1]) > 12) {
     return { ok: false, error: `DiffRhythm needs Python 3.12 or older (found ${py.version}). Install Python 3.10 or 3.11.` }
   }
@@ -522,7 +532,9 @@ async function installDiffRhythm(py: PythonCmd | null, log: (l: string) => void)
   if (await run(drPython(), ['-m', 'pip', 'install', '-r', join(drRepo(), 'requirements.txt')], log) !== 0) {
     return { ok: false, error: 'Installing the DiffRhythm packages failed (see log).' }
   }
-  log('Also needed on Windows: eSpeak NG (https://github.com/espeak-ng/espeak-ng/releases, the .msi). Install it once, then DiffRhythm can sing.')
+  log(isWindows()
+    ? 'Also needed on Windows: eSpeak NG (https://github.com/espeak-ng/espeak-ng/releases, the .msi). Install it once, then DiffRhythm can sing.'
+    : 'Also needed: eSpeak NG from your package manager (Debian/Ubuntu: apt install espeak-ng, Fedora: dnf install espeak-ng, Arch: pacman -S espeak-ng). Install it once, then DiffRhythm can sing.')
   return { ok: true }
 }
 
