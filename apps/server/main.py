@@ -28,6 +28,9 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from services import logsetup
+logsetup.setup()
+
 from api.routes import vocal, instruments, stems, audio_to_midi, video, ai_chat, vst, mcp_server, music_gen, mastering, karaoke, system, train, library, samples
 try:
     from services.mcp_app import build_server
@@ -60,6 +63,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+logsetup.install_request_log(app)
 
 app.include_router(vocal.router, prefix="/vocal", tags=["vocal"])
 app.include_router(instruments.router, prefix="/instruments", tags=["instruments"])
@@ -108,4 +113,5 @@ if mcp_asgi_app is not None:
 if __name__ == "__main__":
     import uvicorn
     port = int(os.environ.get("AMS_PORT", 38765))
-    uvicorn.run("main:app", host="127.0.0.1", port=port, log_level="info", access_log=False)  # polling would fill the log
+    logsetup.banner()
+    uvicorn.run("main:app", host="127.0.0.1", port=port, log_level="info", log_config=None, access_log=False)  # polling would fill the log

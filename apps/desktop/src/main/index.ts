@@ -58,6 +58,19 @@ app.whenReady().then(async () => {
   Menu.setApplicationMenu(null)
   console.log(`[app] application menu removed: ${Menu.getApplicationMenu() === null}`)
 
+  // detailed log: who and what is running (helps when a log is sent for support)
+  const stamp = (): string => new Date().toISOString()
+  console.log(`[app] ${stamp()} AI Music Studio ${app.getVersion()} | electron ${process.versions.electron} | node ${process.versions.node} | ${process.platform} ${process.arch} ${process.getSystemVersion()}`)
+  console.log(`[app] userData=${app.getPath('userData')} | packaged=${app.isPackaged} | RAM ${(process.getSystemMemoryInfo().total / 1048576).toFixed(1)} GB`)
+  app.on('child-process-gone', (_e, d) => console.error(`[app] ${stamp()} child process gone: ${d.type} reason=${d.reason} exit=${d.exitCode}`))
+  app.on('render-process-gone', (_e, _wc, d) => console.error(`[app] ${stamp()} renderer gone: reason=${d.reason} exit=${d.exitCode}`))
+  app.on('browser-window-created', (_e, w) => {
+    w.webContents.on('console-message', (_ev, level, message, line, source) => {
+      if (level >= 2) console.error(`[renderer] ${stamp()} ${message} (${source.split('/').pop()}:${line})`)   // warnings and errors only
+    })
+    w.webContents.on('did-fail-load', (_ev, code, desc, url) => console.error(`[renderer] ${stamp()} load failed ${code} ${desc} ${url}`))
+  })
+
   app.on('browser-window-created', (_, window) => {
     optimizer.watchWindowShortcuts(window)
   })
