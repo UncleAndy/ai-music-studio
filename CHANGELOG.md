@@ -7,7 +7,7 @@ on its GitHub release page, so every version needs a `## <version>` section here
 
 ### New
 
-- **Create: a "?" next to every control.** Click it and a short explanation opens (what the setting does, what low and high values mean, when to leave it alone). It is there for the song and lyrics fields, the parameters (model, compute, precision, length, tempo and key, time signature, language, voice, steps, takes, seed) and everything under *Advanced* (LoRA, source track, timbre reference, temperature, CFG scale, Top-P, Top-K, guidance, shift, solver, DCW, retake, output format, fades and more). A click anywhere else, or Esc, closes it. The texts are in English and German; other languages show the English text for now.
+- **Create: a "?" next to every control.** Click it and a short explanation opens (what the setting does, what low and high values mean, when to leave it alone). It is there for the song and lyrics fields, the parameters (model, compute, precision, length, tempo and key, time signature, language, voice, steps, takes, seed) and everything under *Advanced* (LoRA, source track, timbre reference, temperature, CFG scale, Top-P, Top-K, guidance, shift, solver, DCW, retake, output format, fades and more). A click anywhere else, or Esc, closes it. The texts are translated into all eight languages of the app.
 
 ## 1.0.12
 
