@@ -209,7 +209,7 @@ export function Library(): React.ReactElement {
         <div key={set[0].stem_set ?? set[0].id} style={{ border: '1px solid var(--border-mid)', borderRadius: 12, padding: 10, display: 'flex', flexDirection: 'column', gap: 8 }}>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
             <b style={{ fontSize: 13, color: 'var(--text-primary)' }}>{set[0].song ?? set[0].title}</b>
-            <span style={muted}>{set.length} {tr('stems')}{set[0].bpm ? ` · ${Math.round(set[0].bpm)} BPM` : ''} · {new Date(set[0].created * 1000).toLocaleDateString()}</span>
+            <span style={muted}>{set.length} {tr('stems')}{set[0].bpm ? ` · ${Math.round(set[0].bpm)} BPM` : ''} · {new Date(set[0].created * 1000).toLocaleString()}</span>
             <span style={{ flex: 1 }} />
             <button className="btn btn-ghost" style={{ fontSize: 11 }} disabled={!set.some((t) => t.exists)}
               onClick={() => setExporting({ title: `${set[0].song ?? 'stems'} (${set.length} stems)`, items: set.filter((t) => t.exists).map((t) => ({ path: t.path, name: t.title })) })}>{tr('Export all…')}</button>

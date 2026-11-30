@@ -1078,24 +1078,24 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 76.1 | Normale Installation / „Install selected“ mit genug freiem Platz (über 10 GB) | Wie bisher, kein Hinweis | | | 1.0.5 |
-| 76.2 | PC mit wenig freiem Platz (unter 8 GB auf dem Laufwerk der App-Daten) und kaputtem oder fehlendem PyTorch: „Install selected“ (Demucs) | Das Log zeigt „Not enough free disk space for installing PyTorch: x GB free, about 8 GB needed …“; es wird nichts verändert; unten „Done, but these packages failed: torch“ | | Schwer zu testen; geht mit einer kleinen virtuellen Platte | 1.0.5 |
-| 76.3 | Nach dem Platz schaffen (über 10 GB) noch einmal „Install selected“ | PyTorch wird installiert / repariert, Stem Splitter geht | | | 1.0.5 |
+| 76.1 | Normale Installation / „Install selected“ mit genug freiem Platz (über 10 GB) | Wie bisher, kein Hinweis | ✅ | | 1.0.5 |
+| 76.2 | PC mit wenig freiem Platz (unter 8 GB auf dem Laufwerk der App-Daten) und kaputtem oder fehlendem PyTorch: „Install selected“ (Demucs) | Das Log zeigt „Not enough free disk space for installing PyTorch: x GB free, about 8 GB needed …“; es wird nichts verändert; unten „Done, but these packages failed: torch“ | ✅ | Schwer zu testen; geht mit einer kleinen virtuellen Platte | 1.0.5 |
+| 76.3 | Nach dem Platz schaffen (über 10 GB) noch einmal „Install selected“ | PyTorch wird installiert / repariert, Stem Splitter geht | ✅ | | 1.0.5 |
 
 
 ## 77. Neu in 1.0.6: Regler ohne Verzerren, Album-Fader, Takes mit Namen
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 77.1 | Mastering: Song laufen lassen, in der Kette (Equalizer, Compressor, Multiband, Stereo) an Reglern drehen, auch schnell | Kein kurzes Verzerren oder Knacken mehr beim Drehen | | Kopfhörer | 1.0.6 |
-| 77.2 | Den „Louder“-Regler und den Master-Fader während des Abspielens ziehen | Die Lautstärke gleitet, kein Sprung, kein Knacken | | | 1.0.6 |
-| 77.3 | Multiband / Stereo: Frequenzen und Breite ändern | Kein Knacken | | | 1.0.6 |
-| 77.4 | Album: Songs hineinziehen, **Measure**, dann den Balken eines Songs nach rechts oder links ziehen | Der Balken folgt der Maus, nach dem Loslassen („Setting the level…“) steht die neue Lautstärke (LUFS) da; der Song hat ein neues „Louder“ auf seiner Seite | | | 1.0.6 |
-| 77.5 | Album: Balken ziehen, ohne vorher zu messen | Nichts passiert (Hinweis „Not measured yet“) | | | 1.0.6 |
-| 77.6 | Album: eine Zeile am Griff ⋮⋮ ziehen | Sortieren geht weiter wie bisher (der Balken stört nicht) | | | 1.0.6 |
-| 77.7 | Create, Modus Studio: **Takes** | Drei Zähler mit den Namen **Songs**, **Versions**, **Queue** | | | 1.0.6 |
-| 77.8 | Create, Modus Simple: **Takes** | **Songs** und **Versions** sind da (keine Queue); 2 × 2 erstellt vier Takes | | | 1.0.6 |
-| 77.9 | Alle Sprachen: die Beschriftungen | Übersetzt | | | 1.0.6 |
+| 77.1 | Mastering: Song laufen lassen, in der Kette (Equalizer, Compressor, Multiband, Stereo) an Reglern drehen, auch schnell | Kein kurzes Verzerren oder Knacken mehr beim Drehen | ✅ | Kopfhörer | 1.0.6 |
+| 77.2 | Den „Louder“-Regler und den Master-Fader während des Abspielens ziehen | Die Lautstärke gleitet, kein Sprung, kein Knacken | ✅ | | 1.0.6 |
+| 77.3 | Multiband / Stereo: Frequenzen und Breite ändern | Kein Knacken | ✅ | | 1.0.6 |
+| 77.4 | Album: Songs hineinziehen, **Measure**, dann den Balken eines Songs nach rechts oder links ziehen | Der Balken folgt der Maus, nach dem Loslassen („Setting the level…“) steht die neue Lautstärke (LUFS) da; der Song hat ein neues „Louder“ auf seiner Seite | ✅ | | 1.0.6 |
+| 77.5 | Album: Balken ziehen, ohne vorher zu messen | Nichts passiert (Hinweis „Not measured yet“) | ✅ | | 1.0.6 |
+| 77.6 | Album: eine Zeile am Griff ⋮⋮ ziehen | Sortieren geht weiter wie bisher (der Balken stört nicht) | ✅ | | 1.0.6 |
+| 77.7 | Create, Modus Studio: **Takes** | Drei Zähler mit den Namen **Songs**, **Versions**, **Queue** | ✅ | | 1.0.6 |
+| 77.8 | Create, Modus Simple: **Takes** | **Songs** und **Versions** sind da (keine Queue); 2 × 2 erstellt vier Takes | ✅ | | 1.0.6 |
+| 77.9 | Alle Sprachen: die Beschriftungen | Übersetzt | ✅ | | 1.0.6 |
 
 ## 78. Version 1.0.7: Source Track und Turbo-Steps
 
@@ -1127,32 +1127,39 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 80.1 | Stem Splitter: ein Song, Voreinstellung **Balanced (4 Stems)** (Grafikkarte mit über 8,5 GB) | Läuft durch, 4 Stems, kein Fehler „shape … is invalid“ | | | 1.0.9 |
-| 80.2 | Dasselbe mit **6 Stems** | Läuft durch | | | 1.0.9 |
-| 80.3 | **2 Stems** (Vocals + Instrumental) | Wie bisher | | | 1.0.9 |
-| 80.4 | Create, Stimme tauschen (Voice exchange) / Vocal Editor: Gesang isolieren | Läuft wie bisher | | | 1.0.9 |
-| 80.5 | PC **ohne Git**: Settings → AI Engines, „Music generator (ACE-Step)“ ankreuzen, Install selected | Im Log: „Git is not installed. ACE-Step v1 is fetched from GitHub with Git: install Git for Windows …“, die anderen Pakete werden trotzdem installiert | | | 1.0.9 |
-| 80.6 | PC mit **nur Python 3.10**: „Music generator (ACE-Step 1.5)“ ankreuzen, Install selected | Die App richtet ihr eigenes Python 3.11 ein (Log: „Python 3.11.9 is ready“) und installiert ACE-Step 1.5 ohne Fehler | | | 1.0.9 |
-| 80.7 | Normaler PC (Python 3.11 oder 3.12): Install selected | Wie bisher, kein zusätzliches Python | | | 1.0.9 |
+| 80.1 | Stem Splitter: ein Song, Voreinstellung **Balanced (4 Stems)** (Grafikkarte mit über 8,5 GB) | Läuft durch, 4 Stems, kein Fehler „shape … is invalid“ | ✅ | | 1.0.9 |
+| 80.2 | Dasselbe mit **6 Stems** | Läuft durch | ✅ | | 1.0.9 |
+| 80.3 | **2 Stems** (Vocals + Instrumental) | Wie bisher | ✅ | | 1.0.9 |
+| 80.4 | Create, Stimme tauschen (Voice exchange) / Vocal Editor: Gesang isolieren | Läuft wie bisher | ✅ | | 1.0.9 |
+| 80.5 | PC **ohne Git**: Settings → AI Engines, „Music generator (ACE-Step)“ ankreuzen, Install selected | Im Log: „Git is not installed. ACE-Step v1 is fetched from GitHub with Git: install Git for Windows …“, die anderen Pakete werden trotzdem installiert | ✅ | | 1.0.9 |
+| 80.6 | PC mit **nur Python 3.10**: „Music generator (ACE-Step 1.5)“ ankreuzen, Install selected | Die App richtet ihr eigenes Python 3.11 ein (Log: „Python 3.11.9 is ready“) und installiert ACE-Step 1.5 ohne Fehler | ✅ | | 1.0.9 |
+| 80.7 | Normaler PC (Python 3.11 oder 3.12): Install selected | Wie bisher, kein zusätzliches Python | ✅ | | 1.0.9 |
 
 ## 81. Version 1.0.10: Stems aus dem Studio in die Bibliothek
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 81.1 | Studio: einen Song hineinziehen, Rechtsklick auf den Clip → **Split into stems (Demucs)** | Fortschritt, dann neue Spuren in der Gruppe „… stems“; die Meldung nennt auch „They are also in Library → Stems.“ | | | 1.0.10 |
-| 81.2 | **Library → Stems** | Ein neuer Satz mit dem Namen des Songs und seinen Stems (Vocals, Drums, Bass, …), mit Tempo | | | 1.0.10 |
-| 81.3 | Studio: die Stem-Spuren abspielen, Solo auf einem Stem | Ton kommt, wie vorher | | | 1.0.10 |
-| 81.4 | Die temporären Dateien sind weg (App neu starten), das Projekt speichern und wieder öffnen | Die Stem-Spuren spielen noch (sie nutzen die Kopien in der Bibliothek) | | | 1.0.10 |
-| 81.5 | Stem Splitter-Seite: trennen, **Save to library** | Wie bisher (kein doppelter Satz durch die Studio-Funktion) | | | 1.0.10 |
+| 81.1 | Studio: einen Song hineinziehen, Rechtsklick auf den Clip → **Split into stems (Demucs)** | Fortschritt, dann neue Spuren in der Gruppe „… stems“; die Meldung nennt auch „They are also in Library → Stems.“ | ✅ | | 1.0.10 |
+| 81.2 | **Library → Stems** | Ein neuer Satz mit dem Namen des Songs und seinen Stems (Vocals, Drums, Bass, …), mit Tempo | ✅ | | 1.0.10 |
+| 81.3 | Studio: die Stem-Spuren abspielen, Solo auf einem Stem | Ton kommt, wie vorher | ✅ | | 1.0.10 |
+| 81.4 | Die temporären Dateien sind weg (App neu starten), das Projekt speichern und wieder öffnen | Die Stem-Spuren spielen noch (sie nutzen die Kopien in der Bibliothek) | ✅ | | 1.0.10 |
+| 81.5 | Stem Splitter-Seite: trennen, **Save to library** | Wie bisher (kein doppelter Satz durch die Studio-Funktion) | ✅ | | 1.0.10 |
 
 ## 82. Version 1.0.11: Zeit im Lineal, Stop-Taste
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 82.1 | Studio mit einem Song: auf das **Lineal** (Taktzahlen) schauen | Neben den Taktzahlen stehen kleine graue Zeiten (0:00, 0:02, …); bei 120 BPM ist Takt 33 bei 1:04 | | | 1.0.11 |
-| 82.2 | Heraus- und hineinzoomen | Weit herausgezoomt bleiben nur die Taktzahlen, nichts läuft ineinander | | | 1.0.11 |
-| 82.3 | Ein Tempowechsel im Tempo-Track, dann das Lineal ansehen | Die Zeiten nach dem Wechsel stimmen (schneller Tempo = kleinere Abstände) | | | 1.0.11 |
-| 82.4 | **Stop** drücken (wie bisher) | Zurück zum Anfang | | | 1.0.11 |
-| 82.5 | **Rechtsklick auf Stop** → *Stop: stay where it is*, Song abspielen, Stop | Bleibt an der Stelle stehen; zweiter Druck auf Stop springt zum Anfang | | | 1.0.11 |
-| 82.6 | App neu starten, Rechtsklick auf Stop | Die Wahl ist noch gesetzt (Haken); zurück auf *back to the start* geht auch | | | 1.0.11 |
-| 82.7 | Die Looks Swiss und Console ansehen (Lineal, Stop-Menü) | Nichts verdeckt, Menü lesbar | | | 1.0.11 |
+| 82.1 | Studio mit einem Song: auf das **Lineal** (Taktzahlen) schauen | Neben den Taktzahlen stehen kleine graue Zeiten (0:00, 0:02, …); bei 120 BPM ist Takt 33 bei 1:04 | ✅ | | 1.0.11 |
+| 82.2 | Heraus- und hineinzoomen | Weit herausgezoomt bleiben nur die Taktzahlen, nichts läuft ineinander | ✅ | | 1.0.11 |
+| 82.3 | Ein Tempowechsel im Tempo-Track, dann das Lineal ansehen | Die Zeiten nach dem Wechsel stimmen (schneller Tempo = kleinere Abstände) | ✅ | | 1.0.11 |
+| 82.4 | **Stop** drücken (wie bisher) | Zurück zum Anfang | ✅ | | 1.0.11 |
+| 82.5 | **Rechtsklick auf Stop** → *Stop: stay where it is*, Song abspielen, Stop | Bleibt an der Stelle stehen; zweiter Druck auf Stop springt zum Anfang | ✅ | | 1.0.11 |
+| 82.6 | App neu starten, Rechtsklick auf Stop | Die Wahl ist noch gesetzt (Haken); zurück auf *back to the start* geht auch | ✅ | | 1.0.11 |
+| 82.7 | Die Looks Swiss und Console ansehen (Lineal, Stop-Menü) | Nichts verdeckt, Menü lesbar | ✅ | | 1.0.11 |
+
+## 83. Version 1.0.12: Datum und Uhrzeit bei den Stems in der Bibliothek
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 83.1 | **Library → Stems**: ein Stem-Satz | Hinter dem Namen steht Datum **und Uhrzeit** (z. B. 30.11.2026, 18:42:10), nicht nur das Datum | | | 1.0.12 |
+| 83.2 | Library → Songs | Datum und Uhrzeit stehen wie bisher in der Detailzeile | | | 1.0.12 |

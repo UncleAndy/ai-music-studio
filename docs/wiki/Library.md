@@ -25,7 +25,7 @@ Songs and loops from [[Create Music]] and files you added. Each song shows its f
 | **Add files to the library…** | adds your own audio files |
 
 ## Stems
-Stems saved from the [[Stem Splitter]], grouped by song: play, tags, **Add to project** (one new track per stem), **Export all…** (every stem as its own file).
+Stems saved from the [[Stem Splitter]], grouped by song: play, tags, **Add to project** (one new track per stem), **Export all…** (every stem as its own file). A set shows its date and time.
 
 ## Samples
 Your sample folders (nothing is copied, the files stay where they are).

@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.12
+
+### Changed
+
+- **Library → Stems shows the date and the time.** A stem set used to show only the date, so two splits of the same song on one day could not be told apart. Now the time stands next to the date, like on the songs.
+
 ## 1.0.11
 
 ### New
