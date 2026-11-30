@@ -39,6 +39,7 @@ import { GENRES, generateSong, romanChord, toMode } from '../src/renderer/src/li
 import { buildMultiBank, noteNumber } from '../src/renderer/src/audio/soundbank'
 import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES, fillChords, guitarist, guitarVoicing, parseChord, parseProgression, BASS_STYLES, GUITAR_STYLES } from '../src/renderer/src/lib/band'
 import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
+import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from '../src/main/platform'
 import { mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
@@ -763,5 +764,12 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   rmSync(v, { recursive: true, force: true })
 }
 
+// ---- ruler time and the Stop button ----
+{
+  check('ruler time: minutes:seconds', mmss(0) === '0:00' && mmss(75) === '1:15' && mmss(599.99) === '9:59' && mmss(3600) === '60:00' && mmss(-3) === '0:00')
+  check('ruler time follows the tempo: bar 33 at 120 BPM is 1:04', mmss(beatToSec({ bpm: 120 } as never, 32 * 4)) === '1:04')
+  check('Stop goes back to the start by default', stopAction(true, false) === 'start' && stopAction(false, false) === 'start')
+  check('Stop in stay mode: pause while playing, back to the start on the second press', stopAction(true, true) === 'pause' && stopAction(false, true) === 'start')
+}
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

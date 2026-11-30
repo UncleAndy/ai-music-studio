@@ -2281,5 +2281,10 @@
  "Drag the bar: this song gets louder or quieter": "拖动进度条：让这首歌更响或更轻",
  "Setting the level of {name} (round {n} of 2)…": "正在调整 {name} 的音量（第 {n} 轮，共 2 轮）…",
  "1 take will be made.": "将生成 1 个 Take。",
- "{n} takes will be made: Songs × Versions × Queue.": "将生成 {n} 个 Take：歌曲 × 版本 × 队列。"
+ "{n} takes will be made: Songs × Versions × Queue.": "将生成 {n} 个 Take：歌曲 × 版本 × 队列。",
+ "Stop: back to the start": "停止：回到开头",
+ "Stop: stay where it is": "停止：停在当前位置",
+ "Stop and back to the start. Right-click: stay where it is instead": "停止并回到开头。右键：改为停在当前位置",
+ "Stop: stays where it is, a second press goes back to the start. Right-click: change": "停止：停在当前位置，再按一次回到开头。右键：更改",
+ "Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on. The small grey numbers are the time (minutes:seconds)": "点击或拖动：移动播放头（Alt：不吸附网格）。右键：从这一小节起更改拍号。小的灰色数字是时间（分:秒）"
 }

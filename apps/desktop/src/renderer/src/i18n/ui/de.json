@@ -2333,5 +2333,10 @@
  "Drag the bar: this song gets louder or quieter": "Balken ziehen: der Song wird lauter oder leiser",
  "Setting the level of {name} (round {n} of 2)…": "Lautstärke von {name} wird eingestellt (Runde {n} von 2)…",
  "1 take will be made.": "Es wird 1 Take erstellt.",
- "{n} takes will be made: Songs × Versions × Queue.": "Es werden {n} Takes erstellt: Songs × Versionen × Warteschlange."
+ "{n} takes will be made: Songs × Versions × Queue.": "Es werden {n} Takes erstellt: Songs × Versionen × Warteschlange.",
+ "Stop: back to the start": "Stopp: zurück zum Anfang",
+ "Stop: stay where it is": "Stopp: bleibt stehen",
+ "Stop and back to the start. Right-click: stay where it is instead": "Stopp und zurück zum Anfang. Rechtsklick: stattdessen stehen bleiben",
+ "Stop: stays where it is, a second press goes back to the start. Right-click: change": "Stopp: bleibt stehen, ein zweiter Druck springt zum Anfang. Rechtsklick: ändern",
+ "Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on. The small grey numbers are the time (minutes:seconds)": "Klicken oder ziehen: Abspielposition setzen (Alt: ohne Raster). Rechtsklick: Taktart ab diesem Takt ändern. Die kleinen grauen Zahlen sind die Zeit (Minuten:Sekunden)"
 }

@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.11
+
+### New
+
+- **Studio: the ruler shows the time.** Next to the bar numbers there are small grey numbers with the time (minutes:seconds), so you can see how far into the song you are. They follow the tempo and tempo changes. When you zoom far out and the bars get narrow, only the bar numbers stay. (The position display in the top bar already switches between bars and minutes:seconds when you click it.)
+- **The Stop button can stay where it is.** Right-click it and choose *Stop: back to the start* (as before) or *Stop: stay where it is*. In the second mode the first press stops in place, and a second press goes back to the start. The choice is remembered.
+
 ## 1.0.10
 
 ### Changed
