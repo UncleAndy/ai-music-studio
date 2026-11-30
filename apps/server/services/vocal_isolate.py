@@ -27,16 +27,16 @@ def isolate_vocals(path: str) -> tuple[bool, str]:
         wav = torchaudio.functional.resample(wav, sr, model.samplerate)
         ref = wav.mean(0)
         mean, std = ref.mean(), ref.std() + 1e-8
-        from services.resource_profile import resources
+        from services.resource_profile import demucs_segment, resources
         res = resources()
         device = "cuda" if torch.cuda.is_available() else "cpu"
         with torch.no_grad():
             try:
                 out = apply_model(model, ((wav - mean) / std)[None], device=device,
-                                  segment=res.demucs_segment_s, num_workers=res.demucs_jobs)[0]
+                                  segment=demucs_segment(model, res.demucs_segment_s), num_workers=res.demucs_jobs)[0]
             except RuntimeError:                   # out of GPU memory next to the music model: use the CPU
                 out = apply_model(model, ((wav - mean) / std)[None], device="cpu",
-                                  segment=res.demucs_segment_s, num_workers=res.demucs_jobs)[0]
+                                  segment=demucs_segment(model, res.demucs_segment_s), num_workers=res.demucs_jobs)[0]
         vocals = out[model.sources.index("vocals")] * std + mean
         vocals = torchaudio.functional.resample(vocals.cpu(), model.samplerate, sr)
         sf.write(path, vocals.numpy().T, sr, subtype="PCM_16", format="WAV")

@@ -1,6 +1,7 @@
 """Memory budget for heavy models. Target: 8 GB VRAM / 12 GB RAM machines."""
 from __future__ import annotations
 
+import math
 import os
 from dataclasses import dataclass, asdict
 
@@ -74,6 +75,19 @@ def detect_resources() -> ResourceProfile:
         demucs_segment_s=7 if low else 15,
         demucs_jobs=1 if low else max(1, hw.cpu_cores // 2),
     )
+
+
+def demucs_segment(model, want: float) -> int:
+    """The Demucs chunk size in seconds that `model` accepts. The transformer models (htdemucs) take at most about
+    7.8 s per chunk (`max_allowed_segment`); a longer one fails with "shape '[1, 4, -1, 343980]' is invalid" (GitHub
+    issue #194, on graphics cards above the low-memory limit, which asked for 15 s). Models without a limit keep `want`."""
+    try:
+        cap = float(getattr(model, "max_allowed_segment", math.inf))
+    except (TypeError, ValueError):
+        return int(want)
+    if math.isnan(cap) or cap <= 0 or math.isinf(cap):
+        return int(want)
+    return max(1, int(min(want, math.floor(cap))))
 
 
 _cached: ResourceProfile | None = None

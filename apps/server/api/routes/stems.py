@@ -179,7 +179,7 @@ def run_split(req: StemSplitRequest, report=lambda pct, text=None: None, job: di
             # DirectML (AMD / Intel on Windows) lacks operations Demucs needs (complex STFT): it runs on the CPU there
             if device == "privateuseone":
                 device = "cpu"
-            from services.resource_profile import resources
+            from services.resource_profile import demucs_segment, resources
             res = resources()
             n_models = len(getattr(model, "models", [])) or 1
             where = "graphics card" if device == "cuda" else "processor"
@@ -191,7 +191,7 @@ def run_split(req: StemSplitRequest, report=lambda pct, text=None: None, job: di
                 with torch.no_grad():
                     sources = apply_model(
                         model, wav[None], device=device, progress=True,
-                        segment=res.demucs_segment_s, num_workers=res.demucs_jobs,
+                        segment=demucs_segment(model, res.demucs_segment_s), num_workers=res.demucs_jobs,
                         overlap=0.1 if req.model == "htdemucs" else 0.25,      # Fast: fewer overlapping chunks
                     )[0]
             finally:

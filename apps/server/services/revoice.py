@@ -51,7 +51,7 @@ def separate(path: str) -> tuple[np.ndarray, np.ndarray, int]:
     import torchaudio
     from demucs.apply import apply_model
     from demucs.pretrained import get_model
-    from services.resource_profile import resources
+    from services.resource_profile import demucs_segment, resources
     model = get_model("htdemucs")
     data, sr = sf.read(path, dtype="float32", always_2d=True)
     wav = torch.from_numpy(data.T.copy())
@@ -64,10 +64,10 @@ def separate(path: str) -> tuple[np.ndarray, np.ndarray, int]:
     device = "cuda" if torch.cuda.is_available() else "cpu"
     with torch.no_grad():
         try:
-            out = apply_model(model, ((wav - mean) / std)[None], device=device, segment=res.demucs_segment_s,
+            out = apply_model(model, ((wav - mean) / std)[None], device=device, segment=demucs_segment(model, res.demucs_segment_s),
                               num_workers=res.demucs_jobs)[0]
         except RuntimeError:                       # out of GPU memory: the processor
-            out = apply_model(model, ((wav - mean) / std)[None], device="cpu", segment=res.demucs_segment_s,
+            out = apply_model(model, ((wav - mean) / std)[None], device="cpu", segment=demucs_segment(model, res.demucs_segment_s),
                               num_workers=res.demucs_jobs)[0]
     out = out * std + mean
     vocals = out[model.sources.index("vocals")]
