@@ -6,6 +6,7 @@ import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { hasVenv, venvPython, serverDir, hasDml, dmlPython, hasDr, drPython, drRepo, hasAce15, ace15Python, ace15Repo, ace15Checkpoints, hasSep, sepPython, sepModels, hasDdsp, ddspPython, hasSinger, singerPython, singerModels, hasVoiceChange, seedvcDir } from './engines'
 import { backendModelEnv } from './settings'
+import { isWindows } from './platform'
 
 export const DEFAULT_PORT = 38765
 
@@ -38,13 +39,14 @@ async function endStaleBackend(): Promise<void> {
   let pid = 0
   try { pid = Number(readFileSync(pidFile(), 'utf-8').trim()) } catch { return }
   if (!pid || pid === process.pid) return
-  if (process.platform === 'win32') {
+  if (isWindows()) {
     const image = await new Promise<string>((resolve) => execFile('tasklist', ['/FI', `PID eq ${pid}`, '/FO', 'CSV', '/NH'], { windowsHide: true }, (_e, out) => resolve(String(out ?? ''))))
     if (!/python/i.test(image)) return
     await new Promise<void>((resolve) => execFile('taskkill', ['/PID', String(pid), '/T', '/F'], { windowsHide: true }, () => resolve()))
   } else {
     try { process.kill(pid, 0) } catch { return }
-    try { process.kill(pid, 'SIGKILL') } catch { /* gone */ }
+    // the group first: a backend from an earlier run still has its AI workers around it
+    try { process.kill(-pid, 'SIGKILL') } catch { try { process.kill(pid, 'SIGKILL') } catch { /* gone */ } }
   }
   console.warn(`[Server] ended a backend left over from an earlier run (pid ${pid})`)
 }
@@ -83,7 +85,10 @@ export class ServerManager {
       // downloads (ACE-Step, Whisper, Demucs ...) go to the models folder chosen in Settings → Models
       env: { ...process.env, PYTHONUTF8: '1', PYTHONIOENCODING: 'utf-8', AMS_PORT: String(this.port), AMS_PARENT_PID: String(process.pid), ...backendModelEnv(), ...(hasDml() ? { AMS_DML_PYTHON: dmlPython() } : {}), ...(hasDr() ? { AMS_DR_PYTHON: drPython(), AMS_DR_REPO: drRepo() } : {}), ...(hasAce15() ? { AMS_ACE15_PYTHON: ace15Python(), AMS_ACE15_REPO: ace15Repo(), AMS_ACE15_CKPT: ace15Checkpoints() } : {}), ...(hasSep() ? { AMS_SEP_PYTHON: sepPython(), AMS_SEP_MODELS: sepModels() } : {}), ...(hasDdsp() ? { AMS_DDSP_PYTHON: ddspPython() } : {}), ...(hasSinger() ? { AMS_SINGER_PYTHON: singerPython(), AMS_SINGER_MODELS: singerModels() } : {}), ...(hasVoiceChange() ? { AMS_SEEDVC_DIR: seedvcDir() } : {}) },
       stdio: ['ignore', 'pipe', 'pipe'],
-      windowsHide: true
+      windowsHide: true,
+      // its own process group: the model workers are children of the backend, and only the group can be
+      // ended as a whole (a plain kill() leaves them running and holding the processor)
+      detached: !isWindows()
     })
     try { if (this.process.pid) writeFileSync(pidFile(), String(this.process.pid)) } catch { /* only for clean-up after a crash */ }
 
@@ -151,10 +156,14 @@ export class ServerManager {
     this.process = null
     this.ready = false
     if (proc?.pid) {
-      if (process.platform === 'win32') {
+      if (isWindows()) {
         await new Promise<void>((resolve) => execFile('taskkill', ['/PID', String(proc.pid), '/T', '/F'], { windowsHide: true }, () => resolve()))
       } else {
-        proc.kill()
+        // the whole group, not just the backend: the workers of DiffRhythm, ACE-Step 1.5 and the
+        // graphics card are children of it and would otherwise keep running
+        const pid = proc.pid
+        try { process.kill(-pid, 'SIGTERM') } catch { proc.kill() }
+        setTimeout(() => { try { process.kill(-pid, 'SIGKILL') } catch { /* gone */ } }, 3000)
       }
     }
   }
