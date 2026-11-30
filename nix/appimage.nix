@@ -12,12 +12,27 @@ let
   # (then `hash` has to be filled in: nix-prefetch-url <url>).
   haveLocal = localAppImage != null && builtins.pathExists localAppImage;
 
+  asset = "https://github.com/pierrecinema/ai-music-studio/releases/download/v${version}/AIMusicStudio-${version}.AppImage";
+
   src =
     if haveLocal then
       builtins.path { path = localAppImage; name = "AI-Music-Studio-${version}.AppImage"; }
+    else if hash == "" then
+      throw ''
+        Nothing to wrap: there is no AppImage at dist/AIMusicStudio-${version}.AppImage and no hash pinned
+        for the released asset, so downloading ${asset}
+        would just fail with 404 (that release does not exist yet).
+
+        Wrap a local build instead:
+          nix build --impure --expr '((builtins.getFlake (toString ./.)).packages.x86_64-linux.ai-music-studio).override { localAppImage = ./dist/AIMusicStudio-${version}.AppImage; }'
+        Or start the file directly, which needs no wrapper either:
+          ./dist/AIMusicStudio-${version}.AppImage --appimage-extract-and-run
+
+        Once the release is out, pin its hash in nix/appimage.nix (nix-prefetch-url <url>).
+      ''
     else
       fetchurl {
-        url = "https://github.com/pierrecinema/ai-music-studio/releases/download/v${version}/AIMusicStudio-${version}.AppImage";
+        url = asset;
         inherit hash;
       };
 in

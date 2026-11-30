@@ -56,6 +56,14 @@ nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-
 ./result/bin/ai-music-studio
 ```
 
+`nix build .#` wraps the AppImage of the released version. A developer who has the file in `dist` wraps that
+one instead:
+
+```bash
+nix build --impure --expr '((builtins.getFlake (toString ./.)).packages.x86_64-linux.ai-music-studio).override { localAppImage = ./dist/AIMusicStudio-1.1.0.AppImage; }'
+./result/bin/ai-music-studio
+```
+
 **Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
 
 ### ☕ Buy me a coffee
