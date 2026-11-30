@@ -14,7 +14,7 @@ Mastering Tutorial https://www.youtube.com/watch?v=-RmKFy6dFB4
 
 ## Easy Windows installation
 
-No programming, no command line: just the installer.
+No programming, no command line: just the installer. **Windows 10/11 (64-bit) only for now:** a Mac version needs a Mac tester, and there is none yet. If you have a Mac and would like to help, open an [issue](https://github.com/pierrecinema/ai-music-studio/issues).
 
 1. **Download** `AIMusicStudio-Setup-<version>.exe` from the **[latest release](https://github.com/pierrecinema/ai-music-studio/releases/latest)**.
 2. **Run it.** The first time, Windows shows a blue window *"Windows protected your PC"* (Microsoft Defender SmartScreen), because the installer is not code-signed yet and Windows does not know the publisher. It is not a virus warning: click **More info**, then **Run anyway**. Some antivirus programs ask as well.
