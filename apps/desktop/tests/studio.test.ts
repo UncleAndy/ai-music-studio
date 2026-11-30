@@ -41,9 +41,11 @@ import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES,
 import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
 import { HELP_TEXTS } from '../src/renderer/src/components/create/createHelpTexts'
 import { readFileSync } from 'fs'
+import { dropFolders } from '../src/main/archive'
+import { isDrumSound, playMachineDrum, TIMBRES } from '../src/renderer/src/audio/synth'
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, isAiInstrumentsPython, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from '../src/main/platform'
-import { mkdirSync, rmSync, writeFileSync } from 'fs'
+import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
@@ -784,6 +786,30 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('Create: the page uses more than 30 explanations', used.length > 30)
   check('Create: every "?" has a text (' + missing.join(', ') + ')', missing.length === 0)
   check('Create: every explanation is a full sentence', Object.values(HELP_TEXTS).every((t) => t.length > 25 && /[.!?]$/.test(t)))
+}
+// ---- drum machines 808 / 909 and the JC-303 download ----
+{
+  // a stand-in for the Web Audio context: it only counts what is built, so the sounds can be checked in plain node
+  const param = (): Record<string, unknown> => ({ value: 0, setValueAtTime() {}, linearRampToValueAtTime() {}, exponentialRampToValueAtTime() {}, setTargetAtTime() {} })
+  const node = (extra: Record<string, unknown> = {}): Record<string, unknown> => {
+    const n: Record<string, unknown> = { connect: (to: unknown) => to, start() {}, stop() {}, frequency: param(), gain: param(), Q: param(), detune: param(), ...extra }
+    return n
+  }
+  const fake = { sampleRate: 44100, createGain: () => node(), createOscillator: () => node(), createBiquadFilter: () => node(), createBufferSource: () => node(),
+    createBuffer: (_c: number, len: number) => ({ getChannelData: () => new Float32Array(len) }) } as unknown as BaseAudioContext
+  const GM = [35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 62, 63, 64, 69, 70, 75, 76, 77, 82]
+  let silent = 0
+  for (const kit of ['808', '909'] as const) for (const note of GM) if (playMachineDrum(fake, fake.destination ?? ({} as AudioNode), kit, note, 100, 0).length < 1) silent++
+  check('drum machines: every General MIDI drum note makes a sound in both kits', silent === 0)
+  check('drum machines are in the instrument list and count as drum kits', TIMBRES.some((t) => t.id === 'kit808') && TIMBRES.some((t) => t.id === 'kit909') && isDrumSound('kit808') && isDrumSound('kit909') && isDrumSound('drums') && !isDrumSound('808') && !isDrumSound(undefined))
+  const root = join(tmpdir(), `ams-drop-test-${process.pid}`)
+  rmSync(root, { recursive: true, force: true })
+  for (const d of ['JC-303_Windows_X64-0.14.1/VST3/JC303.vst3/Contents', 'JC-303_Windows_X64-0.14.1/LV2/JC303.lv2', 'JC-303_Windows_X64-0.14.1/CLAP', 'JC-303_Windows_X64-0.14.1/Standalone']) mkdirSync(join(root, d), { recursive: true })
+  writeFileSync(join(root, 'JC-303_Windows_X64-0.14.1/LV2/JC303.lv2/JC303.dll'), '')
+  dropFolders(root, [/^[^/\\]+[/\\](LV2|CLAP|Standalone)$/i])
+  check('JC-303 zip: only the VST3 stays (LV2 with its .dll, CLAP and standalone are removed)', existsSync(join(root, 'JC-303_Windows_X64-0.14.1/VST3/JC303.vst3/Contents')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/LV2')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/CLAP')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/Standalone')))
+  rmSync(root, { recursive: true, force: true })
+  check('JC-303: the asset pattern finds the Windows x64 zip', /windows.*x64.*plugins\.zip$/i.test('jc303-0.14.1-windows_x64-plugins.zip') && !/windows.*x64.*plugins\.zip$/i.test('jc303-0.14.1-linux_x64-plugins.zip'))
 }
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

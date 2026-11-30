@@ -1195,3 +1195,17 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 86.4 | Ein kurzer Song (Instrumental, 30 s) | Läuft durch (Punkt 85) | | | 1.0.15 |
 | 86.5 | Windows-Installer-Änderungen aus #204/#206: schnelle Stimmtrennung installieren und trennen; Seed-VC installieren; AI Instruments mit Python 3.12 als Standard und daneben 3.11 | Läuft wie vorher | | | 1.0.15 |
 
+## 87. Version 1.0.16: Drum-Maschinen 808 / 909 und JC-303
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 87.1 | Studio: MIDI-Spur, **Channel → Instrument** | In der Liste stehen **Drum machine 808** und **Drum machine 909** | | | 1.0.16 |
+| 87.2 | Den **Drummer** (AI Instruments) eine Spur machen lassen, Instrument auf *Drum machine 909* stellen, abspielen | Die Grooves spielen mit 909-Klang: Kick, Snare, Hi-Hats, Clap, kein Schlag fehlt | | | 1.0.16 |
+| 87.3 | Dasselbe mit *Drum machine 808* (z. B. mit einem Trap-Groove) | Lange tiefe Kick, weiche Snare, metallische Hi-Hats, Cowbell | | | 1.0.16 |
+| 87.4 | Pegel: Kick, Snare, Clap und Hi-Hats gegeneinander | Ausgewogen, nichts viel zu leise oder übersteuert | | | 1.0.16 |
+| 87.5 | Projekt mit einer 808/909-Spur speichern, schließen, öffnen; Export als WAV | Das Instrument ist noch gewählt; der Export klingt wie die Wiedergabe | | | 1.0.16 |
+| 87.6 | Song-Generator (Composer) einen Song erzeugen, dann die Drum-Spur auf 909 umstellen | Geht, die Noten bleiben | | | 1.0.16 |
+| 87.7 | **Settings → Plugins → Free instruments → JC-303** → *Install* | Download, entpackt; nach der Plugin-Suche steht **JC303** (VST3) in der Liste; kein LV2/CLAP-Eintrag, keine Fehlermeldung | | | 1.0.16 |
+| 87.8 | JC-303 auf eine MIDI-Spur legen, ein 16tel-Muster mit ein paar Slides schreiben | Quäkender, gleitender Acid-Bass | | | 1.0.16 |
+| 87.9 | Jeweils auf Deutsch stellen | Instrumentnamen und JC-303-Beschreibung sind übersetzt | | | 1.0.16 |
+

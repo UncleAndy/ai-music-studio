@@ -2332,5 +2332,9 @@
  "The file type of the finished song: WAV and FLAC keep the full quality, MP3 is much smaller.": "完成歌曲的文件类型：WAV 和 FLAC 保持完整质量，MP3 小得多。",
  "The song fades in over this many seconds at the start (0 = no fade).": "歌曲在开头用这么多秒淡入（0 = 不淡入）。",
  "The song fades out over this many seconds at the end (0 = no fade).": "歌曲在结尾用这么多秒淡出（0 = 不淡出）。",
- "What does this do?": "这是做什么的？"
+ "What does this do?": "这是做什么的？",
+ "Drum machine 808": "鼓机 808",
+ "Drum machine 909": "鼓机 909",
+ "TB-303 acid bass synthesizer (Open303 engine)": "TB-303 贝斯合成器（酸性贝斯，Open303 引擎）",
+ "GPL-3. The acid bass line of house and techno: slide, accent, resonant filter. Put it on a MIDI track and write a 16th-note pattern.": "GPL-3。浩室和科技舞曲的酸性贝斯线：滑音、重音、共振滤波器。放到 MIDI 轨道上，写一个十六分音符的节奏型。"
 }

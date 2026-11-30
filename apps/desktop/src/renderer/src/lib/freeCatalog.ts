@@ -35,6 +35,7 @@ export const FREE_PLUGINS: FreePluginInfo[] = [
   { id: 'tape-cassette', name: 'Tape Cassette 2', vendor: 'Caelum Audio', kind: 'effect', what: 'Lo-fi tape', url: 'https://www.caelumaudio.com/CaelumAudio/?Page=TapeCassette2', match: /tape ?cassette/i },
   // ── instruments ──
   { id: 'surge', name: 'Surge XT', vendor: 'Surge Synth Team', kind: 'instrument', what: 'Hybrid synthesizer', url: 'https://surge-synthesizer.github.io/', match: /surge/i, auto: 'surge' },
+  { id: 'jc303', name: 'JC-303', vendor: 'Midilab', kind: 'instrument', what: 'TB-303 acid bass synthesizer (Open303 engine)', url: 'https://github.com/midilab/jc303', match: /jc.?303/i, auto: 'jc303', note: 'GPL-3. The acid bass line of house and techno: slide, accent, resonant filter. Put it on a MIDI track and write a 16th-note pattern.' },
   { id: 'dexed', name: 'Dexed', vendor: 'Digital Suburban', kind: 'instrument', what: 'FM synthesizer (DX7)', url: 'https://asb2m10.github.io/dexed/', match: /dexed/i, auto: 'dexed' },
   { id: 'vital', name: 'Vital', vendor: 'Vital Audio', kind: 'instrument', what: 'Wavetable synthesizer', url: 'https://vital.audio/', match: /^vital/i, account: true },
   { id: 'noisemaker', name: 'TAL-NoiseMaker', vendor: 'TAL Software', kind: 'instrument', what: 'Analog-style synthesizer', url: 'https://tal-software.com/products/tal-noisemaker', match: /noise ?maker/i },
