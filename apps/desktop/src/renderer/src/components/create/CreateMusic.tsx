@@ -7,6 +7,8 @@ import { apiKeyFor, useAIStore } from '../../stores/ai.store'
 import { useProjectStore } from '../../stores/project.store'
 import { useUIStore } from '../../stores/ui.store'
 import { TakeRow } from './TakeRow'
+import { HelpMark } from './HelpMark'
+import { hp } from './createHelp'
 import { LoraBrowser } from './LoraBrowser'
 import { TrainLora } from './TrainLora'
 import { importAudioFiles } from '../timeline/Timeline'
@@ -42,25 +44,31 @@ function IconBtn({ title, onClick, children, disabled }: {
   )
 }
 
-function Field({ name, children, hintText }: {
-  name: string; children: React.ReactNode; hintText?: string
+// a label with the "?" behind it when the control has an explanation
+function Lbl({ name, help, style }: { name: string; help?: string; style?: React.CSSProperties }): React.ReactElement {
+  if (!help) return <span style={style ?? label}>{name}</span>
+  return <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}><span style={style ?? label}>{name}</span><HelpMark text={help} label={name} /></span>
+}
+
+function Field({ name, children, hintText, help }: {
+  name: string; children: React.ReactNode; hintText?: string; help?: string
 }): React.ReactElement {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
-      <span style={label}>{name}</span>
+      <Lbl name={name} help={help} />
       {children}
       {hintText && <span style={hint}>{hintText}</span>}
     </div>
   )
 }
 
-function Toggle({ name, hintText, checked, onChange }: {
-  name: string; hintText?: string; checked: boolean; onChange: (v: boolean) => void
+function Toggle({ name, hintText, checked, onChange, help }: {
+  name: string; hintText?: string; checked: boolean; onChange: (v: boolean) => void; help?: string
 }): React.ReactElement {
   return (
     <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 12 }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        <span style={label}>{name}</span>
+        <Lbl name={name} help={help} />
         {hintText && <span style={hint}>{hintText}</span>}
       </div>
       <button
@@ -79,14 +87,14 @@ function Toggle({ name, hintText, checked, onChange }: {
   )
 }
 
-function SliderRow({ name, value, min, max, step, onChange, digits = 2, hintText }: {
+function SliderRow({ name, value, min, max, step, onChange, digits = 2, hintText, help }: {
   name: string; value: number; min: number; max: number; step: number
-  onChange: (v: number) => void; digits?: number; hintText?: string
+  onChange: (v: number) => void; digits?: number; hintText?: string; help?: string
 }): React.ReactElement {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
-        <span style={label}>{name}</span>
+        <Lbl name={name} help={help} />
         <input
           type="number" value={Number.isFinite(value) ? Number(value.toFixed(digits)) : 0}
           min={min} max={max} step={step}
@@ -590,7 +598,7 @@ export function CreateMusic(): React.ReactElement {
         {/* song: title, style, lyrics */}
         <section style={{ ...card, display: 'flex', flexDirection: 'column', minHeight: 0 }}>
           <header style={panelHead}>
-            <span style={label}>{tr("Song")}</span>
+            <Lbl name={tr("Song")} help={hp("Song")} />
             <span style={{ display: 'flex', gap: 6 }}>
               <IconBtn title={tr("Improve the style with AI")} onClick={aiStyle} disabled={aiBusy !== null}>{aiBusy === 'style' ? '…' : '✨'}</IconBtn>
               <IconBtn title={tr("Reset the form")} onClick={() => setP(DEFAULT_PARAMS)}>↺</IconBtn>
@@ -618,7 +626,7 @@ export function CreateMusic(): React.ReactElement {
           </div>
           {/* lyrics: a code-editor like field with line numbers */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 14px 6px', borderTop: '1px solid var(--border-subtle)', marginTop: 10, flexShrink: 0 }}>
-            <span style={label}>{tr("Lyrics")}</span>
+            <Lbl name={tr("Lyrics")} help={hp("Lyrics")} />
             <MiniSeg value={p.instrumental ? 'inst' : p.acapella ? 'acap' : 'song'}
               onChange={(v) => { set('instrumental', v === 'inst'); set('acapella', v === 'acap') }}
               options={[['song', tr('With music')], ['inst', tr('Instrumental')], ['acap', tr('A cappella')]]}
@@ -670,7 +678,7 @@ export function CreateMusic(): React.ReactElement {
           </header>
           <div style={{ overflowY: 'auto', flex: 1 }}>
             {engines.length > 0 && (
-              <RackRow k={tr("Model")} title={cur ? `${cur.description}${cur.reason ? ` ${cur.reason}` : ''}${cur.license ? ` ${tr('Licence')}: ${cur.license}.` : ''}${!cur.vocals ? ` ${tr('Instrumental only.')}` : ''}` : undefined}>
+              <RackRow k={tr("Model")} help={hp("Model")} title={cur ? `${cur.description}${cur.reason ? ` ${cur.reason}` : ''}${cur.license ? ` ${tr('Licence')}: ${cur.license}.` : ''}${!cur.vocals ? ` ${tr('Instrumental only.')}` : ''}` : undefined}>
                 <select value={p.engine} onChange={(e) => { try { localStorage.setItem('ams-engine-chosen', '1') } catch { /* private mode */ } set('engine', e.target.value) }} style={full}>
                   {engines.map((e) => (
                     <option key={e.id} value={e.id} disabled={!e.usable}>
@@ -681,7 +689,7 @@ export function CreateMusic(): React.ReactElement {
               </RackRow>
             )}
             {gpuModels.includes(p.engine) && (
-              <RackRow k={tr("Compute")}>
+              <RackRow k={tr("Compute")} help={hp("Compute")}>
                 <select value={p.compute} onChange={(e) => set('compute', e.target.value as MusicParams['compute'])} style={full}>
                   <option value="auto">{tr("Automatic")}</option>
                   <option value="gpu">{tr("Graphics card (DirectML)")}</option>
@@ -690,7 +698,7 @@ export function CreateMusic(): React.ReactElement {
               </RackRow>
             )}
             {p.engine === 'ace-step' && (
-              <RackRow k={tr("Precision")} title={tr('bf16 needs less memory but only RTX 30 cards and newer compute it; older cards always use fp32')}>
+              <RackRow k={tr("Precision")} help={hp("Precision")} title={tr('bf16 needs less memory but only RTX 30 cards and newer compute it; older cards always use fp32')}>
                 <MiniSeg value={p.precision ?? 'auto'} onChange={(v) => set('precision', v as MusicParams['precision'])}
                   options={[['auto', tr('Auto')], ['bf16', 'bf16'], ['fp32', 'fp32']]} />
               </RackRow>
@@ -698,30 +706,30 @@ export function CreateMusic(): React.ReactElement {
             {studio && (
               <>
                 {loopMode ? (
-                  <RackRow k={tr("Loop length")} title={tr("Makes a loop of exactly the chosen bars, starting on beat 1. Copies placed one after the other in the Studio (Ctrl+D) play endlessly without a gap or a click.")}>
+                  <RackRow k={tr("Loop length")} help={hp("Loop length")} title={tr("Makes a loop of exactly the chosen bars, starting on beat 1. Copies placed one after the other in the Studio (Ctrl+D) play endlessly without a gap or a click.")}>
                     <MiniSeg value={String(p.loopBars)} onChange={(v) => set('loopBars', Number(v))}
                       options={[['1', '1'], ['2', '2'], ['4', '4'], ['8', '8'], ['16', '16']]} />
                     <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{tr('bars')}</span>
                   </RackRow>
                 ) : (
-                <RackRow k={tr("Length")} title={tr("Empty fields are decided by the model. Auto length is 60 s.")}>
+                <RackRow k={tr("Length")} help={hp("Length")} title={tr("Empty fields are decided by the model. Auto length is 60 s.")}>
                   <input type="number" min={5} max={maxDur} value={p.loop ? '' : p.duration} placeholder={p.loop ? tr("loop") : tr("Auto")}
                     disabled={p.loop} onChange={(e) => set('duration', e.target.value)} style={{ ...lcdBox, width: 74 }} />
                   <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{tr('s')}{!p.loop && Number(p.duration) > 0 ? ` · ${mmss(Number(p.duration))}` : ''}</span>
                 </RackRow>
                 )}
-                <RackRow k={tr("Tempo · Key")}>
+                <RackRow k={tr("Tempo · Key")} help={hp("Tempo · Key")}>
                   <input type="number" min={30} max={300} value={p.bpm} placeholder={loopMode ? '120' : tr("BPM")} onChange={(e) => set('bpm', e.target.value)} style={{ ...lcdBox, width: 66 }}
                     title={loopMode ? tr("The loop keeps the tempo the model really played; in the Studio it is stretched to the project tempo, so every copy is exactly the chosen bars long.") : undefined} />
                   <Select value={p.key} onChange={(v) => set('key', v)} options={KEYS} placeholder={tr("Key: auto")} />
                 </RackRow>
-                <RackRow k={tr("Time")}>
+                <RackRow k={tr("Time")} help={hp("Time")}>
                   <Select value={p.timeSignature} onChange={(v) => set('timeSignature', v)} options={TIME_SIGNATURES} placeholder={tr("Auto")} />
                 </RackRow>
                 {!p.instrumental && (
                   <>
-                    <RackRow k={tr("Language")}><Select value={p.language} onChange={(v) => set('language', v)} options={LANGUAGES} /></RackRow>
-                    <RackRow k={tr("Voice")}>
+                    <RackRow k={tr("Language")} help={hp("Language")}><Select value={p.language} onChange={(v) => set('language', v)} options={LANGUAGES} /></RackRow>
+                    <RackRow k={tr("Voice")} help={hp("Voice")}>
                       <MiniSeg value={p.voice} onChange={(v) => set('voice', v as MusicParams['voice'])}
                         options={[['any', tr('Any')], ['male', tr('Male')], ['female', tr('Female')]]} />
                     </RackRow>
@@ -731,12 +739,12 @@ export function CreateMusic(): React.ReactElement {
               </>
             )}
             {/* the Turbo engine always renders with 8 steps: the slider would do nothing there */}
-            <RackRow k={tr("Steps")} title={p.engine === 'ace-step-1.5' ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
+            <RackRow k={tr("Steps")} help={hp("Steps")} title={p.engine === 'ace-step-1.5' ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
               <input type="range" min={4} max={100} step={1} value={p.engine === 'ace-step-1.5' ? 8 : p.steps} disabled={p.engine === 'ace-step-1.5'}
                 onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: p.engine === 'ace-step-1.5' ? 0.45 : 1 }} />
               <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.engine === 'ace-step-1.5' ? 8 : p.steps}</span>
             </RackRow>
-            <RackRow k={tr("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
+            <RackRow k={tr("Takes")} help={hp("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
               <LabeledStepper label={tr('Songs')} value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} />
               <span style={{ fontSize: 10.5, color: 'var(--text-muted)', paddingTop: 12 }}>×</span>
               <LabeledStepper label={tr('Versions')} value={p.variations} min={1} max={8} onChange={(v) => set('variations', v)} />
@@ -752,7 +760,7 @@ export function CreateMusic(): React.ReactElement {
             </div>
             {studio && (
               <>
-                <RackRow k={tr("Seed")}>
+                <RackRow k={tr("Seed")} help={hp("Seed")}>
                   <MiniSeg value={p.randomizeSeed ? 'rnd' : 'fix'} onChange={(v) => set('randomizeSeed', v === 'rnd')} options={[['rnd', tr('Random')], ['fix', tr('Fixed')]]} />
                   {!p.randomizeSeed && <input type="number" value={p.seed} placeholder="12345" onChange={(e) => set('seed', e.target.value)} style={{ ...lcdBox, width: 80 }} />}
                 </RackRow>
@@ -768,7 +776,7 @@ export function CreateMusic(): React.ReactElement {
             </button>
             {advancedOpen && (
               <div style={{ ...cardBody, gap: 14 }}>
-                <div style={label}>{tr("LoRA")}</div>
+                <div><Lbl name={tr("LoRA")} help={hp("LoRA")} /></div>
                 {Object.keys(p.selectedLoras).length === 0 && (
                   <span style={hint}>{tr("No LoRA selected. Add one to steer the style, artist or sound.")}</span>
                 )}
@@ -782,7 +790,7 @@ export function CreateMusic(): React.ReactElement {
                           const n = { ...p.selectedLoras }; delete n[id]; set('selectedLoras', n)
                         }}>×</IconBtn>
                       </div>
-                      <SliderRow name={l?.kind ?? tr('sound')} value={strength} min={0} max={2} step={0.05}
+                      <SliderRow name={l?.kind ?? tr('sound')} help={hp('LoRA')} value={strength} min={0} max={2} step={0.05}
                         onChange={(v) => set('selectedLoras', { ...p.selectedLoras, [id]: v })} />
                       {l && !loraFit(p.engine, l.family).ok && (
                         <span style={{ ...hint, color: 'var(--orange)' }}>{tr('Not used with this model')}: {loraFit(p.engine, l.family).why}.</span>
@@ -808,68 +816,68 @@ export function CreateMusic(): React.ReactElement {
                 {studio && (
                   <>
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Source and reference")}</div>
-                    <Field name={tr("Source track")} hintText={tr("Pick a track to cover or remix. Repaint and extend need a newer engine build.")}>
+                    <Field name={tr("Source track")} help={hp("Source track")} hintText={tr("Pick a track to cover or remix. Repaint and extend need a newer engine build.")}>
                       <FilePick value={p.sourceTrack} onChange={(v) => set('sourceTrack', v)} placeholder={tr("Choose a track…")} />
                     </Field>
                     {p.sourceTrack && (
                       <>
-                        <Field name={tr("Task")}>
+                        <Field name={tr("Task")} help={hp("Task")}>
                           <Select value={p.sourceTask} onChange={(v) => set('sourceTask', v as MusicParams['sourceTask'])}
                             options={[{ value: 'cover', label: tr("Cover / remix") }, { value: 'repaint', label: tr("Repaint") }, { value: 'extend', label: tr("Extend") }]} />
                         </Field>
-                        <SliderRow name={tr("Source strength")} value={p.sourceStrength} min={0} max={1} step={0.05} onChange={(v) => set('sourceStrength', v)} />
+                        <SliderRow name={tr("Source strength")} help={hp("Source strength")} value={p.sourceStrength} min={0} max={1} step={0.05} onChange={(v) => set('sourceStrength', v)} />
                       </>
                     )}
-                    <Field name={tr("Timbre reference")} hintText={tr("A track whose sound the render follows.")}>
+                    <Field name={tr("Timbre reference")} help={hp("Timbre reference")} hintText={tr("A track whose sound the render follows.")}>
                       <FilePick value={p.timbreReference} onChange={(v) => set('timbreReference', v)} placeholder={tr("No reference")} />
                     </Field>
 
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Stage 1 · Language model")}</div>
-                    <Toggle name={tr("Let the model think")} checked={p.think} onChange={(v) => set('think', v)}
+                    <Toggle name={tr("Let the model think")} help={hp("Let the model think")} checked={p.think} onChange={(v) => set('think', v)}
                       hintText={tr("The language model plans the song first: metadata, lyrics when there are none, the structure.")} />
-                    <Toggle name={tr("Rewrite the style")} checked={p.rewriteStyle} onChange={(v) => set('rewriteStyle', v)}
+                    <Toggle name={tr("Rewrite the style")} help={hp("Rewrite the style")} checked={p.rewriteStyle} onChange={(v) => set('rewriteStyle', v)}
                       hintText={tr("The model enriches the caption while it plans; off keeps your words.")} />
-                    <SliderRow name={tr("Temperature")} value={p.temperature} min={0} max={2} step={0.01} onChange={(v) => set('temperature', v)} />
-                    <SliderRow name={tr("CFG scale")} value={p.cfgScale} min={0} max={10} step={0.1} digits={1} onChange={(v) => set('cfgScale', v)} />
-                    <SliderRow name={tr("Top-P")} value={p.topP} min={0} max={1} step={0.01} onChange={(v) => set('topP', v)} />
-                    <SliderRow name={tr("Top-K")} value={p.topK} min={0} max={200} step={1} digits={0} onChange={(v) => set('topK', v)} />
-                    <SliderRow name={tr("Melodic variation")} value={p.melodicVariation} min={1} max={1.5} step={0.01} onChange={(v) => set('melodicVariation', v)}
+                    <SliderRow name={tr("Temperature")} help={hp("Temperature")} value={p.temperature} min={0} max={2} step={0.01} onChange={(v) => set('temperature', v)} />
+                    <SliderRow name={tr("CFG scale")} help={hp("CFG scale")} value={p.cfgScale} min={0} max={10} step={0.1} digits={1} onChange={(v) => set('cfgScale', v)} />
+                    <SliderRow name={tr("Top-P")} help={hp("Top-P")} value={p.topP} min={0} max={1} step={0.01} onChange={(v) => set('topP', v)} />
+                    <SliderRow name={tr("Top-K")} help={hp("Top-K")} value={p.topK} min={0} max={200} step={1} digits={0} onChange={(v) => set('topK', v)} />
+                    <SliderRow name={tr("Melodic variation")} help={hp("Melodic variation")} value={p.melodicVariation} min={1} max={1.5} step={0.01} onChange={(v) => set('melodicVariation', v)}
                       hintText={tr("Penalises repeated audio codes against a melody stuck in a loop. 1.00 is off; about 1.05–1.15 helps.")} />
-                    <Field name={tr("Negative prompt")}><textarea rows={2} value={p.negativePrompt} onChange={(e) => set('negativePrompt', e.target.value)} /></Field>
-                    <Field name={tr("LM seed")}><input value={p.lmSeed} placeholder={tr("Random")} onChange={(e) => set('lmSeed', e.target.value)} /></Field>
-                    <Field name={tr("Audio codes")} hintText={tr("The structure of a track as the language model wrote it; with codes the model does not plan again.")}>
+                    <Field name={tr("Negative prompt")} help={hp("Negative prompt")}><textarea rows={2} value={p.negativePrompt} onChange={(e) => set('negativePrompt', e.target.value)} /></Field>
+                    <Field name={tr("LM seed")} help={hp("LM seed")}><input value={p.lmSeed} placeholder={tr("Random")} onChange={(e) => set('lmSeed', e.target.value)} /></Field>
+                    <Field name={tr("Audio codes")} help={hp("Audio codes")} hintText={tr("The structure of a track as the language model wrote it; with codes the model does not plan again.")}>
                       <textarea rows={2} value={p.audioCodes} onChange={(e) => set('audioCodes', e.target.value)} />
                     </Field>
 
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Rendering")}</div>
-                    <SliderRow name={tr("Guidance")} value={p.guidance} min={1} max={30} step={0.5} digits={1} onChange={(v) => set('guidance', v)} />
-                    <SliderRow name={tr("Shift")} value={p.shift} min={0} max={10} step={0.1} digits={1} onChange={(v) => set('shift', v)} />
+                    <SliderRow name={tr("Guidance")} help={hp("Guidance")} value={p.guidance} min={1} max={30} step={0.5} digits={1} onChange={(v) => set('guidance', v)} />
+                    <SliderRow name={tr("Shift")} help={hp("Shift")} value={p.shift} min={0} max={10} step={0.1} digits={1} onChange={(v) => set('shift', v)} />
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      <Field name={tr("Solver")}><Select value={p.solver} onChange={(v) => set('solver', v)}
+                      <Field name={tr("Solver")} help={hp("Solver")}><Select value={p.solver} onChange={(v) => set('solver', v)}
                         options={[{ value: 'euler', label: tr("Euler") }, { value: 'heun', label: tr("Heun") }, { value: 'pingpong', label: tr("Ping-pong") }]} /></Field>
-                      <Field name={tr("Schedule")}><Select value={p.schedule} onChange={(v) => set('schedule', v)}
+                      <Field name={tr("Schedule")} help={hp("Schedule")}><Select value={p.schedule} onChange={(v) => set('schedule', v)}
                         options={[{ value: 'linear-quadratic', label: tr("Linear-Quadratic") }, { value: 'linear', label: tr("Linear") }]} /></Field>
                     </div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 12 }}>
-                      <Field name={tr("DCW")}><Select value={p.dcwMode} onChange={(v) => set('dcwMode', v)}
+                      <Field name={tr("DCW")} help={hp("DCW")}><Select value={p.dcwMode} onChange={(v) => set('dcwMode', v)}
                         options={[{ value: 'off', label: tr("Off") }, { value: 'on', label: tr("On") }]} /></Field>
-                      <Field name={tr("Strength")}><input type="number" step={0.01} value={p.dcwStrength} disabled={p.dcwMode === 'off'}
+                      <Field name={tr("Strength")} help={hp("Strength")}><input type="number" step={0.01} value={p.dcwStrength} disabled={p.dcwMode === 'off'}
                         onChange={(e) => set('dcwStrength', Number(e.target.value))} /></Field>
-                      <Field name={tr("High band")}><input type="number" step={0.01} value={p.dcwHighBand} disabled={p.dcwMode === 'off'}
+                      <Field name={tr("High band")} help={hp("High band")}><input type="number" step={0.01} value={p.dcwHighBand} disabled={p.dcwMode === 'off'}
                         onChange={(e) => set('dcwHighBand', Number(e.target.value))} /></Field>
                     </div>
-                    <Field name={tr("Custom timesteps")} hintText={tr("Replaces steps and shift; the last value is the end point.")}>
+                    <Field name={tr("Custom timesteps")} help={hp("Custom timesteps")} hintText={tr("Replaces steps and shift; the last value is the end point.")}>
                       <input value={p.customTimesteps} placeholder={tr("0.97,0.76,0.615,0.5,0.395,0.28,0.18,0.085,0")}
                         onChange={(e) => set('customTimesteps', e.target.value)} style={{ fontFamily: 'monospace' }} />
                     </Field>
-                    <SliderRow name={tr("Retake")} value={p.retake} min={0} max={1} step={0.01} onChange={(v) => set('retake', v)}
+                    <SliderRow name={tr("Retake")} help={hp("Retake")} value={p.retake} min={0} max={1} step={0.01} onChange={(v) => set('retake', v)}
                       hintText={tr("A variation of the same take: 0 keeps it, 1 is the take of the retake seed.")} />
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      <Field name={tr("Latent shift")}><input type="number" step={0.01} value={p.latentShift} onChange={(e) => set('latentShift', Number(e.target.value))} /></Field>
-                      <Field name={tr("Latent scale")}><input type="number" step={0.01} value={p.latentScale} onChange={(e) => set('latentScale', Number(e.target.value))} /></Field>
+                      <Field name={tr("Latent shift")} help={hp("Latent shift")}><input type="number" step={0.01} value={p.latentShift} onChange={(e) => set('latentShift', Number(e.target.value))} /></Field>
+                      <Field name={tr("Latent scale")} help={hp("Latent scale")}><input type="number" step={0.01} value={p.latentScale} onChange={(e) => set('latentScale', Number(e.target.value))} /></Field>
                     </div>
 
-                    <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("LoRA by layer")}</div>
+                    <div style={{ borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}><Lbl name={tr("LoRA by layer")} help={hp("LoRA layers")} /></div>
                     <span style={hint}>{tr("Strength of every LoRA in each part of the DiT (used when the engine supports it).")}</span>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
                       {LAYERS.map((l) => (
@@ -880,12 +888,12 @@ export function CreateMusic(): React.ReactElement {
 
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Stage 3 · Output")}</div>
                     <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-                      <Field name={tr("MP3 bitrate, kbps")}><Select value={String(p.mp3Bitrate)} onChange={(v) => set('mp3Bitrate', Number(v))}
+                      <Field name={tr("MP3 bitrate, kbps")} help={hp("MP3 bitrate, kbps")}><Select value={String(p.mp3Bitrate)} onChange={(v) => set('mp3Bitrate', Number(v))}
                         options={['128', '192', '256', '320'].map((b) => ({ value: b, label: `${b} kbps` }))} /></Field>
-                      <Field name={tr("Output format")}><Select value={p.format} onChange={(v) => set('format', v as MusicParams['format'])}
+                      <Field name={tr("Output format")} help={hp("Output format")}><Select value={p.format} onChange={(v) => set('format', v as MusicParams['format'])}
                         options={[{ value: 'flac', label: tr("FLAC") }, { value: 'mp3', label: tr("MP3") }, { value: 'wav', label: tr("WAV") }]} /></Field>
-                      <Field name={tr("Fade in, s")}><input type="number" min={0} step={0.1} value={p.fadeIn} onChange={(e) => set('fadeIn', Math.max(0, Number(e.target.value)))} /></Field>
-                      <Field name={tr("Fade out, s")}><input type="number" min={0} step={0.1} value={p.fadeOut} onChange={(e) => set('fadeOut', Math.max(0, Number(e.target.value)))} /></Field>
+                      <Field name={tr("Fade in, s")} help={hp("Fade in, s")}><input type="number" min={0} step={0.1} value={p.fadeIn} onChange={(e) => set('fadeIn', Math.max(0, Number(e.target.value)))} /></Field>
+                      <Field name={tr("Fade out, s")} help={hp("Fade out, s")}><input type="number" min={0} step={0.1} value={p.fadeOut} onChange={(e) => set('fadeOut', Math.max(0, Number(e.target.value)))} /></Field>
                     </div>
                     <span style={hint}>{tr("FLAC and MP3 conversion and fades need ffmpeg on the PATH.")}</span>
                   </>
@@ -1013,10 +1021,12 @@ const lcdText: React.CSSProperties = {
 }
 const msgStyle = (color: string): React.CSSProperties => ({ padding: '7px 12px', fontSize: 12, color, borderBottom: '1px solid var(--border-subtle)' })
 
-function RackRow({ k, title, children }: { k: string; title?: string; children: React.ReactNode }): React.ReactElement {
+function RackRow({ k, title, children, help }: { k: string; title?: string; children: React.ReactNode; help?: string }): React.ReactElement {
   return (
     <div title={title} style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '7px 12px', borderBottom: '1px solid var(--border-subtle)' }}>
-      <span style={{ ...label, width: 84, flexShrink: 0, fontSize: 9.5 }}>{k}</span>
+      <span style={{ width: 84, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 4 }}>
+        <span style={{ ...label, fontSize: 9.5 }}>{k}</span>{help && <HelpMark text={help} label={k} />}
+      </span>
       <div style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 6 }}>{children}</div>
     </div>
   )

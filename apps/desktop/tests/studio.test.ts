@@ -39,6 +39,8 @@ import { GENRES, generateSong, romanChord, toMode } from '../src/renderer/src/li
 import { buildMultiBank, noteNumber } from '../src/renderer/src/audio/soundbank'
 import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES, fillChords, guitarist, guitarVoicing, parseChord, parseProgression, BASS_STYLES, GUITAR_STYLES } from '../src/renderer/src/lib/band'
 import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
+import { HELP_TEXTS } from '../src/renderer/src/components/create/createHelpTexts'
+import { readFileSync } from 'fs'
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from '../src/main/platform'
 import { mkdirSync, rmSync, writeFileSync } from 'fs'
@@ -770,6 +772,15 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('ruler time follows the tempo: bar 33 at 120 BPM is 1:04', mmss(beatToSec({ bpm: 120 } as never, 32 * 4)) === '1:04')
   check('Stop goes back to the start by default', stopAction(true, false) === 'start' && stopAction(false, false) === 'start')
   check('Stop in stay mode: pause while playing, back to the start on the second press', stopAction(true, true) === 'pause' && stopAction(false, true) === 'start')
+}
+// ---- Create: every "?" has its explanation ----
+{
+  const src = readFileSync('src/renderer/src/components/create/CreateMusic.tsx', 'utf-8')
+  const used = [...src.matchAll(/hp\(["']([^"']+)["']\)/g)].map((m) => m[1])
+  const missing = used.filter((k) => !HELP_TEXTS[k])
+  check('Create: the page uses more than 30 explanations', used.length > 30)
+  check('Create: every "?" has a text (' + missing.join(', ') + ')', missing.length === 0)
+  check('Create: every explanation is a full sentence', Object.values(HELP_TEXTS).every((t) => t.length > 25 && /[.!?]$/.test(t)))
 }
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)
