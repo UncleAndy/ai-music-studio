@@ -27,4 +27,5 @@ phbuild/
 
 # Nix: the flake's own directory and direnv's cache of it (created by `nix build .#` / `nix develop`)
 result
+result-*
 /.direnv/
