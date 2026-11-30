@@ -154,9 +154,34 @@ const int = (s: string, min?: number, max?: number): number | null => {
   return Math.min(max ?? r, Math.max(min ?? r, r))
 }
 
+// All settings of Create music, saved with every song in the Library ("Open in Create" restores them). The bulky audio codes stay out.
+export function settingsOf(p: MusicParams): Record<string, unknown> {
+  const { audioCodes: _codes, ...rest } = p
+  return rest
+}
+
+// The Create music settings of a Library song, for "Open in Create": only known settings are taken over (a setting of
+// a newer version or a damaged entry is ignored), the song's own seed is set, and it makes one take again.
+export function paramsFromSettings(settings: Record<string, unknown>, song: { prompt?: string; lyrics?: string; seed?: number | null }): MusicParams {
+  const out: Record<string, unknown> = { ...DEFAULT_PARAMS }
+  for (const k of Object.keys(DEFAULT_PARAMS)) {
+    const v = settings[k]
+    if (v !== undefined && v !== null && typeof v === typeof (DEFAULT_PARAMS as unknown as Record<string, unknown>)[k]) out[k] = v
+  }
+  const p = out as unknown as MusicParams
+  p.selectedLoras = typeof settings.selectedLoras === 'object' && settings.selectedLoras ? settings.selectedLoras as Record<string, number> : {}
+  p.loraLayers = { ...DEFAULT_PARAMS.loraLayers, ...(typeof settings.loraLayers === 'object' && settings.loraLayers ? settings.loraLayers as Record<LayerKey, number> : {}) }
+  if (song.prompt) p.prompt = song.prompt
+  if (song.lyrics !== undefined) p.lyrics = song.lyrics
+  p.songs = 1; p.variations = 1; p.queue = 1
+  if (song.seed !== null && song.seed !== undefined) { p.randomizeSeed = false; p.seed = String(song.seed) }
+  return p
+}
+
 // Request body for POST /music/generate (snake_case, matches the Python model)
 export function toRequest(p: MusicParams): Record<string, unknown> {
   return {
+    ui_settings: settingsOf(p),
     engine: p.engine,
     compute: p.compute,
     precision: p.precision ?? 'auto',

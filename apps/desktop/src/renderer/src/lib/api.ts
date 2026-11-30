@@ -79,6 +79,7 @@ export interface LibraryTrack {
   bpm?: number | null; first_beat?: number | null     // measured when the track was saved; first_beat 0 = starts on beat 1
   aligned?: boolean; original?: string; trimmed?: number   // checked for beat 1; `original` = saved untouched file
   tags?: string[]; loop_bars?: number
+  settings?: Record<string, unknown> | null   // every Create music setting the song was made with (newer songs)
   stem?: string; stem_set?: string; song?: string      // stems: which part, which split, which song
 }
 export type ExportFormat = 'wav16' | 'wav24' | 'wav32' | 'aiff' | 'flac' | 'mp3'

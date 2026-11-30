@@ -33,11 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.7: Source Track loads everywhere, Turbo steps locked
+### New in 1.0.8: open a song in Create with all its settings
 
-- **Create:** a **Source Track** now loads even where TorchCodec is missing (fixes *Failed to create AudioDecoder*).
-- **Create:** the *Steps* slider is greyed out with the Turbo model (it always renders with 8 steps), and *Takes* shows how many songs will be made.
-- Since 1.0.6: no crackle when turning a Mastering knob, a fader per album song. Since 1.0.2: **Feedback → Report on GitHub**.
+- **Library:** **Open in Create with all settings** loads everything a song was made with (model, steps, length, tempo, key, language, voice, LoRAs and more) into Create music: change what you want and render again.
+- Since 1.0.7: a Source Track loads even where TorchCodec is missing, and the Steps slider is locked with the Turbo model (it always renders with 8 steps). Since 1.0.2: **Feedback → Report on GitHub**.
 
 ### 1.0: the first stable version
 

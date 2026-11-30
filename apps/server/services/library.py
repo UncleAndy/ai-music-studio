@@ -105,6 +105,9 @@ def add_track(src: str, meta: dict) -> dict:
     for k in ("stem", "stem_set", "song"):            # stems: which part, which split, which song they come from
         if meta.get(k):
             entry[k] = meta[k]
+    settings = clean_settings(meta.get("settings"))
+    if settings:                                      # every setting of Create music: "Open in Create" restores them
+        entry["settings"] = settings
     if meta.get("loop_bars"):                         # a seamless loop of this many bars (Create music → Loop)
         entry["loop_bars"] = meta["loop_bars"]
     if "first_beat" in meta:                          # made since 0.11.0: already cut to beat 1 before saving
@@ -114,6 +117,19 @@ def add_track(src: str, meta: dict) -> dict:
         items.append(entry)
         _write(items)
     return _public(entry)
+
+
+def clean_settings(s) -> dict | None:
+    """The Create music settings of a song: a plain dict, without the bulky parts (audio codes), at most about 20 KB."""
+    if not isinstance(s, dict):
+        return None
+    out = {k: v for k, v in s.items() if k != "audioCodes" and isinstance(k, str)}
+    try:
+        if len(json.dumps(out)) > 20000:
+            return None
+    except (TypeError, ValueError):
+        return None
+    return out or None
 
 
 def _public(e: dict) -> dict:

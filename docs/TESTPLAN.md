@@ -1107,3 +1107,18 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 78.4 | Modell auf **ACE-Step v1** stellen | Regler ist wieder bedienbar (Wert wie vorher) | | | 1.0.7 |
 | 78.5 | **Takes**: Songs 2, Versions 2 | Hinweis „4 takes will be made: Songs × Versions × Queue.“ | | | 1.0.7 |
 | 78.6 | Alle Sprachen: der neue Tooltip | Übersetzt | | | 1.0.7 |
+
+## 79. Version 1.0.8: Bibliothek, Song in Create mit allen Einstellungen öffnen
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 79.1 | Create, Studio: Modell, Länge, Tempo, Tonart, Sprache, Stimme und eine LoRA einstellen, einen Song erstellen | Der Song erscheint in der Bibliothek | | | 1.0.8 |
+| 79.2 | Bibliothek: bei dem Song **📝 Prompt & lyrics** aufklappen | Unten die Zeile **Settings** mit Modell, Tempo, Tonart, Sprache, LoRA | | | 1.0.8 |
+| 79.3 | **Open in Create with all settings** | Create öffnet im Studio-Modus mit allen Einstellungen, Prompt, Lyrics und dem Seed des Songs (Seed **Fixed**); Songs/Versions/Queue = 1 | | | 1.0.8 |
+| 79.4 | Eine Einstellung ändern (z. B. Tonart) und Create | Ein neuer Song mit der Änderung, sonst gleich | | | 1.0.8 |
+| 79.5 | Einen Loop erstellen, in der Bibliothek öffnen | Create öffnet im Modus **Loops** mit den Einstellungen | | | 1.0.8 |
+| 79.6 | Einen alten Song (vor 1.0.8) öffnen | Der alte Knopf **Use again in Create music** (nur Prompt, Lyrics, Seed) | | | 1.0.8 |
+| 79.7 | LoRA oder Source Track des Songs vorher löschen/verschieben, dann öffnen | Create öffnet trotzdem, die fehlende LoRA / Source Track muss neu gewählt werden | | | 1.0.8 |
+| 79.8 | Alle Sprachen: Knopf und Tooltip | Übersetzt | | | 1.0.8 |
+| 79.9 | Create, Song: leeres Prompt-Feld, ✨ beim Prompt (Gemini/Claude/ChatGPT/Ollama) | Ein ausführlicher Prompt (Genre, Gesang, Drums, Bass, Instrumente, Stimmung, Mix, BPM, „original, no direct imitation …“) ohne Künstlernamen | | | 1.0.8 |
+| 79.10 | ✨ bei den Lyrics | Kurze, singbare Zeilen, Refrain wiederholt sich; mit „rap“ im Prompt: rhythmische Verse mit gesungenem Refrain | | | 1.0.8 |

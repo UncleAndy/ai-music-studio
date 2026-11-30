@@ -14,7 +14,7 @@ import { seedAnalysis } from '../../beatmatch/store'
 import { useMusicJob } from '../../stores/musicJob.store'
 import { tr, trf } from '../../i18n/tr'
 import {
-  DEFAULT_PARAMS, GENRES, KEYS, LANGUAGES, LAYERS, TIME_SIGNATURES, toRequest,
+  DEFAULT_PARAMS, GENRES, KEYS, LANGUAGES, LAYERS, TIME_SIGNATURES, paramsFromSettings, toRequest,
   type MusicParams
 } from './params'
 
@@ -360,6 +360,11 @@ export function CreateMusic(): React.ReactElement {
   useEffect(() => {
     if (!prefill) return
     useUIStore.getState().setCreatePrefill(null)
+    if (prefill.settings) {                       // a song made since 1.0.8: all its settings, to see, change and render again
+      const next = paramsFromSettings(prefill.settings, prefill)
+      setP(next); setModeRaw(next.loop ? 'loop' : 'studio')
+      return
+    }
     setP((s) => ({ ...s, prompt: prefill.prompt || s.prompt, lyrics: prefill.lyrics ?? s.lyrics }))
   }, [prefill])
 
@@ -484,15 +489,21 @@ export function CreateMusic(): React.ReactElement {
 
   const aiStyle = () => runAI('style', async () => {
     const out = await askAI(
-      'You write short style descriptions for an AI music generator: comma-separated genre, mood, instruments, tempo. Reply with the description only.',
-      p.prompt.trim() ? `Improve this: ${p.prompt}` : 'Invent an interesting, original style.'
+      'You write style prompts for an AI music generator (ACE-Step). One line of comma-separated tags in this order: the genre, or a fusion of two genres; ' +
+      'the vocal (male, female or duet, the delivery such as raw, smooth, spoken rap flow or sung melodic hook); the drums (kind and feel); the bass; the main ' +
+      'instruments (guitars, keys, synths, strings); the mood or setting; the mix (for example polished radio-ready); the tempo as "NN bpm"; and finish with ' +
+      '"original, no direct imitation of any specific artist or song". Be concrete (for example "crunchy electric guitars", "deep 808 bass", "dusty drums with ' +
+      'hard snare") and never name real artists, bands or labels. Keep what the user already chose. 40 to 70 words. Reply with the prompt only.',
+      p.prompt.trim() ? `Improve this style prompt and fill the gaps: ${p.prompt}` : 'Invent an interesting, original style.'
     )
     set('prompt', out.trim())
   })
 
   const aiLyrics = () => runAI('lyrics', async () => {
     const out = await askAI(
-      'You write song lyrics with section tags in brackets: [Verse 1], [Chorus], [Verse 2], [Bridge]. Reply with the lyrics only.',
+      'You write song lyrics with section tags in brackets: [Verse 1], [Chorus], [Verse 2], [Bridge]. Short, singable lines of a similar length, ' +
+      'a chorus that repeats word for word and is easy to chant, 4 to 8 lines per verse. For rap, write tight rhythmic verses with internal rhymes and ' +
+      'a sung hook in the chorus. Original text only, no lines from existing songs. Reply with the lyrics only.',
       `Write lyrics in ${p.language} for this style: ${p.prompt || 'any style'}. ${p.lyrics ? 'Improve these lyrics: ' + p.lyrics : ''}`
     )
     set('lyrics', out.trim())

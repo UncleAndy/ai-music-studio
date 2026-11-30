@@ -613,6 +613,8 @@
  "Mono below": "Моно ниже",
  "More accurate transcription.": "Более точное распознавание.",
  "The Turbo model always renders with 8 steps.": "Модель Turbo всегда рендерит за 8 шагов.",
+ "Open in Create with all settings": "Открыть в Create со всеми настройками",
+ "Open Create music with every setting this song was made with: change what you want and render again (same seed).": "Открыть Create music со всеми настройками, с которыми сделана эта песня: измените, что хотите, и отрендерите заново (тот же seed).",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "Больше шагов — медленнее и обычно чище. Turbo-моделям нужно всего около 8.",
  "Move models": "Переместить модели",
  "Move the existing models (": "Переместить существующие модели (",

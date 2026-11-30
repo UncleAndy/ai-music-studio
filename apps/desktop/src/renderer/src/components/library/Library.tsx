@@ -3,6 +3,7 @@ import { sendToMastering } from '../../stores/mastering.store'
 import { sendToStemSplitter, sendToAudioToMidi } from '../../stores/stemHandoff'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, type LibraryTrack } from '../../lib/api'
+import { settingLines } from '../../lib/songSettings'
 import { useProjectStore } from '../../stores/project.store'
 import { useAudioStore } from '../../stores/audio.store'
 import { useUIStore } from '../../stores/ui.store'
@@ -312,9 +313,22 @@ export function Library(): React.ReactElement {
             ))}
             <div style={{ gridColumn: '1 / -1', display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', fontSize: 11, color: 'var(--text-muted)' }}>
               <span>{ENGINE[t.engine] ?? (t.engine || t.source)}{t.seed ? ` · seed ${t.seed}` : ''}{t.bpm ? ` · ${Math.round(t.bpm)} BPM` : ''}</span>
-              <button className="btn btn-ghost" style={{ fontSize: 11 }} title={tr('Open Create music with this prompt and these lyrics, to make a new version')}
-                onClick={() => { useUIStore.getState().setCreatePrefill({ prompt: t.prompt, lyrics: t.lyrics, seed: t.seed ?? null }); setActiveView('create') }}>✦ {tr('Use again in Create music')}</button>
+              {t.settings ? (
+                <button className="btn btn-primary" style={{ fontSize: 11 }}
+                  title={tr('Open Create music with every setting this song was made with: change what you want and render again (same seed).')}
+                  onClick={() => { useUIStore.getState().setCreatePrefill({ prompt: t.prompt, lyrics: t.lyrics, seed: t.seed ?? null, settings: t.settings }); setActiveView('create') }}>✦ {tr('Open in Create with all settings')}</button>
+              ) : (
+                <button className="btn btn-ghost" style={{ fontSize: 11 }} title={tr('Open Create music with this prompt and these lyrics, to make a new version')}
+                  onClick={() => { useUIStore.getState().setCreatePrefill({ prompt: t.prompt, lyrics: t.lyrics, seed: t.seed ?? null }); setActiveView('create') }}>✦ {tr('Use again in Create music')}</button>
+              )}
             </div>
+            {t.settings && (
+              // what the song was made with, at a glance (the full set opens in Create music)
+              <div style={{ gridColumn: '1 / -1', display: 'flex', gap: '2px 14px', flexWrap: 'wrap', fontSize: 11, color: 'var(--text-muted)' }}>
+                <b style={{ textTransform: 'uppercase', letterSpacing: '0.06em', fontSize: 10.5 }}>{tr('Settings')}</b>
+                {settingLines(t.settings).map(([k, v]) => <span key={k}>{tr(k)}: <span style={{ color: 'var(--text-secondary)' }}>{v}</span></span>)}
+              </div>
+            )}
           </div>
         )}
         {/* while it plays: the real waveform, click or drag to jump */}
