@@ -1168,10 +1168,10 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 84.1 | **Create**: neben Song, Lyrics, Model, Length, Tempo · Key, Time, Language, Voice, Steps, Takes, Seed steht ein kleines **?** | Klick öffnet eine Erklärung direkt neben dem ?; Klick daneben oder Esc schließt sie | | | 1.0.13 |
-| 84.2 | **Advanced** aufklappen: LoRA, Source track, Task, Timbre reference, Temperature, CFG scale, Top-P, Top-K, Guidance, Shift, Solver, Schedule, DCW, Retake, Latent shift/scale, MP3 bitrate, Output format, Fade in/out | Jedes hat ein **?** mit passender Erklärung | | | 1.0.13 |
-| 84.3 | Ein **?** am rechten oder unteren Rand des Fensters anklicken | Die Erklärung bleibt im sichtbaren Bereich | | | 1.0.13 |
-| 84.4 | Sprache wechseln (Deutsch, Français, Español, Italiano, Português, 中文, Русский), ein paar **?** anklicken | Erklärung in der gewählten Sprache | | | 1.0.13 |
-| 84.5 | Die Looks Swiss und Console, Modus Simple und Loops ansehen | Die **?** stören nichts und sind lesbar | | | 1.0.13 |
-| 84.6 | Stimmen die Erklärungen? Bitte lesen und Fehler oder Unklares melden | Texte sind richtig und verständlich | | | 1.0.13 |
+| 84.1 | **Create**: neben Song, Lyrics, Model, Length, Tempo · Key, Time, Language, Voice, Steps, Takes, Seed steht ein kleines **?** | Klick öffnet eine Erklärung direkt neben dem ?; Klick daneben oder Esc schließt sie | ✅ | erst nach Neustart der App sichtbar (Update brauchte Neustart) | 1.0.13 |
+| 84.2 | **Advanced** aufklappen: LoRA, Source track, Task, Timbre reference, Temperature, CFG scale, Top-P, Top-K, Guidance, Shift, Solver, Schedule, DCW, Retake, Latent shift/scale, MP3 bitrate, Output format, Fade in/out | Jedes hat ein **?** mit passender Erklärung | ✅ | | 1.0.13 |
+| 84.3 | Ein **?** am rechten oder unteren Rand des Fensters anklicken | Die Erklärung bleibt im sichtbaren Bereich | ✅ | | 1.0.13 |
+| 84.4 | Sprache wechseln (Deutsch, Français, Español, Italiano, Português, 中文, Русский), ein paar **?** anklicken | Erklärung in der gewählten Sprache | ✅ | | 1.0.13 |
+| 84.5 | Die Looks Swiss und Console, Modus Simple und Loops ansehen | Die **?** stören nichts und sind lesbar | ✅ | | 1.0.13 |
+| 84.6 | Stimmen die Erklärungen? Bitte lesen und Fehler oder Unklares melden | Texte sind richtig und verständlich | ✅ | | 1.0.13 |
 
