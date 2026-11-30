@@ -23,6 +23,7 @@ Make songs and loops with AI on your own PC. Three modes at the top right: **Sim
 | AudioLDM 2, MusicLDM | short instrumental clips (research models) |
 | DiffRhythm 1.2 (experimental) | songs with vocals in one step, NVIDIA 8 GB+ only |
 
+- **Instrumental** (next to *Lyrics*): no singing. The prompt then also says "no vocals, no singing, no voice, no choir" and the negative prompt lists vocals, singing, choir, vocal chops and rap. That is a strong hint, not a guarantee: if a voice still sneaks in, split it off with the [[Stem Splitter]] (*Vocals + Instrumental*).
 - **The "?":** next to every control there is a small **?**; a click opens a short explanation of the setting (what it does, what lower or higher values mean), a click elsewhere or Esc closes it.
 - **Compute:** automatic, graphics card or processor (for models that can use the graphics card).
 - **Precision** (ACE-Step): *automatic* uses bf16 on NVIDIA RTX 30 cards and newer and fp32 on older ones (GTX 900 / 1000 / 1600, RTX 20), which cannot compute bf16. *fp32* works on every card but needs more memory. If an older card still fails with a bf16 error, the app loads the model again in fp32 by itself.
