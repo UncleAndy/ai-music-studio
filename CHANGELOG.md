@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.15
+
+### Fixed
+
+- **"AI backend offline", no model to choose in Create, every engine "not installed" (versions 1.0.11 to 1.0.14).** The first Linux pull request brought the part of the app that asks what is installed (hardware, Python, engines) in with its calls but without the functions behind them (they arrived with the next pull request). On Windows that part failed when it was asked, so the Settings → AI Engines page and Create saw no engine status and showed the backend as offline although it was running. Fixed by the missing pieces; the python check for AI Instruments is corrected as well (it never found an older Python when the default one was 3.12 or newer).
+- **The type check now covers the main program of the app too** (it only covered the screens before, which is why this was not caught). The one remaining message there is fixed as well.
+
 ## 1.0.14
 
 ### Fixed

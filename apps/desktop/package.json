@@ -1,6 +1,6 @@
 {
   "name": "desktop",
-  "version": "1.0.14",
+  "version": "1.0.15",
   "description": "AI Music Studio - free, open-source music studio with local AI song and loop generation",
   "homepage": "https://github.com/pierrecinema/ai-music-studio",
   "author": "pierrecinema",
@@ -12,7 +12,7 @@
     "preview": "electron-vite preview",
     "preview:browser": "vite --config vite.browser.config.ts",
     "test": "esbuild tests/studio.test.ts --bundle --platform=node --outfile=out/tests/studio.cjs --log-level=warning && node out/tests/studio.cjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p src/renderer/tsconfig.json"
+    "typecheck": "tsc --noEmit -p tsconfig.node.json && tsc --noEmit -p src/renderer/tsconfig.json"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.30.0",

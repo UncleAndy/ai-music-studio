@@ -14,6 +14,7 @@ If the app closed unexpectedly or the window stopped working, the next start ask
 | Problem | Solution |
 |---|---|
 | Status bar: *AI backend offline* | [[Settings]] → AI Engines: is Python 3.11/3.12 installed? Run **Install selected** |
+| After updating to 1.0.11 to 1.0.14: *Backend offline*, no model to choose, every engine "not installed" although the backend runs | A bug of those versions (fixed in 1.0.15): update to 1.0.15 and restart the app |
 | A package fails to install | Read the end of the log in AI Engines, press **Install selected** again; if it stays, send the log |
 | Windows shows "Windows protected your PC" | The installer is not code-signed yet: **More info → Run anyway** |
 | The AI uses the processor, not the graphics card | AMD / Intel: install *Graphics card support* and *Fast vocal separation*; NVIDIA: choose the CUDA variant of PyTorch |
