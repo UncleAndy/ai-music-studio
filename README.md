@@ -229,6 +229,7 @@ pnpm dev
 ### On Linux
 
 Below is everything the released AppImage is made of — same sources, same steps, on any glibc distribution.
+On NixOS `flake.nix` does all of it for you (`nix build .#`; the notes are at the top of the file).
 
 **What has to be there** (Debian/Ubuntu names, translate for your distribution):
 
