@@ -70,6 +70,10 @@ locally built AppImage is wrapped by `nix/run-local-appimage.sh`.
 
 **Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
 
+**Building and running it yourself:** the [source build](#optional-build-from-source-developers-only) has
+an *On Linux* part — what to install, how the AppImage and the C++ plugin host are produced, and the two
+pitfalls that cost time there.
+
 ### ☕ Buy me a coffee
 
 AI Music Studio is free and stays free, made in my spare time. If it saves you time or makes you a track you love, you can buy me a coffee. It keeps the project going: new features, more AI models and code signing for the installer. A ⭐ on GitHub helps too!
@@ -275,6 +279,77 @@ python main.py
 cd ../..
 pnpm dev
 ```
+
+### On Linux
+
+Below is everything the released AppImage is made of — same sources, same steps, on any glibc distribution.
+On NixOS the [flake](#easy-linux-installation-appimage) does all of it for you.
+
+**What has to be there** (Debian/Ubuntu names, translate for your distribution):
+
+- Node.js 20+ and pnpm (`corepack enable` picks up the pinned version)
+- Python 3.10 to 3.12 — for the backend and the AI engines
+- CMake 3.22+, Ninja and a C++17 compiler — only for the plugin host
+- system libraries: `build-essential pkg-config libasound2-dev libx11-dev libxrandr-dev libxinerama-dev
+  libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev libgtk-3-dev`
+
+**1. The C++ plugin host** (VST3, plus VST2 with FST) — build it before the app when you want plugins, the
+app packages the binary from `packages/plugin-host/dist` (`extraResources` in `apps/desktop/package.json`):
+
+```bash
+cmake -S packages/plugin-host -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAMS_BUILD_TEST_PLUGIN=ON
+cmake --build build -j$(nproc)
+mkdir -p packages/plugin-host/dist
+cp build/AMSPluginHost_artefacts/Release/ams-plugin-host packages/plugin-host/dist/
+```
+
+JUCE is downloaded by CMake. For VST2 hosting add `-DAMS_FST_DIR=/path/to/FST` (free headers, see
+<https://git.iem.at/zmoelnig/FST>); without it the host loads VST3 only.
+
+**2. The app and the AppImage**
+
+```bash
+pnpm install
+
+cd apps/desktop
+pnpm typecheck && pnpm test        # 245 unit tests
+pnpm build:linux                   # electron-vite build + electron-builder --linux AppImage
+cd ../..
+
+ls dist/AIMusicStudio-*.AppImage
+```
+
+`electron-vite build` has to run from `apps/desktop` (its config lives there). From the repository root it
+fails with *"An entry point is required in the electron vite main config"*, and `electron-builder` then
+quietly packages whatever old `out/` directory it finds — so run the two steps as above, or through
+`pnpm build:linux`.
+
+**3. Running it**
+
+```bash
+./dist/AIMusicStudio-<version>.AppImage                                # FUSE 2 needed, see above
+./dist/AIMusicStudio-<version>.AppImage --appimage-extract-and-run     # without FUSE
+./dist/AIMusicStudio-<version>.AppImage --appimage-extract && ./squashfs-root/AppRun
+```
+
+The app starts its backend and the plugin host itself; on the first start the setup assistant installs the
+AI engines into `~/.config/desktop/engines` (Python 3.10 to 3.12 from your distribution is enough). Logs
+are in `~/.config/desktop/logs` (`main.log`, `backend.log`, `crash.log`).
+
+**4. Development, without packaging**
+
+```bash
+pnpm dev        # Electron + renderer with hot reload, from the repository root
+```
+
+**Two things that cost time on Linux:**
+
+- **Do not add a store's or a walk-in `libEGL`/`libGLESv2` to the loader path of an Electron app.** Chromium
+  brings its own EGL/GLES; a foreign copy in `LD_LIBRARY_PATH` wins over it (`RUNPATH` is searched after
+  `LD_LIBRARY_PATH`) and the GPU process then fails with `eglInitialize ... EGL_NOT_INITIALIZED`.
+- **`Zygote could not fork` / `write: Broken pipe` right at start-up** is a symptom, not the cause: the
+  browser process died first and the zygote is reporting the closed channel. The AppImage keeps this away by
+  running the app inside its own environment instead of the session's.
 
 ## AI Configuration
 
