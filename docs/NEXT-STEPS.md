@@ -97,6 +97,14 @@ after his trip); the plugin-host crash on the first scan still lacks a user log;
 3. Prepare the emails to the blogs (short: what it is, why it is different – local, free, open source –, video link,
    download link, one screenshot).
 
+## Linux (owner, 30.11.2026)
+
+- Supporter: UncleAndy (PRs #201 merged as #204, #203 open, third PR with build / release workflow / Nix files follows). He tests Linux himself; the owner has no Linux machine.
+- Rules agreed: **Windows stays the main release** and starts as today. The Linux build is an **extra, separate job** that attaches its AppImage to the same release: if it fails, Windows is still out. The in-app updater stays Windows-only until that exists.
+- Linux code stays behind the platform switch (`apps/desktop/src/main/platform.ts`). Every Linux PR that touches Windows code paths (like the two installer fixes: unzip, torchvision) is read in the diff and tested on Windows before the merge.
+- Issues about Linux get the label `linux`. Per release ask UncleAndy for a short test note (distribution, graphics card, what worked). Release notes list Linux fixes on their own line.
+- To test on Windows (NVIDIA week): fast vocal separation install + one split; Seed-VC install and check that the repository is complete.
+
 ## Plan (owner, 17.11.2026)
 
 - **0.50.0: VST plugins, VST3 and VST2 at the same time:** host, scan, Settings → Plugins list with ticks, plugin
