@@ -42,7 +42,7 @@ import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandC
 import { HELP_TEXTS } from '../src/renderer/src/components/create/createHelpTexts'
 import { readFileSync } from 'fs'
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
-import { execSuffix, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from '../src/main/platform'
+import { execSuffix, isAiInstrumentsPython, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from '../src/main/platform'
 import { mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
@@ -750,6 +750,9 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('platform: a Windows venv keeps its Python in Scripts/', venvPythonPath(v, 'win32') === join(v, 'Scripts', 'python.exe'))
   check('platform: site-packages from pyvenv.cfg', sitePackagesPath(v, 'linux') === join(v, 'lib', 'python3.11', 'site-packages'))
   check('platform: site-packages on Windows stays Lib/site-packages', sitePackagesPath(v, 'win32') === join(v, 'Lib', 'site-packages'))
+  check('platform: the minor version of `python --version`', pythonVersionFromOutput('Python 3.11.9')?.minor === 11 && pythonVersionFromOutput('Python 3.13.1')?.version === '3.13.1' && pythonVersionFromOutput('Python 3.10.13')?.minor === 10)
+  check('platform: text that is not a version gives null', pythonVersionFromOutput('Python 3.11') === null && pythonVersionFromOutput('command not found') === null)
+  check('platform: the AI Instruments accept 3.9 to 3.11 only', isAiInstrumentsPython(11) && isAiInstrumentsPython(10) && isAiInstrumentsPython(9) && !isAiInstrumentsPython(12) && !isAiInstrumentsPython(8) && !isAiInstrumentsPython(null))
   check('platform: the venv Python version comes from pyvenv.cfg', pythonMinorFromVenv('version = 3.10.13\n') === '3.10' && pythonMinorFromVenv('version_info = 3.11.16.final.0\n') === '3.11' && pythonMinorFromVenv('home = /usr/bin\n') === null)
   rmSync(join(v, 'pyvenv.cfg'))
   check('platform: without pyvenv.cfg the folder in lib/ decides', sitePackagesPath(v, 'linux') === join(v, 'lib', 'python3.11', 'site-packages'))

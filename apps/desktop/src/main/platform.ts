@@ -23,6 +23,17 @@ export function pythonMinorFromVenv(pyvenvCfg: string): string | null {
   return m ? `${m[1]}.${m[2]}` : null
 }
 
+/** the version out of `python --version` ("Python 3.11.9" -> 3.11.9 and the minor 11), null when it says nothing */
+export function pythonVersionFromOutput(output: string): { version: string; minor: number } | null {
+  const m = /Python (\d+)\.(\d+)\.(\d+)/.exec(output)
+  return m ? { version: `${m[1]}.${m[2]}.${m[3]}`, minor: Number(m[2]) } : null
+}
+
+/** the AI Instruments (MIDI-DDSP) run on TensorFlow 2.15, which has wheels for Python 3.9 to 3.11 only */
+export function isAiInstrumentsPython(minor: number | null): boolean {
+  return minor !== null && minor >= 9 && minor <= 11
+}
+
 /** where a virtual environment keeps its packages — engines.ts checks this to see whether an engine is there */
 export function sitePackagesPath(dir: string, platform: string = process.platform): string {
   if (isWindows(platform)) return join(dir, 'Lib', 'site-packages')
