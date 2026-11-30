@@ -11,8 +11,11 @@ export interface Section { kind: SectionKind; bars: number }
 
 export interface Genre {
   id: string; label: string; bpm: number; mode: Mode
-  drums: DrumStyle; bass: BassStyle; guitar: GuitarStyle | null; keys: 'pad' | 'stabs' | 'arp' | 'none'
+  drums: DrumStyle; bass: BassStyle; guitar: GuitarStyle | null; keys: 'pad' | 'stabs' | 'arp' | 'rave' | 'none'
   swing?: number
+  melodyIn?: SectionKind[]                                  // the melody plays only in these parts (default: everywhere but intro and outro)
+  levels?: Partial<Record<'melody' | 'chords' | 'bass' | 'drums' | 'guitar', number>>   // track levels that differ from the usual ones
+  sounds?: { drums?: 'kit808' | 'kit909'; bass?: 'acid' | '808'; keys?: 'rave'; melody?: 'rave' }   // built-in sounds that suit the genre
   melody: { density: number; low: number; high: number }   // notes per beat (about), range of the melody
   form: Section[]
   progressions: Partial<Record<SectionKind, string[][]>>   // roman numerals, one chord per bar (or 2 per bar with "a/b")
@@ -34,6 +37,10 @@ export const GENRES: Genre[] = [
     progressions: { intro: [['i', 'i', 'VI', 'VII']], verse: [['i', 'VI', 'III', 'VII']], bridge: [['iv', 'VI', 'VII', 'VII']], drop: [['i', 'VI', 'III', 'VII'], ['i', 'iv', 'VI', 'VII']], outro: [['i', 'i', 'VI', 'VII']] } },
   { id: 'techhouse', label: 'Tech house', bpm: 126, mode: 'minor', drums: 'techhouse', bass: 'house', guitar: null, keys: 'stabs', melody: { density: 1.4, low: 60, high: 74 }, form: CLUB_FORM,
     progressions: { intro: [['i', 'i', 'i', 'i']], verse: [['i', 'i', 'iv', 'i']], bridge: [['i', 'VII', 'VI', 'VII']], drop: [['i', 'i', 'iv', 'VII']], outro: [['i', 'i', 'i', 'i']] } },
+  { id: 'acid', label: 'Acid / Rave', bpm: 132, mode: 'minor', drums: 'techhouse', bass: 'acid', guitar: null, keys: 'rave', melody: { density: 0.55, low: 64, high: 82 }, form: CLUB_FORM,
+    melodyIn: ['drop'],
+    sounds: { drums: 'kit909', bass: 'acid', keys: 'rave', melody: 'rave' }, levels: { drums: 0.62, bass: 0.9, chords: 0.38, melody: 0.5 },
+    progressions: { intro: [['i', 'i', 'i', 'i']], verse: [['i', 'i', 'i', 'i']], bridge: [['i', 'i', 'i', 'i']], drop: [['i', 'i', 'i', 'i'], ['i', 'i', 'i', 'bII']], outro: [['i', 'i', 'i', 'i']] } },
   { id: 'afrohouse', label: 'Afro house', bpm: 122, mode: 'minor', drums: 'afrohouse', bass: 'afro', guitar: 'afro', keys: 'pad', melody: { density: 1, low: 62, high: 79 }, form: CLUB_FORM,
     progressions: { intro: [['i', 'VII', 'VI', 'VII']], verse: [['i', 'VII', 'VI', 'VII'], ['i', 'iv', 'VII', 'III']], bridge: [['VI', 'VII', 'i', 'i']], drop: [['i', 'VII', 'VI', 'VII'], ['i', 'v', 'VI', 'VII']], outro: [['i', 'VII', 'VI', 'VII']] } },
   { id: 'trap', label: 'Trap / rap', bpm: 140, mode: 'minor', drums: 'trap', bass: '808', guitar: null, keys: 'arp', melody: { density: 1.1, low: 62, high: 77 }, form: POP_FORM,
@@ -99,7 +106,7 @@ export interface SongOptions {
 }
 
 export interface SongPart {
-  id: 'melody' | 'chords' | 'bass' | 'drums' | 'guitar'; name: string; sound: 'lead' | 'keys' | 'bass' | '808' | 'drums' | 'guitar' | 'eguitar'; notes: BandNote[]
+  id: 'melody' | 'chords' | 'bass' | 'drums' | 'guitar'; name: string; sound: 'lead' | 'keys' | 'bass' | '808' | 'drums' | 'guitar' | 'eguitar' | 'acid' | 'rave' | 'kit808' | 'kit909'; notes: BandNote[]
   program?: number          // the sound pack's General MIDI instrument for this genre (the built-in sound without the pack)
   volume: number            // a starting mix: drums and bass in front, keys and guitar behind the melody
   reverb?: number           // room for this part (sound pack)
@@ -127,7 +134,7 @@ const LEVEL: Band = { melody: 0.78, chords: 0.55, bass: 0.82, drums: 0.85, guita
 function dress(genre: string, part: Omit<SongPart, 'volume'>): SongPart {
   const b = BANDS[genre]
   const program = b?.p[part.id]
-  return { ...part, program: program !== undefined && program >= 0 ? program : undefined, volume: LEVEL[part.id], reverb: b?.room?.[part.id] }
+  return { ...part, program: program !== undefined && program >= 0 ? program : undefined, volume: GENRES.find((x) => x.id === genre)?.levels?.[part.id] ?? LEVEL[part.id], reverb: b?.room?.[part.id] }
 }
 export interface Song { bpm: number; bars: number; sections: Array<Section & { bar: number }>; chords: Chord[]; parts: SongPart[] }
 
@@ -142,6 +149,7 @@ function melodyFor(chords: Chord[], sections: Array<Section & { bar: number }>, 
   const chordAt = (beat: number): Chord => chords.find((c) => beat >= c.beat && beat < c.beat + c.length) ?? chords[chords.length - 1]
   for (const s of sections) {
     if (s.kind === 'intro' || s.kind === 'outro') continue
+    if (g.melodyIn && !g.melodyIn.includes(s.kind)) continue
     // the rhythm of the motif: 2 bars of 8th-note slots, filled by the genre's density
     let motif = motifs.get(s.kind)
     if (!motif) {
@@ -195,6 +203,22 @@ function melodyFor(chords: Chord[], sections: Array<Section & { bar: number }>, 
 function keysFor(chords: Chord[], style: Genre['keys'], sections: Array<Section & { bar: number }>): BandNote[] {
   const out: BandNote[] = []
   const levelAt = (beat: number): number => INTENSITY[sections.find((s) => beat >= s.bar * 4 && beat < (s.bar + s.bars) * 4)?.kind ?? 'verse']
+  if (style === 'rave') {
+    // rave stabs: short open fifths on a syncopated pattern, only in the bridge (sparse) and the drop (full) - the verses are bass and drums
+    const chordAt = (beat: number): Chord => chords.find((c) => beat >= c.beat && beat < c.beat + c.length) ?? chords[chords.length - 1]
+    for (const s of sections) {
+      if (s.kind !== 'drop' && s.kind !== 'bridge') continue
+      for (let k = 0; k < s.bars; k++) {
+        const bar = s.bar + k
+        if (s.kind === 'bridge' && k % 2 === 0) continue
+        const steps = s.kind === 'bridge' ? [0, 6] : k % 2 === 0 ? [0, 3, 6, 10] : [0, 3, 6, 9, 12]
+        const c = chordAt(bar * 4)
+        const base = 60 + c.root - (c.root > 7 ? 12 : 0)
+        for (const st of steps) for (const iv of [0, 7, 12]) out.push({ pitch: base + iv, startTime: bar * 4 + st * 0.25, duration: 0.2, velocity: st === 0 ? 112 : 96 })
+      }
+    }
+    return out
+  }
   for (const c of chords) {
     const tones = CHORD_TONES[c.quality]
     const base = 60 + c.root - (c.root > 7 ? 12 : 0)              // the chord sits between G3 and G4
@@ -246,10 +270,10 @@ export function generateSong(o: SongOptions): Song {
       return make(s, INTENSITY[s.kind], local).map((n) => ({ ...n, startTime: n.startTime + s.bar * 4 }))
     })
   const seed = o.seed ?? 1
-  if (want.melody) parts.push(dress(g.id, { id: 'melody', name: 'Melody', sound: 'lead', notes: melodyFor(chords, sections, o.key, mode, g, rand) }))
-  if (want.chords && g.keys !== 'none') parts.push(dress(g.id, { id: 'chords', name: 'Keys', sound: 'keys', notes: keysFor(chords, g.keys, sections) }))
-  if (want.bass) parts.push(dress(g.id, { id: 'bass', name: 'Bass', sound: g.bass === '808' ? '808' : 'bass', notes: bySection((s, i, c) => bassist({ style: g.bass, bars: s.bars, chords: c, intensity: i, seed: seed + s.bar, humanize: 0.15, swing: g.swing })) }))
-  if (want.drums) parts.push(dress(g.id, { id: 'drums', name: 'Drums', sound: 'drums', notes: bySection((s, i) => s.kind === 'intro' && g.id !== 'house' && g.id !== 'techhouse' && g.id !== 'afrohouse' ? [] : drummer({ style: g.drums, bars: s.bars, intensity: i, fills: s.bars >= 8 ? 8 : 4, seed: seed + s.bar, humanize: 0.25, swing: g.swing })) }))
+  if (want.melody) parts.push(dress(g.id, { id: 'melody', name: 'Melody', sound: g.sounds?.melody ?? 'lead', notes: melodyFor(chords, sections, o.key, mode, g, rand) }))
+  if (want.chords && g.keys !== 'none') parts.push(dress(g.id, { id: 'chords', name: 'Keys', sound: g.sounds?.keys ?? 'keys', notes: keysFor(chords, g.keys, sections) }))
+  if (want.bass) parts.push(dress(g.id, { id: 'bass', name: 'Bass', sound: g.sounds?.bass ?? (g.bass === '808' ? '808' : 'bass'), notes: bySection((s, i, c) => bassist({ style: g.bass, bars: s.bars, chords: c, intensity: i, seed: seed + s.bar, humanize: 0.15, swing: g.swing })) }))
+  if (want.drums) parts.push(dress(g.id, { id: 'drums', name: 'Drums', sound: g.sounds?.drums ?? 'drums', notes: bySection((s, i) => s.kind === 'intro' && g.id !== 'house' && g.id !== 'techhouse' && g.id !== 'afrohouse' && g.id !== 'acid' ? [] : drummer({ style: g.drums, bars: s.bars, intensity: i, fills: s.bars >= 8 ? 8 : 4, seed: seed + s.bar, humanize: 0.25, swing: g.swing })) }))
   if (want.guitar && g.guitar) parts.push(dress(g.id, { id: 'guitar', name: 'Guitar', sound: g.guitar === 'power' ? 'eguitar' : 'guitar', notes: bySection((s, i, c) => s.kind === 'intro' ? [] : guitarist({ style: g.guitar!, bars: s.bars, chords: c, intensity: i, seed: seed + s.bar, swing: g.swing })) }))
   return { bpm, bars: total, sections, chords, parts }
 }

@@ -17,7 +17,7 @@ export type Role = 'vocal' | 'drums' | 'bass' | 'music'
 export function roleOf(t: Pick<Track, 'name' | 'type' | 'sound'>): Role {
   if (t.type === 'vocal' || /vocal|gesang|voice|sing|stimme|vox|\brap\b/i.test(t.name)) return 'vocal'
   if (isDrumSound(t.sound) || /drum|schlagz|beat|perc|kick|snare/i.test(t.name)) return 'drums'
-  if (t.sound === 'bass' || t.sound === '808' || /bass/i.test(t.name)) return 'bass'
+  if (t.sound === 'bass' || t.sound === '808' || t.sound === 'acid' || /bass/i.test(t.name)) return 'bass'
   return 'music'
 }
 

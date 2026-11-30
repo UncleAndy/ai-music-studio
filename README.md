@@ -33,11 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.16: drum machines 808 and 909, and a free TB-303
+### New in 1.0.17: the genre Acid / Rave
 
-- **Studio:** two built-in drum machines, *Drum machine 808* and *Drum machine 909* (*Channel → Instrument*), made in code: every drum pattern of the app plays on them.
-- **Settings → Plugins → Free instruments:** **JC-303**, a free TB-303 synthesizer (GPL-3), installs with one click: the acid bass of house and techno.
-- Since 1.0.15: the fix for "Backend offline" and the empty engine list that versions 1.0.11 to 1.0.14 could show. Since 1.0.14: *Instrumental* in Create asks the model for "no vocals".
+- **AI Instruments → Composer:** the new genre **Acid / Rave** (132 BPM) makes a whole track as MIDI with **909 drums**, an **acid bass line** with slides and accents, rave stabs and a rave lead, all with built-in sounds (also new: *Acid bass (303 style)* and *Rave synth*).
+- Since 1.0.16: built-in **Drum machine 808 and 909**, and the free **TB-303 synthesizer JC-303** with one click (Settings → Plugins → Free instruments). Since 1.0.15: the fix for "Backend offline" (versions 1.0.11 to 1.0.14).
 
 ### 1.0: the first stable version
 

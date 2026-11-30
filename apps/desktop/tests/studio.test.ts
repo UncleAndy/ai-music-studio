@@ -42,6 +42,7 @@ import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandC
 import { HELP_TEXTS } from '../src/renderer/src/components/create/createHelpTexts'
 import { readFileSync } from 'fs'
 import { dropFolders } from '../src/main/archive'
+import { glideSources } from '../src/renderer/src/audio/glide'
 import { isDrumSound, playMachineDrum, TIMBRES } from '../src/renderer/src/audio/synth'
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, isAiInstrumentsPython, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from '../src/main/platform'
@@ -571,7 +572,7 @@ check('search by stem name and several words', matchesQuery(stemT, 'vocals midni
   check('the chorus melody sits higher than the verse', avg('chorus') > avg('verse'), `${avg('chorus')} vs ${avg('verse')}`)
   check('parts can be left out', generateSong({ genre: 'rock', key: 4, parts: { guitar: false, melody: false } }).parts.map((p) => p.id).join(',') === 'bass,drums')
   check('every genre has sound-pack instruments and a mix', GENRES.every((g) => generateSong({ genre: g.id, key: 0, seed: 1 }).parts.every((p) => p.volume > 0 && p.volume <= 1
-    && (p.program === undefined ? p.sound === '808' : p.program >= 0 && p.program < 256 && (p.id === 'drums') === (p.program >= 128)))))
+    && (p.program === undefined ? ['808', 'acid', 'rave', 'kit808', 'kit909'].includes(p.sound) : p.program >= 0 && p.program < 256 && (p.id === 'drums') === (p.program >= 128)))))
   check('no parts at all is allowed (the page must not crash)', generateSong({ genre: 'pop', key: 0, parts: { melody: false, chords: false, bass: false, drums: false, guitar: false } }).parts.length === 0)
   check('another take is different', JSON.stringify(generateSong({ genre: 'pop', key: 0, seed: 1 }).parts[0].notes) !== JSON.stringify(generateSong({ genre: 'pop', key: 0, seed: 2 }).parts[0].notes))
   check('a major-key genre in minor keeps to the minor key', toMode('I', 'minor') === 'i' && toMode('iii', 'minor') === 'III' && toMode('V7', 'minor') === 'V7' && toMode('Imaj7', 'minor') === 'i7' && toMode('bVII', 'minor') === 'bVII' && toMode('i', 'major') === 'I')
@@ -810,6 +811,26 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('JC-303 zip: only the VST3 stays (LV2 with its .dll, CLAP and standalone are removed)', existsSync(join(root, 'JC-303_Windows_X64-0.14.1/VST3/JC303.vst3/Contents')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/LV2')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/CLAP')) && !existsSync(join(root, 'JC-303_Windows_X64-0.14.1/Standalone')))
   rmSync(root, { recursive: true, force: true })
   check('JC-303: the asset pattern finds the Windows x64 zip', /windows.*x64.*plugins\.zip$/i.test('jc303-0.14.1-windows_x64-plugins.zip') && !/windows.*x64.*plugins\.zip$/i.test('jc303-0.14.1-linux_x64-plugins.zip'))
+}
+// ---- Acid / Rave genre: acid bass sequence, slides, sounds ----
+{
+  const chords = [{ root: 9, quality: 'min' as const, beat: 0, length: 16 }]
+  const a = bassist({ style: 'acid', bars: 4, chords, intensity: 0.8, seed: 3 })
+  const b = bassist({ style: 'acid', bars: 4, chords, intensity: 0.8, seed: 3 })
+  check('acid bass: the same seed gives the same line', JSON.stringify(a) === JSON.stringify(b) && a.length > 20)
+  check('acid bass: sixteenth grid, 303 range, accents and slides', a.every((n) => Math.abs((n.startTime / 0.25) - Math.round(n.startTime / 0.25)) < 1e-6 && n.pitch >= 40 && n.pitch <= 66) && a.some((n) => n.velocity >= 105) && a.some((n) => n.velocity < 105) && a.some((n) => n.duration > 0.25))
+  const bar = (k: number): string => a.filter((n) => n.startTime >= k * 4 && n.startTime < k * 4 + 4).map((n) => `${n.pitch}@${n.startTime - k * 4}`).join(',')
+  check('acid bass: the same bar comes back (hypnotic loop)', bar(0) === bar(1) && bar(1) === bar(2))
+  const g = glideSources([{ startTime: 0, duration: 0.34, pitch: 45 }, { startTime: 0.25, duration: 0.2, pitch: 52 }, { startTime: 0.5, duration: 0.2, pitch: 52 }, { startTime: 0.75, duration: 0.34, pitch: 45 }, { startTime: 1.0, duration: 0.2, pitch: 45 }])
+  check('slide: a note that starts while the one before still sounds glides from its pitch (same pitch: no slide)', g.size === 1 && [...g.values()][0] === 45)
+  const song = generateSong({ genre: 'acid', key: 9, mode: 'minor', bpm: 132, seed: 5 })
+  const sound = (id: string): string | undefined => song.parts.find((p) => p.id === id)?.sound
+  check('Acid / Rave song: 909 drums, acid bass, rave stabs and lead', sound('drums') === 'kit909' && sound('bass') === 'acid' && sound('chords') === 'rave' && sound('melody') === 'rave' && song.bpm === 132)
+  check('Acid / Rave song: the drums play from the intro on and the levels leave room for the kick', song.parts.find((p) => p.id === 'drums')!.notes.some((n) => n.startTime < 8) && (song.parts.find((p) => p.id === 'drums')!.volume ?? 1) < 0.7)
+  const firstBeat = (id: string): number => Math.min(...song.parts.find((p) => p.id === id)!.notes.map((n) => n.startTime))
+  check('Acid / Rave: verses are drums and bass only: stabs from the bridge on, the lead only in the drop (not synth pop)', firstBeat('chords') >= 24 * 4 && firstBeat('melody') >= 32 * 4 && song.parts.find((p) => p.id === 'chords')!.notes.every((n) => n.duration <= 0.25))
+  check('Acid / Rave: the chord stays on the root for long stretches', new Set(song.chords.map((c) => c.root)).size <= 2)
+  check('Acid / Rave: the instruments are in the list', TIMBRES.some((t) => t.id === 'acid') && TIMBRES.some((t) => t.id === 'rave'))
 }
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)
