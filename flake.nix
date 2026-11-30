@@ -55,8 +55,9 @@
             echo "  AppImage:        (cd apps/desktop && node ../../node_modules/electron-vite/bin/electron-vite.js build)"
             echo "                   node node_modules/electron-builder/cli.js --linux AppImage --publish never --projectDir apps/desktop"
             echo "  run it here:     nix build .# && ./result/bin/ai-music-studio"
-            # the AI engines' pip wheels need these on the loader path on NixOS
-            export LD_LIBRARY_PATH="${pkgs.zlib}/lib:${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.libGL}/lib:${pkgs.alsa-lib}/lib:${pkgs.libx11}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            # The AI engines' pip wheels need these on the loader path on NixOS. GL deliberately stays out:
+            # a store libEGL in here replaces the one an Electron app brings with it.
+            export LD_LIBRARY_PATH="${pkgs.zlib}/lib:${pkgs.stdenv.cc.cc.lib}/lib:${pkgs.alsa-lib}/lib:${pkgs.libx11}/lib''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           '';
         };
       });
