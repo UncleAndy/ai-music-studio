@@ -24,3 +24,7 @@ phbuild/
 
 # test plugins for the plugin-host end-to-end test (see .github/workflows/build.yml)
 /vst3/
+
+# Nix: the flake's own directory and direnv's cache of it (created by `nix build .#` / `nix develop`)
+result
+/.direnv/
