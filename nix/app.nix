@@ -157,6 +157,11 @@ stdenv.mkDerivation (finalAttrs: {
       --prefix PATH : $out/libexec \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 ]}"
 
+    # so it can be started from the desktop menu (and with the session's own environment)
+    install -Dm644 ${./ai-music-studio.desktop} $out/share/applications/ai-music-studio.desktop
+    install -Dm644 ${../apps/desktop/resources/icon.png} \
+      $out/share/icons/hicolor/512x512/apps/ai-music-studio.png
+
     runHook postInstall
   '';
 
