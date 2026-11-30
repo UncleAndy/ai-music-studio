@@ -53,7 +53,8 @@ Under the tracks (when no Piano Roll or Mixer panel is open below):
 The line in the accent colour shows where the song plays. **Click or double-click** any empty place to move it there, **drag it** (the line or the small triangle on top) to any point, or **click or drag in the bar numbers** of the ruler. It snaps to the grid; hold **Alt** for a free position. Dragged past the left or right edge of the lanes, the view scrolls along (faster the further out). While playing, playback jumps there when you let go. **Changing the tempo while playing:** synced songs are stretched to the new tempo first; the Studio shows *Adjusting to the new tempo…* and the old tempo plays on until then. **Home** (Ableton) or **Num .** (Cubase) goes back to the start.
 
 ## Ruler, markers, tempo
-- Click the ruler to set the playhead. **Right-click the ruler:** time signature from this bar on.
+- Click the ruler to set the playhead. **Right-click the ruler:** time signature from this bar on. The small grey numbers next to the bar numbers are the **time** (minutes:seconds, following the tempo; far zoomed out only the bar numbers stay). The position display in the top bar shows bars or minutes:seconds: click it to switch.
+- **Stop button:** it goes back to the start. **Right-click it** to choose *Stop: stay where it is* instead: the first press stops in place, a second press goes back to the start (the choice is remembered).
 - **Markers:** double-click the marker row to add one, drag to move, click to jump, right-click to rename or delete. Double-click a cycle marker to loop that part.
 - **Tempo track:** double-click to add a tempo change, drag to move it, right-click to set the BPM or delete.
 

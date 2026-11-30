@@ -6,6 +6,7 @@ import { useAudioStore } from '../../stores/audio.store'
 import { useProjectStore } from '../../stores/project.store'
 import { masterLevel, pause, play, stop } from '../../audio/engine'
 import { startAnyRecording } from '../../audio/midiRecord'
+import { stopAction } from '../../audio/transport'
 import { historySize, redo, undo } from '../../shortcuts/history'
 import { FileMenu } from './FileMenu'
 import { runSyncAll, runSyncSelected, selectedAudioIds, useBeatMatch } from '../../beatmatch/store'
@@ -80,6 +81,10 @@ export function TopBar(): React.ReactElement {
   // re-render when the undo history changes size
   useProjectStore((s) => s.project)
   const hist = historySize()
+  // Stop button: jumps back to the start (default) or stays where it is; right-click chooses (kept for next time)
+  const [stopStays, setStopStays] = useState(() => { try { return localStorage.getItem('ams-stop-stays') === '1' } catch { return false } })
+  const [stopMenu, setStopMenu] = useState<{ x: number; y: number } | null>(null)
+  const chooseStop = (stays: boolean): void => { setStopStays(stays); setStopMenu(null); try { localStorage.setItem('ams-stop-stays', stays ? '1' : '0') } catch { /* no storage */ } }
   const autoSync = useBeatMatch((s) => s.mode === 'auto')
   const setSyncMode = useBeatMatch((s) => s.setMode)
 
@@ -140,7 +145,9 @@ export function TopBar(): React.ReactElement {
       {/* Transport */}
       <div className="tb-section" style={{ gap: 3 }}>
         {/* Back to start */}
-        <button className="tb-btn" onClick={stop} data-tooltip={t('toolbar.stop')}>
+        <button className="tb-btn" onClick={() => (stopAction(isPlaying, stopStays) === 'pause' ? pause() : stop())}
+          onContextMenu={(e) => { e.preventDefault(); setStopMenu({ x: e.clientX, y: e.clientY }) }}
+          data-tooltip={stopStays ? tr('Stop: stays where it is, a second press goes back to the start. Right-click: change') : tr('Stop and back to the start. Right-click: stay where it is instead')}>
           <svg width="13" height="13" viewBox="0 0 13 13" fill="currentColor">
             <rect x="2" y="2" width="9" height="9" rx="1" />
           </svg>
@@ -300,6 +307,22 @@ export function TopBar(): React.ReactElement {
           {Math.round(masterVolume * 100)}%
         </span>
       </div>
+
+      {stopMenu && (
+        <div style={{ position: 'fixed', inset: 0, zIndex: 3000 }} onMouseDown={() => setStopMenu(null)} onContextMenu={(e) => { e.preventDefault(); setStopMenu(null) }}>
+          <div onMouseDown={(e) => e.stopPropagation()}
+            style={{ position: 'fixed', left: stopMenu.x, top: stopMenu.y, minWidth: 220, background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 6, padding: 4, boxShadow: '0 6px 20px rgba(0,0,0,0.45)', fontSize: 12 }}>
+            {([[false, 'Stop: back to the start'], [true, 'Stop: stay where it is']] as Array<[boolean, string]>).map(([stays, label]) => (
+              <div key={String(stays)} onClick={() => chooseStop(stays)}
+                style={{ padding: '6px 10px', borderRadius: 4, cursor: 'pointer', color: 'var(--text-primary)', display: 'flex', gap: 8 }}
+                onMouseEnter={(e) => { e.currentTarget.style.background = 'var(--bg-hover, rgba(255,255,255,0.08))' }}
+                onMouseLeave={(e) => { e.currentTarget.style.background = 'transparent' }}>
+                <span style={{ width: 12 }}>{stopStays === stays ? '✓' : ''}</span>{tr(label)}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Right window drag padding */}
       <div style={{ width: 80, WebkitAppRegion: 'drag' } as React.CSSProperties} />

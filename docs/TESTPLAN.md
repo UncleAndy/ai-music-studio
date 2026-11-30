@@ -1144,3 +1144,15 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 81.3 | Studio: die Stem-Spuren abspielen, Solo auf einem Stem | Ton kommt, wie vorher | | | 1.0.10 |
 | 81.4 | Die temporären Dateien sind weg (App neu starten), das Projekt speichern und wieder öffnen | Die Stem-Spuren spielen noch (sie nutzen die Kopien in der Bibliothek) | | | 1.0.10 |
 | 81.5 | Stem Splitter-Seite: trennen, **Save to library** | Wie bisher (kein doppelter Satz durch die Studio-Funktion) | | | 1.0.10 |
+
+## 82. Version 1.0.11: Zeit im Lineal, Stop-Taste
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 82.1 | Studio mit einem Song: auf das **Lineal** (Taktzahlen) schauen | Neben den Taktzahlen stehen kleine graue Zeiten (0:00, 0:02, …); bei 120 BPM ist Takt 33 bei 1:04 | | | 1.0.11 |
+| 82.2 | Heraus- und hineinzoomen | Weit herausgezoomt bleiben nur die Taktzahlen, nichts läuft ineinander | | | 1.0.11 |
+| 82.3 | Ein Tempowechsel im Tempo-Track, dann das Lineal ansehen | Die Zeiten nach dem Wechsel stimmen (schneller Tempo = kleinere Abstände) | | | 1.0.11 |
+| 82.4 | **Stop** drücken (wie bisher) | Zurück zum Anfang | | | 1.0.11 |
+| 82.5 | **Rechtsklick auf Stop** → *Stop: stay where it is*, Song abspielen, Stop | Bleibt an der Stelle stehen; zweiter Druck auf Stop springt zum Anfang | | | 1.0.11 |
+| 82.6 | App neu starten, Rechtsklick auf Stop | Die Wahl ist noch gesetzt (Haken); zurück auf *back to the start* geht auch | | | 1.0.11 |
+| 82.7 | Die Looks Swiss und Console ansehen (Lineal, Stop-Menü) | Nichts verdeckt, Menü lesbar | | | 1.0.11 |

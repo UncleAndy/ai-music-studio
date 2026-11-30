@@ -2298,5 +2298,10 @@
  "Drag the bar: this song gets louder or quieter": "Перетащите полосу: эта песня станет громче или тише",
  "Setting the level of {name} (round {n} of 2)…": "Настройка уровня {name} (проход {n} из 2)…",
  "1 take will be made.": "Будет создан 1 дубль.",
- "{n} takes will be made: Songs × Versions × Queue.": "Будет создано дублей: {n} (песни × версии × очередь)."
+ "{n} takes will be made: Songs × Versions × Queue.": "Будет создано дублей: {n} (песни × версии × очередь).",
+ "Stop: back to the start": "Стоп: вернуться в начало",
+ "Stop: stay where it is": "Стоп: остаться на месте",
+ "Stop and back to the start. Right-click: stay where it is instead": "Стоп и возврат в начало. Правый щелчок: остаться на месте",
+ "Stop: stays where it is, a second press goes back to the start. Right-click: change": "Стоп: остаётся на месте, повторное нажатие возвращает в начало. Правый щелчок: изменить",
+ "Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on. The small grey numbers are the time (minutes:seconds)": "Щелчок или перетаскивание: переместить курсор (Alt: без сетки). Правый щелчок: изменить размер такта с этого такта. Маленькие серые цифры — время (минуты:секунды)"
 }

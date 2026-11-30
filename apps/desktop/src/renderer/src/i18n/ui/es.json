@@ -2281,5 +2281,10 @@
  "Drag the bar: this song gets louder or quieter": "Arrastra la barra: esta canción suena más fuerte o más baja",
  "Setting the level of {name} (round {n} of 2)…": "Ajustando el nivel de {name} (ronda {n} de 2)…",
  "1 take will be made.": "Se creará 1 toma.",
- "{n} takes will be made: Songs × Versions × Queue.": "Se crearán {n} tomas: canciones × versiones × cola."
+ "{n} takes will be made: Songs × Versions × Queue.": "Se crearán {n} tomas: canciones × versiones × cola.",
+ "Stop: back to the start": "Stop: volver al inicio",
+ "Stop: stay where it is": "Stop: se queda donde está",
+ "Stop and back to the start. Right-click: stay where it is instead": "Stop y volver al inicio. Clic derecho: quedarse donde está",
+ "Stop: stays where it is, a second press goes back to the start. Right-click: change": "Stop: se queda donde está, una segunda pulsación vuelve al inicio. Clic derecho: cambiar",
+ "Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on. The small grey numbers are the time (minutes:seconds)": "Clic o arrastrar: mover el cabezal (Alt: fuera de la cuadrícula). Clic derecho: cambiar el compás a partir de este. Los números grises pequeños son el tiempo (minutos:segundos)"
 }

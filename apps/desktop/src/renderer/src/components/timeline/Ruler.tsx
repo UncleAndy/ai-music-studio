@@ -5,7 +5,8 @@ import React, { useRef } from 'react'
 import { useProjectStore } from '../../stores/project.store'
 import { useAudioStore } from '../../stores/audio.store'
 import { seek } from '../../audio/engine'
-import { bars } from '../../audio/timemap'
+import { bars, beatToSec } from '../../audio/timemap'
+import { mmss, RULER_TIME_MIN_PX } from '../../audio/transport'
 import { snapBeat } from '../../edit/grid'
 import { LOOP_H, MARKER_H, NUM_H, trackPointer } from './studioLayout'
 import type { PopoverSpec } from './Popover'
@@ -155,7 +156,7 @@ export function Ruler({ beatWidth, totalBeats, popover }: { beatWidth: number; t
       </div>
       {/* bar numbers */}
       <div onPointerDown={scrub} onContextMenu={editSignature}
-        title={tr('Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on')}
+        title={tr('Click or drag: move the playhead (Alt: off the grid). Right-click: change the time signature from this bar on. The small grey numbers are the time (minutes:seconds)')}
         style={{ position: 'absolute', left: 0, right: 0, top: MARKER_H + LOOP_H, height: NUM_H, cursor: 'text' }}>
         {barList.map((b) => {
           const sig = `${b.num}/${b.den}`
@@ -166,6 +167,9 @@ export function Ruler({ beatWidth, totalBeats, popover }: { beatWidth: number; t
           return (
             <div key={b.index} style={{ position: 'absolute', left: b.beat * beatWidth, top: 0, height: '100%', display: 'flex', alignItems: 'center', paddingLeft: 4, borderLeft: b.index % every === 0 ? '1px solid var(--border)' : 'none', pointerEvents: 'none' }}>
               {b.index % every === 0 && <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{b.index + 1}</span>}
+              {b.index % every === 0 && b.length * beatWidth * every >= RULER_TIME_MIN_PX && (
+                <span style={{ fontSize: 9, color: 'var(--text-muted)', opacity: 0.7, marginLeft: 5 }}>{mmss(beatToSec(project, b.beat))}</span>
+              )}
               {show && <span style={{ fontSize: 9, color: 'var(--accent-light)', marginLeft: 4 }}>{sig}</span>}
             </div>
           )

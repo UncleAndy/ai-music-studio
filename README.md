@@ -33,10 +33,11 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.10: stems split in the Studio go to the Library too
+### New in 1.0.11: time on the ruler, Stop can stay where it is
 
-- **Studio:** *Split into stems* on a clip also saves the stems in **Library → Stems**, like *Save to library* on the Stem Splitter page.
-- Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
+- **Studio ruler:** small grey numbers next to the bar numbers show the time (minutes:seconds).
+- **Stop button:** right-click it to choose *back to the start* or *stay where it is* (a second press then goes back to the start).
+- Since 1.0.10: *Split into stems* in the Studio also saves the stems in **Library → Stems**. Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
 
 ### 1.0: the first stable version
 
