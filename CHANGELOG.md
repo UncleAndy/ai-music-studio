@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.8
+
+### New
+
+- **Library: open a song in Create with all its settings.** Every song made in Create music now keeps the settings it was made with (model, steps, length, tempo, key, language, voice, LoRAs, Source Track, format and the advanced values). In the song's details, **Open in Create with all settings** opens Create music with all of them and the song's own seed, ready for one new take: change what you want and render again. A *Settings* line under the song shows the main ones at a glance. Songs made before this version only have the prompt, lyrics and seed (*Use again in Create music* as before).
+
 ## 1.0.7
 
 ### Fixed

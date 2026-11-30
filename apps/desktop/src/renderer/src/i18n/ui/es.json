@@ -587,6 +587,8 @@
  "Mono below": "Mono por debajo de",
  "More accurate transcription.": "Transcripción más precisa.",
  "The Turbo model always renders with 8 steps.": "El modelo Turbo siempre renderiza con 8 pasos.",
+ "Open in Create with all settings": "Abrir en Create con todos los ajustes",
+ "Open Create music with every setting this song was made with: change what you want and render again (same seed).": "Abrir Create music con todos los ajustes con los que se hizo esta canción: cambia lo que quieras y vuelve a renderizar (misma semilla).",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "Más pasos es más lento y normalmente más limpio. Los modelos turbo solo necesitan unos 8.",
  "Move models": "Mover modelos",
  "Move the existing models (": "Mover los modelos existentes (",

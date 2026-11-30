@@ -10,6 +10,8 @@ import type { Project, Track } from '../src/renderer/src/types'
 import { matchesQuery, tagCounts } from '../src/renderer/src/lib/librarySearch'
 import type { LibraryTrack } from '../src/renderer/src/lib/api'
 import { alignStarts, leadBeats, phaseAlign } from '../src/renderer/src/beatmatch/store'
+import { DEFAULT_PARAMS, paramsFromSettings, settingsOf, toRequest } from '../src/renderer/src/components/create/params'
+import { settingLines } from '../src/renderer/src/lib/songSettings'
 import { autoStructure } from '../src/renderer/src/lib/lyrics'
 import { installProgress, rapLyrics } from '../src/renderer/src/lib/singer'
 import { snapDrag } from '../src/renderer/src/edit/grid'
@@ -708,5 +710,18 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('issue report: the log tail keeps only the last lines', tailLines('1\n2\n3\n4', 2) === '3\n4')
 }
 
+// ---- Library: Create music settings saved with a song ("Open in Create with all settings") ----
+{
+  const made = { ...DEFAULT_PARAMS, engine: 'ace-step', steps: 60, language: 'German', bpm: '100', key: 'E minor', songs: 4, variations: 3, selectedLoras: { rapper: 0.8 }, audioCodes: 'x'.repeat(100) }
+  check('settings saved with a song leave the bulky audio codes out', !('audioCodes' in settingsOf(made)) && settingsOf(made).steps === 60)
+  check('the request carries the settings for the Library', (toRequest(made).ui_settings as Record<string, unknown>).language === 'German')
+  const back = paramsFromSettings(settingsOf(made), { prompt: 'p', lyrics: 'l', seed: 42 })
+  check('open in Create: every setting comes back', back.steps === 60 && back.language === 'German' && back.key === 'E minor' && back.selectedLoras.rapper === 0.8)
+  check('open in Create: the song\'s own prompt, lyrics and seed are set, one take', back.prompt === 'p' && back.lyrics === 'l' && back.seed === '42' && !back.randomizeSeed && back.songs === 1 && back.variations === 1 && back.queue === 1)
+  const odd = paramsFromSettings({ steps: 'many', unknownSetting: 1, loraLayers: null, selectedLoras: null }, { seed: null })
+  check('open in Create: wrong types and unknown settings are ignored', odd.steps === DEFAULT_PARAMS.steps && !('unknownSetting' in odd) && odd.randomizeSeed === DEFAULT_PARAMS.randomizeSeed && Object.keys(odd.selectedLoras).length === 0)
+  const lines = settingLines({ engine: 'ace-step-1.5', steps: 40, language: 'German', voice: 'female', selectedLoras: { rapper: 1 }, sourceTrack: 'C:\\\\music\\\\pop.wav' })
+  check('Settings line: Turbo shows no steps, the rest is listed', !lines.some(([k]) => k === 'Steps') && lines.some(([k, v]) => k === 'Model' && v === 'ACE-Step 1.5 Turbo') && lines.some(([k, v]) => k === 'LoRA' && v === 'rapper') && lines.some(([k, v]) => k === 'Source Track' && v === 'pop.wav'))
+}
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

@@ -218,6 +218,7 @@ class GenerateMusicRequest(BaseModel):
     precision: str = "auto"                 # auto | bf16 | fp32 (ACE-Step; older graphics cards always fp32)
     singer_voice: str = ""                  # a voice of the Vocal Editor: the song is sung again with it (services/revoice.py)
     engine: str = "ace-step"                # ace-step | musicgen-small | musicgen-medium | musicgen-large
+    ui_settings: dict | None = None         # all settings of Create music: saved with the song, "Open in Create" restores them
     # song
     title: str = ""
     prompt: str = ""
@@ -609,7 +610,7 @@ def _keep(path: str, req: "GenerateMusicRequest", seed: int, seconds: float, eng
             "title": title, "prompt": req.prompt or "", "lyrics": req.lyrics, "seed": seed,
             "duration": round(seconds, 1), "engine": engine, "source": "generated",
             "bpm": info.get("bpm"), "first_beat": info.get("first_beat"), "loop_bars": info.get("bars"),
-            "tags": req.tags})
+            "tags": req.tags, "settings": req.ui_settings})
         out = {"audio_file": entry["path"], "library_id": entry["id"], "title": entry["title"],
                "bpm": info.get("bpm"), "first_beat": info.get("first_beat"), "loop_bars": info.get("bars")}
         if entry.get("duration"):

@@ -587,6 +587,8 @@
  "Mono below": "以下频率单声道",
  "More accurate transcription.": "更准确的转录。",
  "The Turbo model always renders with 8 steps.": "Turbo 模型始终使用 8 步渲染。",
+ "Open in Create with all settings": "用全部设置在 Create 中打开",
+ "Open Create music with every setting this song was made with: change what you want and render again (same seed).": "用制作这首歌时的全部设置打开 Create music：改动你想要的，然后重新渲染（相同的 seed）。",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "步数越多越慢，通常也越干净。Turbo 模型只需约 8 步。",
  "Move models": "移动模型",
  "Move the existing models (": "移动现有模型（",
