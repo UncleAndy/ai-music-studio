@@ -144,6 +144,11 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/lib/ai-music-studio
     cp -r ../../dist/linux-unpacked/. $out/lib/ai-music-studio/
 
+    # LD_LIBRARY_PATH is *extended*, not replaced: the session's own path carries /run/opengl-driver/lib
+    # on NixOS, and without it Chromium cannot dlopen libGL.so.1 at all ("eglInitialize OpenGL failed",
+    # "Initialization of all EGL display types failed"). The store's own mesa/libglvnd deliberately stays
+    # out of the list, because it replaces the EGL/GLES the app brings with it.
+    #
     # The interpreter the setup assistant installs the AI engines with. It carries the libraries those
     # wheels need on NixOS (they are not on the loader path there) - and it carries them *here* instead of
     # in the app's own environment, because a store libEGL in there replaces the one the app brings.
@@ -155,7 +160,7 @@ stdenv.mkDerivation (finalAttrs: {
       --inherit-argv0 \
       --add-flags "--no-sandbox" \
       --prefix PATH : $out/libexec \
-      --set LD_LIBRARY_PATH "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 ]}"
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 ]}"
 
     # so it can be started from the desktop menu (and with the session's own environment)
     install -Dm644 ${./ai-music-studio.desktop} $out/share/applications/ai-music-studio.desktop
