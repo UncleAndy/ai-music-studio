@@ -1096,3 +1096,14 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 77.7 | Create, Modus Studio: **Takes** | Drei Zähler mit den Namen **Songs**, **Versions**, **Queue** | | | 1.0.6 |
 | 77.8 | Create, Modus Simple: **Takes** | **Songs** und **Versions** sind da (keine Queue); 2 × 2 erstellt vier Takes | | | 1.0.6 |
 | 77.9 | Alle Sprachen: die Beschriftungen | Übersetzt | | | 1.0.6 |
+
+## 78. Version 1.0.7: Source Track und Turbo-Steps
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 78.1 | Create, Studio, Advanced: **Source Track** eine WAV- oder FLAC-Datei geben, Create | Der Song wird erzeugt, kein Fehler „Failed to create AudioDecoder“ | | | 1.0.7 |
+| 78.2 | Dasselbe mit einer MP3 oder M4A | Läuft ebenfalls | | | 1.0.7 |
+| 78.3 | Create, Modell **ACE-Step 1.5 Turbo**: Zeile **Steps** | Regler ausgegraut, zeigt 8; Tooltip „The Turbo model always renders with 8 steps.“ | | | 1.0.7 |
+| 78.4 | Modell auf **ACE-Step v1** stellen | Regler ist wieder bedienbar (Wert wie vorher) | | | 1.0.7 |
+| 78.5 | **Takes**: Songs 2, Versions 2 | Hinweis „4 takes will be made: Songs × Versions × Queue.“ | | | 1.0.7 |
+| 78.6 | Alle Sprachen: der neue Tooltip | Übersetzt | | | 1.0.7 |

@@ -719,9 +719,11 @@ export function CreateMusic(): React.ReactElement {
                 )}
               </>
             )}
-            <RackRow k={tr("Steps")} title={tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
-              <input type="range" min={4} max={100} step={1} value={p.steps} onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)' }} />
-              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.steps}</span>
+            {/* the Turbo engine always renders with 8 steps: the slider would do nothing there */}
+            <RackRow k={tr("Steps")} title={p.engine === 'ace-step-1.5' ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
+              <input type="range" min={4} max={100} step={1} value={p.engine === 'ace-step-1.5' ? 8 : p.steps} disabled={p.engine === 'ace-step-1.5'}
+                onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: p.engine === 'ace-step-1.5' ? 0.45 : 1 }} />
+              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.engine === 'ace-step-1.5' ? 8 : p.steps}</span>
             </RackRow>
             <RackRow k={tr("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
               <LabeledStepper label={tr('Songs')} value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} />

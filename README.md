@@ -33,12 +33,11 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.6: smoother Mastering, a fader per album song
+### New in 1.0.7: Source Track loads everywhere, Turbo steps locked
 
-- **No more crackle when you turn a knob in Mastering:** settings glide to their new value instead of jumping.
-- **Album mastering:** drag the loudness bar of any song like a fader to make it louder or quieter.
-- **Create:** *Songs*, *Versions* and *Queue* are labelled again (and Songs / Versions are in the Simple mode too).
-- Since 1.0.5: a warning before PyTorch is installed on a disk that is too full. Since 1.0.2: **Feedback → Report on GitHub**.
+- **Create:** a **Source Track** now loads even where TorchCodec is missing (fixes *Failed to create AudioDecoder*).
+- **Create:** the *Steps* slider is greyed out with the Turbo model (it always renders with 8 steps), and *Takes* shows how many songs will be made.
+- Since 1.0.6: no crackle when turning a Mastering knob, a fader per album song. Since 1.0.2: **Feedback → Report on GitHub**.
 
 ### 1.0: the first stable version
 

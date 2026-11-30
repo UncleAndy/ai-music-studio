@@ -612,6 +612,7 @@
  "Models use": "Модели используют",
  "Mono below": "Моно ниже",
  "More accurate transcription.": "Более точное распознавание.",
+ "The Turbo model always renders with 8 steps.": "Модель Turbo всегда рендерит за 8 шагов.",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "Больше шагов — медленнее и обычно чище. Turbo-моделям нужно всего около 8.",
  "Move models": "Переместить модели",
  "Move the existing models (": "Переместить существующие модели (",

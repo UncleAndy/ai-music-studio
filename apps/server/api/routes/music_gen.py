@@ -316,8 +316,9 @@ def _get_pipeline(choice: str = "auto", force_fp32: bool = False):
             torch.cuda.empty_cache()
     import acestep.pipeline_ace_step as _mod  # type: ignore
     from acestep.pipeline_ace_step import ACEStepPipeline  # type: ignore
-    from services.audio_save import patch_torchaudio_save
+    from services.audio_save import patch_torchaudio_load, patch_torchaudio_save
     patch_torchaudio_save()       # torchaudio 2.9+ saves through TorchCodec: without it ACE-Step failed when saving the song
+    patch_torchaudio_load()       # ... and loads through it too: a Source Track did not load ("Failed to create AudioDecoder")
 
     _mod.tqdm = _tracked          # live step counter for the UI
 

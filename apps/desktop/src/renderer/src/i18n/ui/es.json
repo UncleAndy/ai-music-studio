@@ -586,6 +586,7 @@
  "Models use": "Los modelos usan",
  "Mono below": "Mono por debajo de",
  "More accurate transcription.": "Transcripción más precisa.",
+ "The Turbo model always renders with 8 steps.": "El modelo Turbo siempre renderiza con 8 pasos.",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "Más pasos es más lento y normalmente más limpio. Los modelos turbo solo necesitan unos 8.",
  "Move models": "Mover modelos",
  "Move the existing models (": "Mover los modelos existentes (",

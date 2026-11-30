@@ -3,6 +3,17 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.7
+
+### Fixed
+
+- **Create: a Source Track now loads on PCs where TorchCodec is missing.** Newer PyTorch versions (2.9 and later) read audio files through TorchCodec, which needs its own DLLs and a shared FFmpeg. On some Windows PCs they are missing and a Source Track failed with *Failed to create AudioDecoder*. The app now reads the file itself (WAV, FLAC, MP3 and OGG directly, other formats through its own FFmpeg). Nothing to install by hand.
+- **Create: the Steps slider is greyed out with the Turbo model.** That model always renders with 8 steps, so the slider did nothing there (and showed 40). It now shows 8 and is locked; the slider still works for ACE-Step v1.
+
+### New
+
+- **Create: a hint under Takes** says how many songs will be made ("4 takes will be made: Songs × Versions × Queue.").
+
 ## 1.0.6
 
 ### Fixed
