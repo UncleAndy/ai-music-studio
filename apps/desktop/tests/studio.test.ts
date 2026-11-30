@@ -827,6 +827,9 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   const sound = (id: string): string | undefined => song.parts.find((p) => p.id === id)?.sound
   check('Acid / Rave song: 909 drums, acid bass, rave stabs and lead', sound('drums') === 'kit909' && sound('bass') === 'acid' && sound('chords') === 'rave' && sound('melody') === 'rave' && song.bpm === 132)
   check('Acid / Rave song: the drums play from the intro on and the levels leave room for the kick', song.parts.find((p) => p.id === 'drums')!.notes.some((n) => n.startTime < 8) && (song.parts.find((p) => p.id === 'drums')!.volume ?? 1) < 0.7)
+  const firstBeat = (id: string): number => Math.min(...song.parts.find((p) => p.id === id)!.notes.map((n) => n.startTime))
+  check('Acid / Rave: verses are drums and bass only: stabs from the bridge on, the lead only in the drop (not synth pop)', firstBeat('chords') >= 24 * 4 && firstBeat('melody') >= 32 * 4 && song.parts.find((p) => p.id === 'chords')!.notes.every((n) => n.duration <= 0.25))
+  check('Acid / Rave: the chord stays on the root for long stretches', new Set(song.chords.map((c) => c.root)).size <= 2)
   check('Acid / Rave: the instruments are in the list', TIMBRES.some((t) => t.id === 'acid') && TIMBRES.some((t) => t.id === 'rave'))
 }
 console.log(`${passed} passed, ${failed} failed`)
