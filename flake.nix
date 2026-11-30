@@ -20,7 +20,7 @@
           #     .packages.x86_64-linux.ai-music-studio).override { localAppImage = /abs/path/AIMusicStudio-1.1.0.AppImage; }'
           localAppImage = null;
         };
-        default = self.packages.${pkgs.system}.ai-music-studio;
+        default = self.packages.${pkgs.stdenv.hostPlatform.system}.ai-music-studio;
       });
 
       devShells = forEachSystem (pkgs: {
