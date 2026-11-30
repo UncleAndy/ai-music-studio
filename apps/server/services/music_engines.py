@@ -593,7 +593,7 @@ def generate_diffrhythm(prompt: str, lyrics: str, seconds: int, wav_path: str, o
         # not a hard stop: the phonemizer loads the library itself and reports it if it is missing. On
         # Linux it comes from the package manager, which the user has to know — the Windows sentence
         # about the .msi is of no use there.
-        logger.warning("DiffRhythm sings through eSpeak NG: if the phonemizer reports a missing library, install it with "
+        log("DiffRhythm sings through eSpeak NG: if the phonemizer reports a missing library, install it with "
                        "your package manager (Debian/Ubuntu: apt install espeak-ng, Fedora: dnf install espeak-ng, "
                        "Arch: pacman -S espeak-ng).")
     cmd = [py, os.path.join("infer", "infer.py"), "--lrc-path", lrc_path, "--ref-prompt", prompt or "pop",
