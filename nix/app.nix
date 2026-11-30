@@ -21,6 +21,7 @@
   patchelf,
   autoPatchelfHook,
   makeWrapper,
+  wrapGAppsHook3,
   gtk3,
   nss,
   nspr,
@@ -36,6 +37,7 @@
   expat,
   libuuid,
   dbus,
+  zlib,
 }:
 
 let
@@ -72,7 +74,10 @@ stdenv.mkDerivation (finalAttrs: {
     patchelf
     autoPatchelfHook
     makeWrapper
+    # sets up the GLib/GTK parts an Electron app expects (GSettings schemas, XDG_DATA_DIRS, ...)
+    wrapGAppsHook3
   ];
+  dontWrapGApps = true;
 
   buildInputs = [
     stdenv.cc.cc.lib
@@ -139,9 +144,18 @@ stdenv.mkDerivation (finalAttrs: {
     mkdir -p $out/lib/ai-music-studio
     cp -r ../../dist/linux-unpacked/. $out/lib/ai-music-studio/
 
+    # The interpreter the setup assistant installs the AI engines with. It carries the libraries those
+    # wheels need on NixOS (they are not on the loader path there) - and it carries them *here* instead of
+    # in the app's own environment, because a store libEGL in there replaces the one the app brings.
+    makeWrapper ${python311}/bin/python3.11 $out/libexec/python3 \
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 libGL ]}"
+
     makeWrapper $out/lib/ai-music-studio/${finalAttrs.pname} $out/bin/${finalAttrs.pname} \
-      --prefix PATH : ${lib.makeBinPath [ python311 ]} \
-      --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath finalAttrs.buildInputs}
+      "''${gappsWrapperArgs[@]}" \
+      --inherit-argv0 \
+      --add-flags "--no-sandbox" \
+      --prefix PATH : $out/libexec \
+      --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 ]}"
 
     runHook postInstall
   '';

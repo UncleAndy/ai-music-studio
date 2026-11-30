@@ -59,7 +59,8 @@ nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-
 
 It builds the VST plugin host as well (`nix build .#plugin-host`) and carries a shell for development
 (`nix develop`). The wrapper puts a Python 3.11 into the PATH, so the setup assistant can install the AI
-engines right away. If you would rather run the **released** AppImage through the same kind of wrapper:
+engines right away. Updates come from the flake (`nix flake update` and a rebuild), not from the in-app
+updater — an installation from the store is not an AppImage, so the updater has nothing to replace. If you would rather run the **released** AppImage through the same kind of wrapper:
 `nix build .#ai-music-studio-appimage` (that one needs the release's hash in `nix/appimage.nix`), and a
 locally built AppImage is wrapped by `nix/run-local-appimage.sh`.
 
