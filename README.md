@@ -57,6 +57,10 @@ nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-
 ./result/bin/ai-music-studio
 ```
 
+It runs the studio inside a curated environment of its own (an FHS sandbox), so it starts the same way on
+every machine, whatever the session carries. The bare package, without that environment, is
+`nix build .#ai-music-studio`.
+
 It builds the VST plugin host as well (`nix build .#plugin-host`) and carries a shell for development
 (`nix develop`). The wrapper puts a Python 3.11 into the PATH, so the setup assistant can install the AI
 engines right away. Updates come from the flake (`nix flake update` and a rebuild), not from the in-app

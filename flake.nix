@@ -35,7 +35,12 @@
           #     .packages.x86_64-linux.ai-music-studio).override { localAppImage = /abs/path/AIMusicStudio-1.1.0.AppImage; }'
           localAppImage = null;
         };
-        default = self.packages.${pkgs.stdenv.hostPlatform.system}.ai-music-studio;
+        # what `nix build .#` and `nix run .#` give: the studio inside a curated environment, which is
+        # what works on machines whose session carries a hand-made loader path (see nix/launcher.nix)
+        ai-music-studio-wrapped = pkgs.callPackage ./nix/launcher.nix {
+          inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) ai-music-studio;
+        };
+        default = self.packages.${pkgs.stdenv.hostPlatform.system}.ai-music-studio-wrapped;
       });
 
       devShells = forEachSystem (pkgs: {
