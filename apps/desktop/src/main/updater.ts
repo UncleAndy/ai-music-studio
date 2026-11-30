@@ -58,7 +58,7 @@ export function setupUpdater(win: BrowserWindow, stopBackend: () => Promise<void
     autoUpdater.quitAndInstall(false, true)
   })
   // the same when an update that was downloaded earlier is installed on quit
-  app.on('before-quit-for-update', () => { void stopBackend() })
+  ;(app as NodeJS.EventEmitter).on('before-quit-for-update', () => { void stopBackend() })
 
   // Auto-check 5 s after launch, then once a day (testers should not get a message for every small version;
   // during development the owner presses "Check for updates")

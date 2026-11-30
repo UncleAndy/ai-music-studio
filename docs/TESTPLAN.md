@@ -1185,3 +1185,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 85.4 | Ein normaler Song **mit Lyrics** (Mit Musik) | Wie bisher mit Gesang; der Prompt enthält kein „no vocals“ | | | 1.0.14 |
 | 85.5 | Library: der Instrumental-Song, „Open in Create with all settings“ | Instrumental ist wieder gewählt; der Prompt im Feld ist **dein** Text, ohne „no vocals“-Zusatz | | | 1.0.14 |
 
+## 86. Version 1.0.15: Backend offline behoben
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 86.1 | Update auf 1.0.15 installieren, **App neu starten**, Create öffnen | Oben „ACE-Step · …“ ohne „Backend offline“, kein roter Hinweis; die Zeilen **Model** und **Compute** sind da, ein Modell lässt sich wählen | | | 1.0.15 |
+| 86.2 | Settings → AI Engines | Die Python-Umgebung und die installierten Engines (Kern-Backend, ACE-Step 1.5, Stems …) stehen als installiert, nicht alle als „nicht installiert“ | | | 1.0.15 |
+| 86.3 | Settings → Hardware | Hardware und Engines werden angezeigt, „Engines“ ist nicht null | | | 1.0.15 |
+| 86.4 | Ein kurzer Song (Instrumental, 30 s) | Läuft durch (Punkt 85) | | | 1.0.15 |
+| 86.5 | Windows-Installer-Änderungen aus #204/#206: schnelle Stimmtrennung installieren und trennen; Seed-VC installieren; AI Instruments mit Python 3.12 als Standard und daneben 3.11 | Läuft wie vorher | | | 1.0.15 |
+
