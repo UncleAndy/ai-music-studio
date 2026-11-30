@@ -1122,3 +1122,15 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 79.8 | Alle Sprachen: Knopf und Tooltip | Übersetzt | | | 1.0.8 |
 | 79.9 | Create, Song: leeres Prompt-Feld, ✨ beim Prompt (Gemini/Claude/ChatGPT/Ollama) | Ein ausführlicher Prompt (Genre, Gesang, Drums, Bass, Instrumente, Stimmung, Mix, BPM, „original, no direct imitation …“) ohne Künstlernamen | | | 1.0.8 |
 | 79.10 | ✨ bei den Lyrics | Kurze, singbare Zeilen, Refrain wiederholt sich; mit „rap“ im Prompt: rhythmische Verse mit gesungenem Refrain | | | 1.0.8 |
+
+## 80. Version 1.0.9: Stem-Trennung, Git-Hinweis, Python für ACE-Step 1.5
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 80.1 | Stem Splitter: ein Song, Voreinstellung **Balanced (4 Stems)** (Grafikkarte mit über 8,5 GB) | Läuft durch, 4 Stems, kein Fehler „shape … is invalid“ | | | 1.0.9 |
+| 80.2 | Dasselbe mit **6 Stems** | Läuft durch | | | 1.0.9 |
+| 80.3 | **2 Stems** (Vocals + Instrumental) | Wie bisher | | | 1.0.9 |
+| 80.4 | Create, Stimme tauschen (Voice exchange) / Vocal Editor: Gesang isolieren | Läuft wie bisher | | | 1.0.9 |
+| 80.5 | PC **ohne Git**: Settings → AI Engines, „Music generator (ACE-Step)“ ankreuzen, Install selected | Im Log: „Git is not installed. ACE-Step v1 is fetched from GitHub with Git: install Git for Windows …“, die anderen Pakete werden trotzdem installiert | | | 1.0.9 |
+| 80.6 | PC mit **nur Python 3.10**: „Music generator (ACE-Step 1.5)“ ankreuzen, Install selected | Die App richtet ihr eigenes Python 3.11 ein (Log: „Python 3.11.9 is ready“) und installiert ACE-Step 1.5 ohne Fehler | | | 1.0.9 |
+| 80.7 | Normaler PC (Python 3.11 oder 3.12): Install selected | Wie bisher, kein zusätzliches Python | | | 1.0.9 |

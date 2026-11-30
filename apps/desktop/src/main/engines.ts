@@ -805,7 +805,9 @@ export async function installGroups(
   let py = await findPython()
   pkgCache = null
   // no Python 3.10 to 3.12 on the PC: the app sets up its own Python 3.11 first (nothing to do by hand)
-  if (process.platform === 'win32' && (!py || Number(py.version.split('.')[1]) > 12 || Number(py.version.split('.')[1]) < 10)) {
+  // (ACE-Step 1.5 needs 3.11 or 3.12: a PC that only has a 3.10 gets the app's own 3.11 too)
+  const pyMinor = py ? Number(py.version.split('.')[1]) : 0
+  if (process.platform === 'win32' && (!py || pyMinor > 12 || pyMinor < 10 || (groups.includes('ace15') && pyMinor < 11))) {
     const r = await installPython(log)
     if (r.ok) py = await findPython()
     else if (!py) return { ok: false, error: r.error }
@@ -867,6 +869,15 @@ export async function installGroups(
       if (/No module named 'torch'/.test(have.out)) {
         const low = lowSpaceMessage(diskFreeGb(venvDir()), torchSpaceNeededGb(torchVariant), 'installing PyTorch')
         if (low) { log(low); return { ok: false, error: low } }
+      }
+    }
+    if (g === 'acestep') {
+      // ACE-Step v1 is fetched from GitHub with Git: say so clearly instead of a pip error
+      const git = await capture('git', ['--version'], 8000)
+      if (git.code !== 0) {
+        failed.push(g)
+        log('Git is not installed. ACE-Step v1 is fetched from GitHub with Git: install "Git for Windows" from https://git-scm.com/download/win, restart AI Music Studio and press "Install selected" again. (ACE-Step 1.5 does not need Git: untick this package if you only want 1.5.)')
+        continue
       }
     }
     let code: number

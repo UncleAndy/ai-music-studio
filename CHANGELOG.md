@@ -3,6 +3,14 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.9
+
+### Fixed
+
+- **Stem splitter: 4 and 6 stems work on graphics cards with more than 8.5 GB again.** On those PCs the Demucs chunk size was set to 15 seconds, but the transformer models (htdemucs) accept about 7.8 seconds at most: the split failed with *shape '[1, 4, -1, 343980]' is invalid*. The chunk size is now limited to what the model accepts. The same fix applies to the voice exchange and the vocal isolation (thanks to the reporter of #194 for the exact analysis).
+- **Install: a missing Git is explained.** The older music engine *ACE-Step v1* is fetched with Git. Without it the log now says right away to install *Git for Windows* (and that ACE-Step 1.5 does not need Git), instead of a pip error.
+- **Install: ACE-Step 1.5 on a PC with an older Python.** ACE-Step 1.5 needs Python 3.11 or 3.12. A PC that only had Python 3.10 failed with "Install Python 3.12 from python.org". The app now sets up its own Python 3.11 for it, like it does when there is no Python at all. Nothing to do by hand.
+
 ## 1.0.8
 
 ### New
