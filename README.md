@@ -82,7 +82,7 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.1.0: a Linux version (AppImage)
+### New in 1.1.1: a Linux version (AppImage)
 
 - **AI Music Studio runs on Linux now:** one AppImage, the same app — the setup assistant installs the AI engines, VST3 plugins play through ALSA/PipeWire, updates come automatically, and all eight languages are there.
 - **The graphics card is found on Linux.** Until now the card's name was read from the Windows registry only, so a Linux machine was treated as CPU-only even with a working CUDA or ROCm build of PyTorch. The app now asks `nvidia-smi`, `rocm-smi` and `lspci`, lets PyTorch decide what really runs, and — when nothing can be looked at — says so instead of claiming there is no card.
@@ -90,6 +90,7 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 - **VST plugin search** looks where plugins really live on the running system, and 32-bit plugins are reported as unsupported on Linux instead of as a broken installation.
 - **Free plugins** (Surge XT, Dexed, Stochas) come from the Linux releases of their projects; CHOW Kick publishes only a `.deb`, so it stays Windows-only.
 - **Closing the window stops everything:** the AI workers of the backend are ended as a group on Linux too.
+- **1.1.1:** the AppImage is part of the release download — 1.1.0 shipped the Windows installer only.
 ### 1.0: the first stable version
 
 - **Every page has a new look** since 0.99: the Studio with the Piano Roll under the tracks, Create, the Vocal Editor with 39 built-in voices, AI Instruments on a stage, a Mixer with a mix assistant, the Stem Splitter with a lane per stem, and Audio → MIDI with goal cards and a result table.

@@ -3,6 +3,15 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.1.1
+
+### Fixed
+
+- **Linux: the AppImage is in the release.** The 1.1.0 release carried only the Windows installer, because the
+  job that attaches the Linux files to a release was stopped before it could start. It publishes with the `gh`
+  command now, so `AIMusicStudio-1.1.1.AppImage` and `latest-linux.yml` sit next to the `.exe` in the download
+  list, and the in-app update on Linux finds them.
+
 ## 1.1.0
 
 ### New

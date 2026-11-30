@@ -278,14 +278,10 @@ jobs:
         run: pnpm --filter desktop build:linux
 
       - name: Add the AppImage to the release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ format('v{0}', needs.decide.outputs.version) }}
-          files: |
-            dist/*.AppImage
-            dist/latest-linux.yml
-          draft: false
-          prerelease: false
-          make_latest: true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ format('v{0}', needs.decide.outputs.version) }}"
+          # the release exists - the Windows job created it; this only adds the two Linux files
+          gh release upload "$TAG" dist/*.AppImage dist/latest-linux.yml --clobber
+          gh release view "$TAG" --json assets --jq '.assets[].name'
