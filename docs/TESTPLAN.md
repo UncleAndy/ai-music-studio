@@ -1175,3 +1175,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 84.5 | Die Looks Swiss und Console, Modus Simple und Loops ansehen | Die **?** stören nichts und sind lesbar | ✅ | | 1.0.13 |
 | 84.6 | Stimmen die Erklärungen? Bitte lesen und Fehler oder Unklares melden | Texte sind richtig und verständlich | ✅ | | 1.0.13 |
 
+## 85. Version 1.0.14: Instrumental ohne Stimmen
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 85.1 | Create, Lyrics: **Instrumental** wählen, Stil „acid house, rave, 132 bpm, squelchy acid bassline“ (ohne LoRA), eine Minute | Rein instrumental, keine Stimme, kein Chor, keine Vocal-Schnipsel | | | 1.0.14 |
+| 85.2 | Dasselbe mit dem LoRA techno-acesteps 1.5v1 | Weiterhin ohne Stimme (oder deutlich weniger als vorher) | | | 1.0.14 |
+| 85.3 | Instrumental mit **ACE-Step v1** und mit **MusicGen** | Läuft wie bisher, instrumental | | | 1.0.14 |
+| 85.4 | Ein normaler Song **mit Lyrics** (Mit Musik) | Wie bisher mit Gesang; der Prompt enthält kein „no vocals“ | | | 1.0.14 |
+| 85.5 | Library: der Instrumental-Song, „Open in Create with all settings“ | Instrumental ist wieder gewählt; der Prompt im Feld ist **dein** Text, ohne „no vocals“-Zusatz | | | 1.0.14 |
+

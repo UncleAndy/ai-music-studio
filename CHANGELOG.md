@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.14
+
+### Fixed
+
+- **Create: *Instrumental* now keeps the voices out.** Before, the option only switched the lyrics off, and the models (ACE-Step, DiffRhythm) still added a singer, choirs or vocal chops in some styles (for example rave and techno). Now the prompt says "instrumental, no vocals, no singing, no voice, no choir", and the same words go into the negative prompt for the models that read one. It is a strong hint and not a hard guarantee: if a voice still sneaks in, split it off with the Stem Splitter (*Vocals + Instrumental*).
+
 ## 1.0.13
 
 ### New

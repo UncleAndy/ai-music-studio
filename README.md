@@ -33,10 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.13: a "?" with an explanation next to every control in Create
+### New in 1.0.14: *Instrumental* in Create keeps the voices out
 
-- **Create:** click the small **?** next to a setting (model, length, tempo, steps, seed, LoRA, temperature, guidance and everything under *Advanced*) to read what it does.
-- Since 1.0.12: **Library → Stems** shows date and time. Since 1.0.11: small grey **time numbers on the Studio ruler**, and the Stop button can stay where it is (right-click it). Since 1.0.10: *Split into stems* in the Studio also saves the stems in **Library → Stems**. Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
+- **Create:** *Instrumental* now also tells the model "no vocals, no singing, no choir" (in the prompt and in the negative prompt), so styles like rave and techno no longer bring a singer along.
+- Since 1.0.13: a small **?** next to every control in Create explains it, in all languages. Since 1.0.12: **Library → Stems** shows date and time. Since 1.0.11: small grey **time numbers on the Studio ruler**, and the Stop button can stay where it is (right-click it). Since 1.0.10: *Split into stems* in the Studio also saves the stems in **Library → Stems**. Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
 
 ### 1.0: the first stable version
 

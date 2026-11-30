@@ -338,6 +338,10 @@ def _get_pipeline(choice: str = "auto", force_fp32: bool = False):
 
 ACAPELLA_TAGS = "a cappella, solo vocals only, unaccompanied voice, no instruments, no drums, no music, dry studio vocal"
 ACAPELLA_NEGATIVE = "instruments, drums, percussion, bass, guitar, piano, synth, strings, beat, accompaniment"
+# "Instrumental" used to switch only the lyrics off: the model still sang or added vocal chops and choirs. Now the
+# prompt says it too, and the same words go into the negative prompt of the engines that read one.
+INSTRUMENTAL_TAGS = "no vocals, no singing, no voice, no choir"
+INSTRUMENTAL_NEGATIVE = "vocals, singing, voice, choir, vocal chops, spoken words, rap, lyrics"
 
 
 _VOCAL_WORDS = re.compile(r"\b(vocals?|voices?|sing(s|er|ers|ing)?|choir|rap|rapping|a ?cappella|acapella)\b", re.I)
@@ -409,6 +413,9 @@ def _compose_prompt(req: GenerateMusicRequest) -> str:
     parts = [req.prompt.strip()] if req.prompt.strip() else []
     if req.acapella:
         parts.insert(0, ACAPELLA_TAGS)
+    elif req.instrumental:
+        head = "instrumental, " + INSTRUMENTAL_TAGS if "instrumental" not in ", ".join(parts).lower() else INSTRUMENTAL_TAGS
+        parts.insert(0, head)
     if req.loop:
         parts.append(LOOP_TAGS)
     if req.bpm:
@@ -1319,6 +1326,8 @@ async def generate_music(req: GenerateMusicRequest):
             raise HTTPException(400, "A cappella needs a model that can sing: choose ACE-Step, ACE-Step 1.5 or DiffRhythm.")
         req.instrumental = False
         req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), ACAPELLA_NEGATIVE) if p)
+    if req.instrumental and not req.acapella and req.engine in ("ace-step", "ace-step-1.5", "diffrhythm"):
+        req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), INSTRUMENTAL_NEGATIVE) if p)
     pre: list[str] = []
     _prepare_loop(req, pre)
     job_id = uuid.uuid4().hex[:10]
