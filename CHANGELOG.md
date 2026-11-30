@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.10
+
+### Changed
+
+- **Studio: stems you split in the Studio are now also in Library → Stems.** *Split into stems* (right-click a clip) used to put the stems only on new tracks. Now they are also saved in the Library, in the *Stems* tab (one set per song, with the tempo and the song name), like *Save to library* on the Stem Splitter page. The new tracks play the Library copies, so they stay available after the temporary files are cleaned up.
+
 ## 1.0.9
 
 ### Fixed
