@@ -586,6 +586,7 @@
  "Models use": "模型占用",
  "Mono below": "以下频率单声道",
  "More accurate transcription.": "更准确的转录。",
+ "The Turbo model always renders with 8 steps.": "Turbo 模型始终使用 8 步渲染。",
  "More steps are slower and usually cleaner. Turbo models need only about 8.": "步数越多越慢，通常也越干净。Turbo 模型只需约 8 步。",
  "Move models": "移动模型",
  "Move the existing models (": "移动现有模型（",

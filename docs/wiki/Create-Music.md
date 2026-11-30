@@ -53,7 +53,7 @@ Style or sound add-ons for ACE-Step:
 - **Train your own LoRA…:** choose a folder of songs you own, describe each one, choose length and rank; trains on an NVIDIA card or builds a ZIP bundle for another PC.
 
 ## Quality and Advanced
-Steps, songs × versions, queue, seed; language-model level, rendering, LoRA per layer, output format (FLAC / MP3 / WAV), fade in/out.
+Steps (locked at 8 with the Turbo model, which always renders with 8 steps), songs × versions, queue, seed; language-model level, rendering, LoRA per layer, output format (FLAC / MP3 / WAV), fade in/out.
 
 ## Create, cancel, results
 - **Create** starts; one job at a time, in the background. The progress shows the phase, percent, time left and what is used (graphics card or processor). It stays visible in the bottom bar when you switch menus.
