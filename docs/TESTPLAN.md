@@ -1120,3 +1120,5 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 79.6 | Einen alten Song (vor 1.0.8) öffnen | Der alte Knopf **Use again in Create music** (nur Prompt, Lyrics, Seed) | | | 1.0.8 |
 | 79.7 | LoRA oder Source Track des Songs vorher löschen/verschieben, dann öffnen | Create öffnet trotzdem, die fehlende LoRA / Source Track muss neu gewählt werden | | | 1.0.8 |
 | 79.8 | Alle Sprachen: Knopf und Tooltip | Übersetzt | | | 1.0.8 |
+| 79.9 | Create, Song: leeres Prompt-Feld, ✨ beim Prompt (Gemini/Claude/ChatGPT/Ollama) | Ein ausführlicher Prompt (Genre, Gesang, Drums, Bass, Instrumente, Stimmung, Mix, BPM, „original, no direct imitation …“) ohne Künstlernamen | | | 1.0.8 |
+| 79.10 | ✨ bei den Lyrics | Kurze, singbare Zeilen, Refrain wiederholt sich; mit „rap“ im Prompt: rhythmische Verse mit gesungenem Refrain | | | 1.0.8 |
