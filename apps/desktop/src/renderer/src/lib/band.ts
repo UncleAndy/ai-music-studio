@@ -248,12 +248,12 @@ export function drummer(o: DrumOptions): BandNote[] {
 
 // ── bass player ──────────────────────────────────────────────────────────────
 
-export type BassStyle = 'root' | 'eighths' | 'octaves' | 'rootfifth' | 'walking' | 'funk' | 'house' | '808' | 'reggae' | 'afro'
+export type BassStyle = 'root' | 'eighths' | 'octaves' | 'rootfifth' | 'walking' | 'funk' | 'house' | '808' | 'reggae' | 'afro' | 'acid'
 export const BASS_STYLES: Array<{ id: BassStyle; label: string }> = [
   { id: 'root', label: 'Long notes (root)' }, { id: 'eighths', label: 'Rock eighths' }, { id: 'rootfifth', label: 'Root and fifth (pop, country)' },
   { id: 'octaves', label: 'Octaves (disco)' }, { id: 'walking', label: 'Walking bass (jazz)' }, { id: 'funk', label: 'Funk (16ths, ghost notes)' },
   { id: 'house', label: 'House (offbeat)' }, { id: '808', label: '808 (trap, with the kick)' }, { id: 'reggae', label: 'Reggae (one drop)' },
-  { id: 'afro', label: 'Afro house (syncopated)' },
+  { id: 'afro', label: 'Afro house (syncopated)' }, { id: 'acid', label: 'Acid (303 sequence, slides and accents)' },
 ]
 
 export interface BassOptions extends PlayOptions { style: BassStyle; chords: Chord[]; octave?: number }
@@ -275,6 +275,23 @@ export function bassist(o: BassOptions): BandNote[] {
     if (beat >= total - 1e-6) return
     out.push({ pitch, startTime: beat, duration: Math.max(0.05, Math.min(dur, total - beat)), velocity: Math.max(1, Math.min(127, Math.round(vel))) })
   }
+  // Acid: one bar of sixteenth steps that repeats for the whole song (that is what makes it hypnotic), transposed by the chord.
+  // Steps: rests, the root, the octave, the minor third, the fifth, the minor seventh; accents (loud) and slides (the note
+  // is held into the next one: the synthesizer glides from one pitch to the other).
+  type AcidStep = { iv: number; accent: boolean; slide: boolean } | null
+  let acid: AcidStep[] | null = null
+  const acidPattern = (): AcidStep[] => {
+    if (acid) return acid
+    const tones = [0, 0, 0, 12, 3, 7, 10, 12, 0, 5]            // the root appears most often
+    const steps = bpb * 4
+    acid = []
+    for (let s = 0; s < steps; s++) {
+      if (s === 0) { acid.push({ iv: 0, accent: true, slide: false }); continue }
+      if (rand() < 0.22) { acid.push(null); continue }
+      acid.push({ iv: tones[Math.floor(rand() * tones.length)], accent: rand() < (s % 4 === 2 ? 0.45 : 0.18), slide: rand() < 0.2 })
+    }
+    return acid
+  }
   chords.forEach((c, ci) => {
     const r = bassRoot(c.root, oct)
     const third = r + (INTERVALS[c.quality].includes(3) ? 3 : 4)
@@ -284,6 +301,19 @@ export function bassist(o: BassOptions): BandNote[] {
     const b = c.beat, L = c.length
     const v = 95 + 20 * intensity
     switch (o.style) {
+      case 'acid': {
+        const pat = acidPattern()
+        const root = bassRoot(c.root, Math.max(oct, 2))
+        const steps = pat.length
+        for (let t = 0; t < L - 1e-6; t += 0.25) {
+          const k = Math.round(t / 0.25) % steps
+          const st = pat[k]
+          if (!st) continue
+          const nextSounds = pat[(k + 1) % steps] !== null
+          play(root + st.iv, b + t, st.slide && nextSounds ? 0.34 : 0.2, st.accent ? 118 : 82 + 14 * intensity)
+        }
+        break
+      }
       case 'root':
         for (let t = 0; t < L; t += bpb) play(r, b + t, Math.min(bpb, L - t) - 0.05, v)
         if (intensity > 0.6 && L >= 2) play(fifth, b + L - 0.5, 0.45, v - 15)
@@ -345,6 +375,8 @@ export function bassist(o: BassOptions): BandNote[] {
     }
   })
   out.sort((a, b) => a.startTime - b.startTime)
+  // the acid sequence stays exactly on the sixteenth grid and keeps its accents (a machine plays it)
+  if (o.style === 'acid') return out
   return humanizeNotes(out, { ...o, swing: o.style === 'walking' ? Math.max(o.swing ?? 0, 0.6) : o.swing }, rand)
 }
 

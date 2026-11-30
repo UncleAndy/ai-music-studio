@@ -25,7 +25,7 @@ The song generator, the band and every MIDI track sound much better with the **s
 
 ## Song generator (0.81, every PC)
 
-A whole song as MIDI. Choose the **genre** (pop, rock, ballad, house, tech house, afro house, trap / rap, funk,
+A whole song as MIDI. Choose the **genre** (pop, rock, ballad, house, tech house, **acid / rave**, afro house, trap / rap, funk,
 reggaeton, jazz, reggae, metal), the **key**, **major or minor** and the **tempo** (knob; the genre sets a typical one).
 The coloured strip shows the form (intro, verse, pre-chorus, chorus, bridge or drop, outro) and the line under it the
 length and the first chords. **Parts** switch melody, keys, bass, drums and guitar on or off.
@@ -33,7 +33,7 @@ length and the first chords. **Parts** switch melody, keys, bass, drums and guit
 **Make the song in the Studio** adds one MIDI track per part after what is already in the project, sets the project
 tempo (switch) and puts a marker at each part (switch). The chords of a part stay the same each time it comes back;
 the melody follows them and sits higher in the chorus; the band plays louder in the chorus and the drop.
-**🎲 Take** makes another version. Every part can be edited in the [[Piano Roll]] and played by any built-in sound or
+**Acid / Rave** (132 BPM, minor) plays with the built-in sounds *Drum machine 909*, *Acid bass (303 style)* and *Rave synth*: the bass is one repeating bar of sixteenth steps with accents and slides, transposed by the chord; for the real 303 sound put it on the free JC-303 plugin ([[Settings]] → *Plugins*). **🎲 Take** makes another version. Every part can be edited in the [[Piano Roll]] and played by any built-in sound or
 VST instrument, or by the AI orchestra below.
 
 ## Virtual band (every PC, nothing to install)
@@ -50,7 +50,7 @@ A **drummer**, a **bass player** and a **guitarist** play along with your song.
 | Player | Styles | Settings |
 |---|---|---|
 | 🥁 Drummer | Rock, Pop, Hip-hop / boom bap, Trap, House, Tech house, Afro house, Funk, Reggaeton, Drum & bass, Ballad, Jazz (swing), Bossa nova, Metal, Disco | Intensity (sparse … busy), Feel (exact … loose), Swing, Fills every 4 / 8 bars or none; a crash on the first bar and after each fill |
-| 🎸 Bass player | Long notes, Rock eighths, Root and fifth, Octaves (disco), Walking bass (jazz), Funk, House (offbeat), 808 (trap), Reggae (one drop), Afro house | Intensity |
+| 🎸 Bass player | Long notes, Rock eighths, Root and fifth, Octaves (disco), Walking bass (jazz), Funk, House (offbeat), 808 (trap), Reggae (one drop), Afro house, **Acid (303 sequence: sixteenth steps, accents, slides)** | Intensity |
 | 🎸 Guitarist | Strumming, Ballad, Fingerpicking, Power chords (rock), Funk scratch, Reggae / ska, Afro / highlife picking, Jazz comping | Intensity, Distorted guitar |
 
 Each player becomes a new **MIDI track** with one clip: edit it in the [[Piano Roll]], move it, copy it. It plays with

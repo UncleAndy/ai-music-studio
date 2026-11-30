@@ -10,6 +10,7 @@ import { useAudioStore } from '../stores/audio.store'
 import { useProjectStore } from '../stores/project.store'
 import type { AutoParam, Clip, InsertFx, Project, Track } from '../types'
 import { playClick, playSynthNote, type Timbre } from './synth'
+import { glideSources } from './glide'
 import { playSampleNote, preparePreset, prepareSounds, presetFor, programOf, roomReverb, reverbOf, type Choke, type Sf2Preset } from './soundbank'
 import { encodeWav, peakOf } from './wav'
 import { MAX_STRETCH_SECONDS, stretchBuffer } from './stretch'
@@ -342,7 +343,7 @@ export function scheduleProject(
   const live = typeof AudioContext !== 'undefined' && ctx instanceof AudioContext
   // (not with plugins: their own pump suspends the render every block and a second suspend at the same time fails)
   const offline = typeof OfflineAudioContext !== 'undefined' && ctx instanceof OfflineAudioContext && !projectHasVst(project)
-  const pending: Array<{ at: number; dur: number; pitch: number; vel: number; timbre: Timbre; bus: AudioNode; preset: Sf2Preset | null; choke: Choke }> = []
+  const pending: Array<{ at: number; dur: number; pitch: number; vel: number; timbre: Timbre; bus: AudioNode; preset: Sf2Preset | null; choke: Choke; glideFrom?: number }> = []
   let pendingIx = 0
   const sounding = new Set<AudioScheduledSourceNode>()
   let pumpTimer = 0
@@ -351,7 +352,7 @@ export function scheduleProject(
   // a note: the sound pack's recorded instrument if the track has one, otherwise the built-in synthesizer
   const noteOf = (e: (typeof pending)[number]): AudioScheduledSourceNode[] => e.preset
     ? playSampleNote(ctx, e.bus, e.preset, e.pitch, e.vel, e.at, e.dur, e.choke)
-    : playSynthNote(ctx, e.bus, e.pitch, e.vel, e.at, e.dur, e.timbre)
+    : playSynthNote(ctx, e.bus, e.pitch, e.vel, e.at, e.dur, e.timbre, e.glideFrom)
   const pump = (): void => {
     const horizon = (ctx as AudioContext).currentTime + AHEAD
     while (pendingIx < pending.length && pending[pendingIx].at < horizon) {
@@ -510,6 +511,7 @@ export function scheduleProject(
       }
 
       if (clip.notes?.length && !clip.audioFile) {
+        const glides = timbre === 'acid' && !instrument ? glideSources(clip.notes) : null          // acid bass: which notes slide
         for (const n of clip.notes) {
           const nb = clip.startTime + n.startTime
           const ne = Math.min(nb + n.duration, clipEnd)
@@ -523,7 +525,7 @@ export function scheduleProject(
             const vel = Math.max(1, Math.min(127, Math.round(n.velocity)))
             midi.push([at, 0x90, n.pitch, vel], [at + dur, 0x80, n.pitch, 0])
           } else {
-            const e = { at, dur, pitch: n.pitch, vel: n.velocity, timbre, bus: noteBus, preset, choke }
+            const e = { at, dur, pitch: n.pitch, vel: n.velocity, timbre, bus: noteBus, preset, choke, glideFrom: glides?.get(n) }
             if (live || offline) pending.push(e)
             else nodes.push(...noteOf(e))
           }

@@ -2336,5 +2336,9 @@
  "Drum machine 808": "Caja de ritmos 808",
  "Drum machine 909": "Caja de ritmos 909",
  "TB-303 acid bass synthesizer (Open303 engine)": "Sintetizador de bajo TB-303 (acid, motor Open303)",
- "GPL-3. The acid bass line of house and techno: slide, accent, resonant filter. Put it on a MIDI track and write a 16th-note pattern.": "GPL-3. La línea de bajo acid del house y el techno: slide, acento, filtro resonante. Ponlo en una pista MIDI y escribe un patrón de semicorcheas."
+ "GPL-3. The acid bass line of house and techno: slide, accent, resonant filter. Put it on a MIDI track and write a 16th-note pattern.": "GPL-3. La línea de bajo acid del house y el techno: slide, acento, filtro resonante. Ponlo en una pista MIDI y escribe un patrón de semicorcheas.",
+ "Acid / Rave": "Acid / Rave",
+ "Acid bass (303 style)": "Bajo acid (tipo 303)",
+ "Rave synth (saw stack)": "Sintetizador rave (pila de dientes de sierra)",
+ "Acid (303 sequence, slides and accents)": "Acid (secuencia 303, slides y acentos)"
 }

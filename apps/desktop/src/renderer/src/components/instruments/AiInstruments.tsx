@@ -746,7 +746,7 @@ export function AiInstruments(): React.ReactElement {
   const lit: Partial<Record<MemberId, boolean>> = {
     composer: tracks.some((t) => t.name.startsWith(tr('Melody'))),
     drums: tracks.some((t) => t.type === 'midi' && isDrumSound(t.sound)),
-    bass: tracks.some((t) => t.type === 'midi' && (t.sound === 'bass' || t.sound === '808')),
+    bass: tracks.some((t) => t.type === 'midi' && (t.sound === 'bass' || t.sound === '808' || t.sound === 'acid')),
     guitar: tracks.some((t) => t.type === 'midi' && (t.sound === 'guitar' || t.sound === 'eguitar')),
     orchestra: audioAi.some((t) => ORCHESTRA.some((o) => t.name.startsWith(tr(o.name)))),
     soloist: audioAi.some((t) => !ORCHESTRA.some((o) => t.name.startsWith(tr(o.name)))),

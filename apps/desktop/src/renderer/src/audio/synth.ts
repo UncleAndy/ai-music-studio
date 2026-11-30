@@ -1,7 +1,7 @@
 // A small built-in synthesizer for MIDI notes: two detuned oscillators through a low-pass filter
 // with an envelope. Works on a live AudioContext and on an OfflineAudioContext (export).
 
-export type Timbre = 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808' | 'kit808' | 'kit909'
+export type Timbre = 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808' | 'kit808' | 'kit909' | 'acid' | 'rave'
 
 /** the built-in sounds a track can choose (Channel → Instrument) */
 export const TIMBRES: Array<{ id: Timbre; label: string }> = [
@@ -9,6 +9,7 @@ export const TIMBRES: Array<{ id: Timbre; label: string }> = [
   { id: 'keys', label: 'Electric piano' }, { id: 'guitar', label: 'Guitar (clean)' }, { id: 'eguitar', label: 'Guitar (distorted)' },
   { id: '808', label: '808 bass' }, { id: 'drums', label: 'Drum kit (GM)' },
   { id: 'kit808', label: 'Drum machine 808' }, { id: 'kit909', label: 'Drum machine 909' },
+  { id: 'acid', label: 'Acid bass (303 style)' }, { id: 'rave', label: 'Rave synth (saw stack)' },
 ]
 
 /** the sounds that are drum kits (they play the General MIDI drum notes: 36 kick, 38 snare, 42 hi-hat ...) */
@@ -23,9 +24,12 @@ export function playSynthNote(
   velocity: number,
   when: number,
   duration: number,
-  timbre: Timbre = 'soft'
+  timbre: Timbre = 'soft',
+  glideFrom?: number                      // acid bass: the pitch of the note it slides from (a note that starts while the one before still sounds)
 ): AudioScheduledSourceNode[] {
   if (timbre === 'drums') return playDrum(ctx, dest, pitch, velocity, when)
+  if (timbre === 'acid') return playAcid(ctx, dest, pitch, velocity, when, duration, glideFrom)
+  if (timbre === 'rave') return playRave(ctx, dest, pitch, velocity, when, duration)
   if (timbre === 'kit808' || timbre === 'kit909') return playMachineDrum(ctx, dest, timbre === 'kit909' ? '909' : '808', pitch, velocity, when)
   if (timbre === 'guitar' || timbre === 'eguitar') return playGuitar(ctx, dest, pitch, velocity, when, duration, timbre === 'eguitar')
   if (timbre === 'keys') return playKeys(ctx, dest, pitch, velocity, when, duration)
@@ -296,6 +300,73 @@ export function playMachineDrum(ctx: BaseAudioContext, dest: AudioNode, kit: Dru
     }
   }
   return out
+}
+
+// ── acid bass and rave synth ───────────────────────────────────────────────────────────────────────────
+// The acid bass follows the circuit of the TB-303: one sawtooth, a resonant low-pass whose cutoff jumps up with every
+// note and falls back (that is the "squelch"), an accent (louder, more resonant, a stronger jump) and a slide (the pitch
+// glides from the note before, and the filter is not hit again). The rave synth is a stack of three detuned sawtooths
+// through a low-pass with a fast decay: the stab of the 90s.
+
+function playAcid(ctx: BaseAudioContext, dest: AudioNode, pitch: number, velocity: number, when: number, duration: number, glideFrom?: number): AudioScheduledSourceNode[] {
+  const f = mtof(pitch)
+  const accent = velocity >= 105
+  const slide = glideFrom !== undefined && glideFrom !== pitch
+  const end = when + Math.max(0.04, duration)
+  const osc = ctx.createOscillator()
+  osc.type = 'sawtooth'
+  if (slide) {
+    osc.frequency.setValueAtTime(mtof(glideFrom as number), when)
+    osc.frequency.exponentialRampToValueAtTime(f, when + 0.07)          // the slide: about 70 ms
+  } else osc.frequency.setValueAtTime(f, when)
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.Q.value = accent ? 17 : 12
+  const base = 330 + f * 0.6
+  const peak = base + (slide ? 700 : accent ? 3600 : 2000)
+  filter.frequency.setValueAtTime(peak, when)
+  filter.frequency.setTargetAtTime(base, when, accent ? 0.09 : slide ? 0.2 : 0.13)   // the squelch: the cutoff falls back
+  const g = ctx.createGain()
+  const level = (accent ? 0.2 : 0.14) * Math.pow(Math.max(1, Math.min(127, velocity)) / 127, 0.8)
+  g.gain.setValueAtTime(slide ? level : 0, when)
+  if (!slide) g.gain.linearRampToValueAtTime(level, when + 0.004)
+  g.gain.setValueAtTime(level, Math.max(when + 0.005, end - 0.02))
+  g.gain.linearRampToValueAtTime(0.0001, end + 0.015)
+  osc.connect(filter).connect(g).connect(dest)
+  osc.start(when)
+  osc.stop(end + 0.04)
+  return [osc]
+}
+
+function playRave(ctx: BaseAudioContext, dest: AudioNode, pitch: number, velocity: number, when: number, duration: number): AudioScheduledSourceNode[] {
+  const f = mtof(pitch)
+  const v = velGain(velocity)
+  const len = Math.min(Math.max(0.06, duration), 1.2)
+  const end = when + len
+  const filter = ctx.createBiquadFilter()
+  filter.type = 'lowpass'
+  filter.Q.value = 3
+  filter.frequency.setValueAtTime(Math.min(9000, f * 14 + 900), when)
+  filter.frequency.setTargetAtTime(Math.min(2400, f * 3 + 500), when, 0.09)          // a stab: bright at the start, then closed
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0, when)
+  g.gain.linearRampToValueAtTime(0.1 * v, when + 0.004)
+  g.gain.setTargetAtTime(0.045 * v, when + 0.004, 0.12)
+  g.gain.setValueAtTime(0.045 * v, Math.max(when + 0.01, end - 0.03))
+  g.gain.linearRampToValueAtTime(0.0001, end + 0.04)
+  filter.connect(g).connect(dest)
+  const oscs: AudioScheduledSourceNode[] = []
+  for (const cents of [-14, 0, 14]) {
+    const o = ctx.createOscillator()
+    o.type = 'sawtooth'
+    o.frequency.value = f
+    o.detune.value = cents
+    o.connect(filter)
+    o.start(when)
+    o.stop(end + 0.08)
+    oscs.push(o)
+  }
+  return oscs
 }
 
 const shaperCurves = new WeakMap<BaseAudioContext, Float32Array<ArrayBuffer>>()

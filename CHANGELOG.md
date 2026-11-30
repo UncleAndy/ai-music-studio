@@ -3,6 +3,15 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.17
+
+### New
+
+- **New genre *Acid / Rave* in the song generator (AI Instruments → Composer).** One click makes a whole acid / rave track as MIDI at 132 BPM in a minor key: **909 drums** from the start (four on the floor, offbeat hats, claps), an **acid bass line**, **rave stabs** and a **rave lead**. It plays with the built-in sounds, so you do not have to install anything. *Take* makes another version.
+- **Acid bass line (Bass player: *Acid*, 303 sequence).** One bar of sixteenth steps with rests, root, octave, minor third, fifth and minor seventh, **accents** (loud notes) and **slides** (a note held into the next one). The bar comes back for the whole song, transposed by the chord, because the repetition is what makes acid hypnotic. It stays exactly on the grid (no humanizing).
+- **Two new built-in sounds (Channel → Instrument):** *Acid bass (303 style)* (a sawtooth through a resonant low-pass whose cutoff jumps with every note and falls back, accent, and a slide that glides from the note before) and *Rave synth (saw stack)* (three detuned sawtooths through a closing low-pass: the stab of the 90s). Both are made in code, so there is no licence to think about. They sound like those circuits, not like their recordings.
+- If you want the real thing: the free **JC-303** (Settings → Plugins → Free instruments, since 1.0.16) plays the same MIDI notes; put the acid bass track on it.
+
 ## 1.0.16
 
 ### New

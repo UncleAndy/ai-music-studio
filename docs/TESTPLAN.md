@@ -1209,3 +1209,17 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 87.8 | JC-303 auf eine MIDI-Spur legen, ein 16tel-Muster mit ein paar Slides schreiben | Quäkender, gleitender Acid-Bass | | | 1.0.16 |
 | 87.9 | Jeweils auf Deutsch stellen | Instrumentnamen und JC-303-Beschreibung sind übersetzt | | | 1.0.16 |
 
+## 88. Version 1.0.17: Genre Acid / Rave
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 88.1 | **AI Instruments** → Composer: Genre **Acid / Rave** wählen | Tempo 132, Tonart Moll; die Teile Melody, Keys, Bass, Drums stehen da | | | 1.0.17 |
+| 88.2 | **▶ Preview** | Eine Kick auf jedem Schlag, Claps, Hi-Hats auf den Offbeats; ein gleitender, quäkender Bass in 16teln; Stabs | | | 1.0.17 |
+| 88.3 | **Make the song in the Studio** | Vier MIDI-Spuren; Instrumente: *Drum machine 909*, *Acid bass (303 style)*, *Rave synth* | | | 1.0.17 |
+| 88.4 | Studio abspielen | Der Bass hat **Slides** (gleitet zwischen Tönen) und laute **Accents**; dieselbe Bass-Figur kehrt in jedem Takt wieder | | | 1.0.17 |
+| 88.5 | **🎲 Take** ein paar Mal | Jedes Mal ein anderes Bass-Muster | | | 1.0.17 |
+| 88.6 | Mix: Kick, Bass, Stabs gegeneinander; Export als WAV | Ausgewogen, nichts übersteuert; der Export klingt wie die Wiedergabe | | | 1.0.17 |
+| 88.7 | Mit installiertem **JC-303** (1.0.16): die Bass-Spur auf *Channel → Instrument → JC303* stellen | Echter 303-Sound mit denselben Noten (Slides kommen durch überlappende Noten) | | | 1.0.17 |
+| 88.8 | Bass-Spur mit installierten Sound-Packs (Settings → Audio) | Bleibt der Acid-Synth, kein Klavier-/Bass-Sample | | | 1.0.17 |
+| 88.9 | Sprachen umstellen | Genre- und Instrumentnamen übersetzt | | | 1.0.17 |
+
