@@ -70,22 +70,23 @@ export function EnginesTab(): React.ReactElement {
 
       {status && !status.pythonFound && (
         <div style={{ color: 'var(--yellow)', fontSize: 12 }}>
-          {tr('Python 3.10+ was not found. Install it from python.org (tick “Add python.exe to PATH”), then reopen this page.')}
+          {tr('Python 3.10 to 3.12 was not found.')} {status.pythonHint && tr(status.pythonHint)}
         </div>
       )}
       {status && status.pythonFound && (
         <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-          {tr('Python')} {status.pythonVersion} {tr('· GPU:')} {status.gpu} {tr('· AI backend:')} {status.serverReady ? tr('running') : tr('not running')}
+          {tr('Python')} {status.pythonVersion} {tr('· GPU:')} {status.gpu === 'unknown' ? tr('could not be detected') : status.gpu} {tr('· AI backend:')} {status.serverReady ? tr('running') : tr('not running')}
         </div>
       )}
       {status?.pythonVersion && Number(status.pythonVersion.split('.')[1]) >= 13 && (
         <div style={{ color: 'var(--yellow)', fontSize: 11 }}>
-          {tr('Python')} {status.pythonVersion} {tr('is very new: some engines (PyTorch, basic-pitch, Whisper) may fail to install.\n          Python 3.11 is recommended:')} <code>{tr('winget install Python.Python.3.11')}</code>{tr(', then reopen this page.')}
+          {tr('Python')} {status.pythonVersion} {tr('is very new: some engines (PyTorch, basic-pitch, Whisper) may fail to install. Python 3.11 is recommended.')} {status.pythonHint && tr(status.pythonHint)}
         </div>
       )}
 
       <div className="panel">
-        {GROUPS.map(g => {
+        {/* the DirectML add-on exists on Windows only: off Windows it would be a download that cannot work */}
+        {GROUPS.filter(g => g.id !== 'gpuamd' || status?.platform === 'win32').map(g => {
           const done = status?.installed[g.id]
           return (
             <label key={g.id} style={{ display: 'flex', gap: 10, padding: '10px 12px', borderBottom: '1px solid var(--border-subtle)', alignItems: 'flex-start' }}>
@@ -107,10 +108,10 @@ export function EnginesTab(): React.ReactElement {
           <select value={torch} onChange={e => setTorch(e.target.value)} disabled={busy}>
             <option value="cpu">{tr('CPU (works everywhere)')}</option>
             <option value="cuda">{tr('NVIDIA CUDA')}</option>
-            <option value="directml">{tr('AMD / any DirectX 12 GPU (DirectML, optional add-on)')}</option>
+            {status?.platform === 'win32' && <option value="directml">{tr('AMD / any DirectX 12 GPU (DirectML, optional add-on)')}</option>}
           </select>
           <span style={{ display: 'block', marginTop: 4, fontSize: 10, color: 'var(--text-muted)' }}>
-            {tr('DirectML needs Python 3.12 or older. If it is not available the installer keeps the CPU build and carries on.')}
+            {status?.platform === 'win32' ? tr('DirectML needs Python 3.12 or older. If it is not available the installer keeps the CPU build and carries on.') : tr('The CUDA variant is for NVIDIA cards. With an AMD card the AI runs on the processor in this version.')}
           </span>
         </label>
       )}

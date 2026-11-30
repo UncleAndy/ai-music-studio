@@ -18,9 +18,13 @@ export interface EngineStatus {
   cpu: string
   venvReady: boolean
   installed: Record<string, boolean>
-  gpu: 'nvidia' | 'amd' | 'none'
+  gpu: GpuVendor                    // "unknown": no tool could be asked — not the same as "none"
+  platform: string                  // "win32" | "linux" | "darwin": the page hides what does not exist here
+  pythonHint: string                // what to do about Python on this system (see platform.ts)
   serverReady: boolean
 }
+
+export type GpuVendor = 'nvidia' | 'amd' | 'none' | 'unknown'
 
 interface PythonCmd { cmd: string; args: string[]; version: string }
 
@@ -282,32 +286,46 @@ export async function findPython(): Promise<PythonCmd | null> {
   return null
 }
 
-async function detectGpuNow(): Promise<'nvidia' | 'amd' | 'none'> {
+async function detectGpuNow(): Promise<GpuVendor> {
   // The registry first: instant and it works where WMI does not answer (owner's PC: PowerShell's
   // Get-CimInstance gave nothing, the registry named the "AMD Radeon R9 200 Series"). Then PowerShell; wmic is
   // removed from recent Windows 11. Laptops often list an integrated and a discrete chip: NVIDIA wins, then AMD.
-  const attempts: Array<[string, string[]]> = [
+  const windowsAttempts: Array<[string, string[]]> = [
     ['reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', 'DriverDesc']],
     ['powershell', ['-NoProfile', '-NonInteractive', '-Command', '(Get-CimInstance Win32_VideoController).Name']],
     ['wmic', ['path', 'win32_VideoController', 'get', 'name']]
   ]
+  // Linux: no registry to read, so ask the drivers themselves and the PCI bus as the last resort.
+  const linuxAttempts: Array<[string, string[]]> = [
+    ['nvidia-smi', ['--query-gpu=name', '--format=csv,noheader']],
+    ['rocm-smi', ['--showproductname']],
+    ['lspci', ['-nn']]
+  ]
+  const attempts = isWindows() ? windowsAttempts : linuxAttempts
   for (const [cmd, args] of attempts) {
-    let out = (await capture(cmd, args, 20000)).out.toLowerCase()
+    const r = await capture(cmd, args, 20000)
+    if (r.code !== 0) continue                        // the tool is not installed (or failed)
+    let out = r.out.toLowerCase()
     if (cmd === 'reg') out = out.split(/\r?\n/).filter((l) => l.includes('driverdesc')).join('\n')
     if (!out.trim()) continue
     if (/nvidia|geforce|rtx|gtx|quadro/.test(out)) return 'nvidia'
     if (/radeon|amd/.test(out)) return 'amd'
     return 'none'
   }
-  return 'none'
+  // Nothing answered: "I could not look" is not "there is no card". Answering "none" here made the
+  // installer pick the processor wheels without a word on a machine that has a card — and told the
+  // user his card does not exist.
+  return 'unknown'
 }
 
 // the graphics card does not change while the app runs: ask once
 // "none" is not kept: on a busy PC (AI workers running) PowerShell can take longer than the timeout and the card was
 // then reported as missing until the next start (owner, R9 290 shown as "none · CPU")
-let gpuOnce: Promise<'nvidia' | 'amd' | 'none'> | null = null
-export function detectGpu(): Promise<'nvidia' | 'amd' | 'none'> {
-  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none') gpuOnce = null; return g })
+let gpuOnce: Promise<GpuVendor> | null = null
+export function detectGpu(): Promise<GpuVendor> {
+  // only a real answer is kept: "none" (a card may still be busy) and "unknown" (a tool may have been
+  // missing) are asked again on the next look
+  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none' || g === 'unknown') gpuOnce = null; return g })
   return gpuOnce
 }
 
@@ -351,6 +369,8 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
     venvReady: hasVenv(),
     installed,
     gpu,
+    pythonHint: pythonGuidance(process.platform, osReleaseText()),
+    platform: process.platform,
     serverReady
   }
 }
@@ -464,6 +484,18 @@ export function isInstalling(): boolean {
   return running !== null
 }
 
+/** Unpack an archive. "tar" reads ZIP files on Windows (bsdtar) and macOS, but not on Linux, where the
+ *  release archives are ZIPs as well (Seed-VC, the ACE-Step fallback): use unzip there and keep tar as
+ *  the second try, so a machine without unzip still has a chance. */
+async function unpack(archive: string, dest: string, log: (l: string) => void): Promise<number> {
+  if (/\.zip$/i.test(archive) && !isWindows()) {
+    const code = await run('unzip', ['-o', archive, '-d', dest], log)
+    if (code === 0) return 0
+    log('unzip is not available or failed: trying tar as a second try.')
+  }
+  return run('tar', ['-xf', archive, '-C', dest], log)
+}
+
 async function installDiffRhythm(py: PythonCmd | null, log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
   if (!py) return { ok: false, error: 'Python 3.10 to 3.12 was not found.' }
   if (Number(py.version.split('.')[1]) > 12) {
@@ -554,7 +586,7 @@ async function installVoiceChange(py: PythonCmd | null, torchVariant: string, lo
     try { await download(`https://codeload.github.com/Plachtaa/seed-vc/zip/${SEEDVC_COMMIT}`, zip, log) } catch (e) {
       return { ok: false, error: `Could not fetch Seed-VC from GitHub (${(e as Error).message}).` }
     }
-    if (await run('tar', ['-xf', zip, '-C', d], log) !== 0) return { ok: false, error: 'Could not unpack Seed-VC.' }
+    if (await unpack(zip, d, log) !== 0) return { ok: false, error: 'Could not unpack Seed-VC.' }
     try { rmSync(zip, { force: true }) } catch { /* temp */ }
     const unpacked = join(d, `seed-vc-${SEEDVC_COMMIT}`)
     if (existsSync(unpacked)) { try { rmSync(repo, { recursive: true, force: true }) } catch { /* none */ } ; renameSync(unpacked, repo) }
@@ -602,7 +634,7 @@ async function installAce15(py: PythonCmd | null, torchVariant: string, log: (l:
         return { ok: false, error: `Could not fetch ACE-Step 1.5 from GitHub (${(e as Error).message}).` }
       }
       const parent = join(ace15Repo(), '..')
-      if (await run('tar', ['-xf', zip, '-C', parent], log) !== 0) return { ok: false, error: 'Could not unpack ACE-Step 1.5.' }
+      if (await unpack(zip, parent, log) !== 0) return { ok: false, error: 'Could not unpack ACE-Step 1.5.' }
       try { rmSync(zip, { force: true }) } catch { /* temp */ }
       const unpacked = join(parent, 'ACE-Step-1.5-main')
       if (existsSync(unpacked)) { try { rmSync(ace15Repo(), { recursive: true, force: true }) } catch { /* none */ } ; renameSync(unpacked, ace15Repo()) }
@@ -700,11 +732,15 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
     await run(sepPython(), ['-m', 'pip', 'install', '--upgrade', 'pip'], log)
   }
   let extra = 'cpu'
+  // Every part of PyTorch has to come from one index: a torchvision from PyPI does not belong to a torch
+  // built from these indexes ("operator torchvision::nms does not exist"), and audio-separator needs both.
+  let torchIndex = 'https://download.pytorch.org/whl/cpu'
   if (torchVariant === 'cuda') {
     log('NVIDIA card: CUDA build of PyTorch and ONNX Runtime GPU.')
     let ok = false
     for (const tag of await cudaIndexes()) {
-      if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', cudaIndexUrl(tag)], log) === 0) { ok = true; break }
+      const index = cudaIndexUrl(tag)
+      if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', index], log) === 0) { ok = true; torchIndex = index; break }
     }
     if (!ok) return { ok: false, error: 'Installing PyTorch (CUDA) for fast vocal separation failed (see log).' }
     extra = 'gpu'
@@ -712,7 +748,7 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
     log('AMD / Intel graphics or none: DirectML build, so a DirectX 12 graphics card can help (falls back to the processor).')
     extra = 'dml'
   } else {
-    if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', 'https://download.pytorch.org/whl/cpu'], log) !== 0) {
+    if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', torchIndex], log) !== 0) {
       return { ok: false, error: 'Installing PyTorch (CPU) for fast vocal separation failed (see log).' }
     }
   }
@@ -723,6 +759,22 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
         await run(sepPython(), ['-m', 'pip', 'install', 'audio-separator[cpu]'], log) !== 0) {
       return { ok: false, error: 'Installing audio-separator failed (see log).' }
     }
+  }
+  // torchvision arrives with audio-separator and often does not match this PyTorch — the first split would
+  // then fail with "operator torchvision::nms does not exist". Install the one from the same index
+  // (removing it is no option here: audio-separator's onnx2torch imports torchvision).
+  const startCheck = (): ReturnType<typeof capture> =>
+    capture(sepPython(), ['-c', 'import torch, torchvision; from audio_separator.separator import Separator; print("ok")'], 180000)
+  let check = await startCheck()
+  if (check.code !== 0 && /torchvision/.test(check.out)) {
+    log('torchvision does not belong to this PyTorch: installing the one from the same index.')
+    if (await run(sepPython(), ['-m', 'pip', 'install', '--force-reinstall', '--no-deps', 'torchvision', '--index-url', torchIndex], log) === 0) {
+      check = await startCheck()
+    }
+  }
+  if (check.code !== 0) {
+    log(check.out.split(/\r?\n/).slice(-8).join('\n'))
+    return { ok: false, error: 'Fast vocal separation is installed but does not start (see the log). Press "Install selected" again; if it stays, send the log.' }
   }
   mkdirSync(sepModels(), { recursive: true })
   log('Fast vocal separation is installed. Its model (about 60 MB) downloads on the first split.')
