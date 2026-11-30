@@ -105,6 +105,8 @@ after his trip); the plugin-host crash on the first scan still lacks a user log;
 - Issues about Linux get the label `linux`. Per release ask UncleAndy for a short test note (distribution, graphics card, what worked). Release notes list Linux fixes on their own line.
 - To test on Windows (NVIDIA week): fast vocal separation install + one split; Seed-VC install and check that the repository is complete.
 
+- **Engines folder setting** (issue #199, 30.11.2026): the *Models folder* setting moves only the models. The Python engines (venv with PyTorch, 4 GB CPU / 8 GB CUDA, `engines/venv` in the app data folder on C:) and the pip cache stay on C:, so a user with a full C: drive and a big D: cannot install. Idea: a second folder setting *Engines folder* next to *Models folder* (venv, pip cache, temp), the free-space check on that drive. Workaround given on the issue: robocopy + `mklink /J` of `engines` to D: (not tested by us; the free-space check uses the drive of the path, which should follow the junction).
+
 ## Plan (owner, 17.11.2026)
 
 - **0.50.0: VST plugins, VST3 and VST2 at the same time:** host, scan, Settings → Plugins list with ticks, plugin
