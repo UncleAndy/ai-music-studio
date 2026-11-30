@@ -22,7 +22,7 @@ fi
 appimage="$(readlink -f "$appimage")"          # the expression is evaluated outside the flake's source
 echo "Wrapping $appimage"
 nix build --impure --out-link "$repo/result" \
-  --expr "((builtins.getFlake \"$repo\").packages.x86_64-linux.ai-music-studio).override { localAppImage = $appimage; }"
+  --expr "((builtins.getFlake \"$repo\").packages.x86_64-linux.ai-music-studio-appimage).override { localAppImage = $appimage; }"
 
 echo "Starting $repo/result/bin/ai-music-studio"
 exec "$repo/result/bin/ai-music-studio"
