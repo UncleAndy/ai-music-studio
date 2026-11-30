@@ -33,11 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.9: fixes for the stem splitter and the installer
+### New in 1.0.10: stems split in the Studio go to the Library too
 
-- **Stem splitter:** 4 and 6 stems work on graphics cards with more than 8.5 GB again.
-- **Install:** a missing Git is explained right away, and ACE-Step 1.5 sets up its own Python 3.11 on a PC that only has Python 3.10.
-- Since 1.0.8: **Open in Create with all settings** in the Library, and better prompts from the ✨ buttons. Since 1.0.7: a Source Track loads even where TorchCodec is missing.
+- **Studio:** *Split into stems* on a clip also saves the stems in **Library → Stems**, like *Save to library* on the Stem Splitter page.
+- Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
 
 ### 1.0: the first stable version
 

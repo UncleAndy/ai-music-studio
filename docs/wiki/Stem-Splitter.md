@@ -33,7 +33,7 @@ After splitting, every stem has its own coloured lane under the song: name, **M*
 - **Save to library** with a name and tags: the stems go to the [[Library]] → *Stems*. **Open Library → Stems** jumps there.
 - **Export Stems…:** every stem as its own file (WAV, AIFF, FLAC, MP3) for any DAW.
 
-In the [[Studio]], right-click a song clip → **Split into stems (Demucs)** splits it right there; the stems arrive as new tracks.
+In the [[Studio]], right-click a song clip → **Split into stems (Demucs)** splits it right there; the stems arrive as new tracks, and since 1.0.10 they are also saved in **Library → Stems** (one set per song, like *Save to library* on this page).
 
 ## Into the Studio
 **All stems into the Studio** puts every stem on its own audio track in the [[Studio]], in one group named after the song, from bar 1, with the levels and mutes of the stem mixer. **→ Studio** in a lane's **⋯** menu puts only that stem on a new track.

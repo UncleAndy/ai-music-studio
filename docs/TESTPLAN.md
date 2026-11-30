@@ -1134,3 +1134,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 80.5 | PC **ohne Git**: Settings → AI Engines, „Music generator (ACE-Step)“ ankreuzen, Install selected | Im Log: „Git is not installed. ACE-Step v1 is fetched from GitHub with Git: install Git for Windows …“, die anderen Pakete werden trotzdem installiert | | | 1.0.9 |
 | 80.6 | PC mit **nur Python 3.10**: „Music generator (ACE-Step 1.5)“ ankreuzen, Install selected | Die App richtet ihr eigenes Python 3.11 ein (Log: „Python 3.11.9 is ready“) und installiert ACE-Step 1.5 ohne Fehler | | | 1.0.9 |
 | 80.7 | Normaler PC (Python 3.11 oder 3.12): Install selected | Wie bisher, kein zusätzliches Python | | | 1.0.9 |
+
+## 81. Version 1.0.10: Stems aus dem Studio in die Bibliothek
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 81.1 | Studio: einen Song hineinziehen, Rechtsklick auf den Clip → **Split into stems (Demucs)** | Fortschritt, dann neue Spuren in der Gruppe „… stems“; die Meldung nennt auch „They are also in Library → Stems.“ | | | 1.0.10 |
+| 81.2 | **Library → Stems** | Ein neuer Satz mit dem Namen des Songs und seinen Stems (Vocals, Drums, Bass, …), mit Tempo | | | 1.0.10 |
+| 81.3 | Studio: die Stem-Spuren abspielen, Solo auf einem Stem | Ton kommt, wie vorher | | | 1.0.10 |
+| 81.4 | Die temporären Dateien sind weg (App neu starten), das Projekt speichern und wieder öffnen | Die Stem-Spuren spielen noch (sie nutzen die Kopien in der Bibliothek) | | | 1.0.10 |
+| 81.5 | Stem Splitter-Seite: trennen, **Save to library** | Wie bisher (kein doppelter Satz durch die Studio-Funktion) | | | 1.0.10 |

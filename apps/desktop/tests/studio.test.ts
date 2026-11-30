@@ -10,6 +10,7 @@ import type { Project, Track } from '../src/renderer/src/types'
 import { matchesQuery, tagCounts } from '../src/renderer/src/lib/librarySearch'
 import type { LibraryTrack } from '../src/renderer/src/lib/api'
 import { alignStarts, leadBeats, phaseAlign } from '../src/renderer/src/beatmatch/store'
+import { stemFile } from '../src/renderer/src/components/timeline/studioOps'
 import { DEFAULT_PARAMS, paramsFromSettings, settingsOf, toRequest } from '../src/renderer/src/components/create/params'
 import { settingLines } from '../src/renderer/src/lib/songSettings'
 import { autoStructure } from '../src/renderer/src/lib/lyrics'
@@ -722,6 +723,13 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('open in Create: wrong types and unknown settings are ignored', odd.steps === DEFAULT_PARAMS.steps && !('unknownSetting' in odd) && odd.randomizeSeed === DEFAULT_PARAMS.randomizeSeed && Object.keys(odd.selectedLoras).length === 0)
   const lines = settingLines({ engine: 'ace-step-1.5', steps: 40, language: 'German', voice: 'female', selectedLoras: { rapper: 1 }, sourceTrack: 'C:\\\\music\\\\pop.wav' })
   check('Settings line: Turbo shows no steps, the rest is listed', !lines.some(([k]) => k === 'Steps') && lines.some(([k, v]) => k === 'Model' && v === 'ACE-Step 1.5 Turbo') && lines.some(([k, v]) => k === 'LoRA' && v === 'rapper') && lines.some(([k, v]) => k === 'Source Track' && v === 'pop.wav'))
+}
+// ---- Studio: stems split in the Studio are also kept in the Library ----
+{
+  const kept = [{ stem: 'vocals', path: 'C:/lib/Stems/a/vocals.wav' }, { stem: 'drums', path: 'C:/lib/Stems/a/drums.wav' }]
+  check('stem track plays the library copy', stemFile('vocals', 'C:/tmp/v.wav', kept) === 'C:/lib/Stems/a/vocals.wav')
+  check('a stem that was not saved keeps its temporary file', stemFile('bass', 'C:/tmp/b.wav', kept) === 'C:/tmp/b.wav')
+  check('without a library save every stem keeps its temporary file', stemFile('vocals', 'C:/tmp/v.wav', []) === 'C:/tmp/v.wav')
 }
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

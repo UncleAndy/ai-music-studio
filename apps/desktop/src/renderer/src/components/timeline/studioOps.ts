@@ -277,6 +277,11 @@ async function splitJob(filePath: string, model: 'mdx_4stems' | 'htdemucs', onPr
   }
 }
 
+/** the file a stem track plays: the copy in the Library when the stem was saved there, else the temporary file */
+export function stemFile(stem: string, tempPath: string, kept: Array<{ stem?: string; path: string }>): string {
+  return kept.find((k) => k.stem === stem && k.path)?.path ?? tempPath
+}
+
 export async function splitIntoStems(trackId: string, clipId: string, onProgress?: (pct: number, text: string) => void): Promise<string> {
   const st = useProjectStore.getState()
   const track = st.project.tracks.find((t) => t.id === trackId)
@@ -292,8 +297,15 @@ export async function splitIntoStems(trackId: string, clipId: string, onProgress
   }
   const names = Object.entries(result).filter(([, path]) => !!path) as Array<[string, string]>
   if (!names.length) return 'Demucs returned no stems.'
+  // the stems are also kept in the Library (Stems tab), like "Save to library" on the Stem Splitter page; the new
+  // tracks play the library copies, so they survive the temporary folder. If saving fails the temporary files stay in use.
+  let kept: Array<{ stem?: string; path: string }> = []
+  try {
+    kept = (await api.library.saveStems({ stems: result, title: clip.name ?? track.name, tags: [], source_path: clip.audioFile })).tracks
+  } catch { /* the stems still work from the temporary folder */ }
   const ids: string[] = []
-  for (const [stem, path] of names) {
+  for (const [stem, tempPath] of names) {
+    const path = stemFile(stem, tempPath, kept)
     useProjectStore.getState().addTrack('audio')
     const tracks = useProjectStore.getState().project.tracks
     const t = tracks[tracks.length - 1]
@@ -305,7 +317,7 @@ export async function splitIntoStems(trackId: string, clipId: string, onProgress
   const group = useProjectStore.getState().project.tracks.find((t) => t.id === useProjectStore.getState().selectedTrackId)
   if (group) useProjectStore.getState().updateTrack(group.id, { name: `${clip.name ?? track.name} stems` })
   useProjectStore.getState().updateTrack(trackId, { muted: true })
-  return `Split into ${names.length} stems (${names.map(([n]) => n).join(', ')}): they are on new tracks at the bottom, in the group "${clip.name ?? track.name} stems". The original track is muted.`
+  return `Split into ${names.length} stems (${names.map(([n]) => n).join(', ')}): they are on new tracks at the bottom, in the group "${clip.name ?? track.name} stems".${kept.length ? ' They are also in Library \u2192 Stems.' : ''} The original track is muted.`
 }
 
 // warp markers: put one at a file second, keeping the timing where it is
