@@ -33,10 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.12: date and time on the stem sets in the Library
+### New in 1.0.13: a "?" with an explanation next to every control in Create
 
-- **Library → Stems:** a stem set shows the date **and the time**, so two splits of one song are easy to tell apart.
-- Since 1.0.11: small grey **time numbers on the Studio ruler**, and the Stop button can stay where it is (right-click it). Since 1.0.10: *Split into stems* in the Studio also saves the stems in **Library → Stems**. Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
+- **Create:** click the small **?** next to a setting (model, length, tempo, steps, seed, LoRA, temperature, guidance and everything under *Advanced*) to read what it does.
+- Since 1.0.12: **Library → Stems** shows date and time. Since 1.0.11: small grey **time numbers on the Studio ruler**, and the Stop button can stay where it is (right-click it). Since 1.0.10: *Split into stems* in the Studio also saves the stems in **Library → Stems**. Since 1.0.9: 4 and 6 stems work on graphics cards with more than 8.5 GB again, and a missing Git is explained during the install. Since 1.0.8: **Open in Create with all settings** in the Library.
 
 ### 1.0: the first stable version
 
