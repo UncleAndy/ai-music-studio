@@ -95,6 +95,7 @@ const api = {
     listRead: () => ipcRenderer.invoke('plugins:list-read'),
     listWrite: (data: unknown) => ipcRenderer.invoke('plugins:list-write', data),
     freeDir: () => ipcRenderer.invoke('plugins:free-dir'),
+    folders: () => ipcRenderer.invoke('plugins:folders'),
     freeInstalled: () => ipcRenderer.invoke('plugins:free-installed'),
     freeInstall: (id: string) => ipcRenderer.invoke('plugins:free-install', id),
     freePage: (id: string) => ipcRenderer.invoke('plugins:free-page', id),

@@ -46,7 +46,12 @@ import { glideSources } from '../src/renderer/src/audio/glide'
 import { isDrumSound, playMachineDrum, TIMBRES } from '../src/renderer/src/audio/synth'
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, isAiInstrumentsPython, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from '../src/main/platform'
+<<<<<<< HEAD
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
+=======
+import { pluginFolders } from '../src/main/plugin-folders'
+import { mkdirSync, rmSync, writeFileSync } from 'fs'
+>>>>>>> 6f8d441 (feat(desktop): plugin folders of the system the app runs on)
 import { tmpdir } from 'os'
 import { join } from 'path'
 
@@ -788,6 +793,7 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('Create: every "?" has a text (' + missing.join(', ') + ')', missing.length === 0)
   check('Create: every explanation is a full sentence', Object.values(HELP_TEXTS).every((t) => t.length > 25 && /[.!?]$/.test(t)))
 }
+<<<<<<< HEAD
 // ---- drum machines 808 / 909 and the JC-303 download ----
 {
   // a stand-in for the Web Audio context: it only counts what is built, so the sounds can be checked in plain node
@@ -832,5 +838,21 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('Acid / Rave: the chord stays on the root for long stretches', new Set(song.chords.map((c) => c.root)).size <= 2)
   check('Acid / Rave: the instruments are in the list', TIMBRES.some((t) => t.id === 'acid') && TIMBRES.some((t) => t.id === 'rave'))
 }
+=======
+// ── plugin folders per platform (Linux adaptation) ──
+{
+  const win = pluginFolders('win32', '/home/andy')
+  const lin = pluginFolders('linux', '/home/andy')
+  check('plugin folders: Windows keeps Program Files, the 32-bit entries included',
+    win.some((f) => f.includes('Common Files\\VST3')) && win.some((f) => f.includes('(x86)')))
+  check('plugin folders: Linux lists the places JUCE looks in itself',
+    lin.includes('/usr/lib/vst3') && lin.includes('/usr/local/lib/vst3') && lin.includes('/home/andy/.vst3'))
+  check('plugin folders: every Linux path is absolute (the host drops the others)',
+    lin.every((f) => f.startsWith('/')))
+  check('plugin folders: no path of the other system leaks in',
+    lin.every((f) => !f.includes('Program Files')) && win.every((f) => !f.startsWith('/')))
+}
+
+>>>>>>> 6f8d441 (feat(desktop): plugin folders of the system the app runs on)
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

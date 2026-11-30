@@ -7,6 +7,7 @@ import { spawn, type ChildProcess } from 'child_process'
 import { randomBytes } from 'crypto'
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'fs'
 import { join, dirname } from 'path'
+import { pluginFolders } from './plugin-folders'
 
 // two hosts: the 64-bit one for 64-bit plugins and a 32-bit one for 32-bit plugins (ams-plugin-host32.exe)
 export type Arch = 'x64' | 'x86'
@@ -65,6 +66,8 @@ const listPath = (): string => join(app.getPath('userData'), 'plugins.json')
 
 export function registerPluginHostHandlers(): void {
   ipcMain.handle('plugins:available', () => hostPath() !== null)
+  // the places of the system the app runs on (Windows: Program Files; otherwise ~/.vst3, /usr/lib/vst3 …)
+  ipcMain.handle('plugins:folders', () => pluginFolders())
   ipcMain.handle('plugins:host', async (_e, arch: Arch = 'x64') => {
     let info = infos.get(arch)
     if (!info) { info = start(arch); infos.set(arch, info); info.catch(() => { if (infos.get(arch) === info) infos.delete(arch) }) }
