@@ -45,3 +45,10 @@ function changes, update the matching page there in the same pull request.
 
 - `apps/desktop`: `pnpm test` (unit tests), `pnpm typecheck`
 - UI preview without Electron: `pnpm preview:browser` (port 5199)
+
+## Demo songs (standing instruction from the owner, 30.11.2026)
+
+Every song the owner sends explicitly, or that is used in a video, goes onto the demo page (`docs/index.html`, hosted at
+https://pierrecinema.github.io/ai-music-studio/): 192 kbps MP3 in `docs/demos/` with ID3 tags, an entry in the `SONGS` list
+with the owner's prompt (and the lyrics, unless the owner says to leave them out). Do not put real artist or label names
+into a prompt that is shown on the page (write the style instead). Docs only: no version bump, PR and merge when green.
