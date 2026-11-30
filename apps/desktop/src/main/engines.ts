@@ -1,5 +1,5 @@
 import { spawn, execFile, ChildProcess } from 'child_process'
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statfsSync, writeFileSync } from 'fs'
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statfsSync, writeFileSync } from 'fs'
 import { tmpdir, totalmem, cpus } from 'os'
 import https from 'https'
 import { join } from 'path'
@@ -7,6 +7,7 @@ import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { modelsDir } from './settings'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
+import { isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from './platform'
 
 export interface EngineStatus {
   pythonFound: boolean
@@ -55,7 +56,7 @@ export function venvDir(): string {
 }
 
 export function venvPython(): string {
-  return join(venvDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(venvDir())
 }
 
 // pip's download cache for our installs: kept apart from the shared one in %LOCALAPPDATA%\pip so that
@@ -71,11 +72,11 @@ export function dmlDir(): string {
 }
 
 export function dmlPython(): string {
-  return join(dmlDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(dmlDir())
 }
 
 export function hasDml(): boolean {
-  return existsSync(join(dmlDir(), 'Lib', 'site-packages', 'torch_directml'))
+  return existsSync(join(sitePackagesPath(dmlDir()), 'torch_directml'))
 }
 
 // DiffRhythm: full songs in one go. It is not a pip package: its repository is cloned next to the models
@@ -85,7 +86,7 @@ export function drDir(): string {
 }
 
 export function drPython(): string {
-  return join(drDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(drDir())
 }
 
 export function drRepo(): string {
@@ -99,7 +100,7 @@ export function singerDir(): string {
 }
 
 export function singerPython(): string {
-  return join(singerDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(singerDir())
 }
 
 export function singerModels(): string {
@@ -140,7 +141,7 @@ export function ace15Dir(): string {
 }
 
 export function ace15Python(): string {
-  return join(ace15Dir(), 'Scripts', 'python.exe')
+  return venvPythonPath(ace15Dir())
 }
 
 export function ace15Repo(): string {
@@ -162,7 +163,7 @@ export function sepDir(): string {
 }
 
 export function sepPython(): string {
-  return join(sepDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(sepDir())
 }
 
 export function sepModels(): string {
@@ -170,7 +171,7 @@ export function sepModels(): string {
 }
 
 export function hasSep(): boolean {
-  return existsSync(join(sepDir(), 'Lib', 'site-packages', 'audio_separator'))
+  return existsSync(join(sitePackagesPath(sepDir()), 'audio_separator'))
 }
 
 // AI Instruments (MIDI-DDSP, Google Magenta): notes played like a real violin, flute, trumpet ... Its own environment,
@@ -180,11 +181,11 @@ export function ddspDir(): string {
 }
 
 export function ddspPython(): string {
-  return join(ddspDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(ddspDir())
 }
 
 export function hasDdsp(): boolean {
-  return existsSync(join(ddspDir(), 'Lib', 'site-packages', 'midi_ddsp'))
+  return existsSync(join(sitePackagesPath(ddspDir()), 'midi_ddsp'))
 }
 
 export function hasVenv(): boolean {
@@ -205,6 +206,8 @@ function capture(cmd: string, args: string[], timeout = 15000): Promise<{ code: 
 // The app's own Python 3.11: installed by the app itself (python.org installer, for this user only, no admin, not on
 // PATH) when the PC has no Python 3.10 to 3.12. All engines have packages for 3.11.
 const PY_VERSION = '3.11.9'
+/** The app's own Python 3.11 — Windows only: the installer is a Windows program. Everywhere else the
+ *  interpreter of the distribution is used (Settings → AI Engines shows which one was found). */
 export function bundledPythonDir(): string {
   return join(app.getPath('userData'), 'python311')
 }
@@ -242,7 +245,9 @@ function download(url: string, dest: string, log: (l: string) => void, redirects
 /** installs the app's own Python 3.11 (Windows): the official installer, silently, for this user, into the app's data */
 export async function installPython(log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
   if (existsSync(bundledPython())) return { ok: true }
-  if (process.platform !== 'win32') return { ok: false, error: 'Install Python 3.11 with your package manager.' }
+  // Windows only past this line: everywhere else the interpreter of the distribution is used, and the
+  // sentence names the package manager of that distribution (see platform.ts).
+  if (!isWindows()) return { ok: false, error: pythonGuidance(process.platform, osReleaseText()) }
   log(`Step: setting up Python ${PY_VERSION} for the app (about 25 MB, only once; nothing else on the PC is changed)`)
   const exe = join(tmpdir(), `python-${PY_VERSION}-amd64.exe`)
   try {
@@ -269,10 +274,7 @@ export async function findPython(): Promise<PythonCmd | null> {
     const m = /Python (\d+\.\d+\.\d+)/.exec(r.out)
     if (r.code === 0 && m) return { cmd: bundledPython(), args: [], version: m[1] }
   }
-  const candidates: Array<[string, string[]]> = [
-    ['py', ['-3.11']], ['py', ['-3.12']], ['py', ['-3.10']], ['py', ['-3.13']],
-    ['py', ['-3']], ['python', []], ['python3', []]
-  ]
+  const candidates = pythonCandidates()
   for (const [cmd, pre] of candidates) {
     const r = await capture(cmd, [...pre, '--version'], 8000)
     const m = /Python (\d+)\.(\d+)\.(\d+)/.exec(r.out)
@@ -456,9 +458,20 @@ async function checkTorch(torchVariant: string, log: (l: string) => void): Promi
 }
 
 async function venvPythonMinor(): Promise<number | null> {
+  // the environment says it itself (pyvenv.cfg); only ask the interpreter when it does not
+  try {
+    const minor = pythonMinorFromVenv(readFileSync(join(venvDir(), 'pyvenv.cfg'), 'utf-8'))
+    if (minor) return Number(minor.split('.')[1])
+  } catch { /* no pyvenv.cfg: ask the interpreter below */ }
   const r = await capture(venvPython(), ['--version'], 10000)
   const m = /Python 3\.(\d+)/.exec(r.out)
   return m ? Number(m[1]) : null
+}
+
+/** the text of /etc/os-release, so the Python hint can name the right package manager ("" on Windows) */
+function osReleaseText(): string {
+  if (isWindows()) return ''
+  try { return readFileSync('/etc/os-release', 'utf-8') } catch { return '' }
 }
 
 let running: ChildProcess | null = null
@@ -790,14 +803,14 @@ async function installDdsp(py: PythonCmd | null, log: (l: string) => void): Prom
   if (minor < 9 || minor > 11) {
     // TensorFlow 2.15 has no build for Python 3.12+: use an installed 3.11 or 3.10 if there is one
     const other = await (async () => {
-      for (const v of ['-3.11', '-3.10']) {
-        const r = await capture('py', [v, '--version'], 8000)
+      for (const [cmd, args] of pythonCandidates()) {
+        const r = await capture(cmd, [...args, '--version'], 8000)
         const m = /Python (\d+\.\d+\.\d+)/.exec(r.out)
-        if (r.code === 0 && m) return { cmd: 'py', args: [v], version: m[1] }
+        if (r.code === 0 && m && Number(m[2]) >= 9 && Number(m[2]) <= 11) return { cmd, args, version: m[1] }
       }
       return null
     })()
-    if (!other) return { ok: false, error: `AI Instruments need Python 3.10 or 3.11 (found ${py.version}). Install Python 3.11 from python.org (it can stay next to your other Python) and try again.` }
+    if (!other) return { ok: false, error: `AI Instruments need Python 3.10 or 3.11 (found ${py.version}). ${pythonGuidance(process.platform, osReleaseText())}` }
     cmd = other
   }
   if (!existsSync(ddspPython())) {
@@ -894,7 +907,7 @@ export async function installGroups(
   }
 
   if (!hasVenv()) {
-    if (!py) return { ok: false, error: `Python ${MIN_PYTHON.join('.')}+ not found. Install it from python.org and tick "Add to PATH".` }
+    if (!py) return { ok: false, error: `Python ${MIN_PYTHON.join('.')}+ was not found. ${pythonGuidance(process.platform, osReleaseText())}` }
     mkdirSync(join(venvDir(), '..'), { recursive: true })
     if (await run(py.cmd, [...py.args, '-m', 'venv', venvDir()], log) !== 0) {
       return { ok: false, error: 'Could not create the Python environment.' }
