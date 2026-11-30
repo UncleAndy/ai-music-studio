@@ -1,5 +1,5 @@
 {
-  description = "AI Music Studio: run the released AppImage on NixOS (no libfuse.so.2, no /lib64), and a shell for building it from source";
+  description = "AI Music Studio for NixOS: nix build .# builds the studio and its VST plugin host from source (no libfuse.so.2, no /lib64 needed)";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
 
@@ -9,9 +9,24 @@
       forEachSystem = f: nixpkgs.lib.genAttrs systems (system: f (import nixpkgs { inherit system; }));
     in
     {
-      packages = forEachSystem (pkgs: {
-        # nix build .#   ->  ./result/bin/ai-music-studio   (no FUSE, no /lib64 — see nix/appimage.nix)
-        ai-music-studio = pkgs.callPackage ./nix/appimage.nix {
+      packages = forEachSystem (pkgs:
+        let
+          pluginHost = pkgs.callPackage ./nix/plugin-host.nix { };
+        in
+        {
+        # nix build .#   ->  ./result/bin/ai-music-studio
+        # Built from source: no release, no dist/, no FUSE, no /lib64 (see nix/app.nix).
+        inherit pluginHost;
+        plugin-host = pluginHost;      # the same, with the name one would type
+        ai-music-studio = pkgs.callPackage ./nix/app.nix {
+          inherit pluginHost;
+          pnpm = pkgs.callPackage ./nix/pnpm.nix { };
+        };
+
+        # Wrapping the *released* AppImage instead (a user who wants the shipped binary):
+        #   nix build .#ai-music-studio-appimage     (needs the release's hash in nix/appimage.nix)
+        # and a locally built one is wrapped by hand, see nix/run-local-appimage.sh.
+        ai-music-studio-appimage = pkgs.callPackage ./nix/appimage.nix {
           version = "1.1.0";
           # A locally built AppImage cannot be named here: the source of a flake is what Git tracks, and
           # dist/ is ignored. Without it the released asset of `version` is fetched (then fill in `hash`
@@ -27,7 +42,8 @@
         # nix develop — everything the project needs (see CLAUDE.md, "Checks")
         default = pkgs.mkShell {
           packages = with pkgs; [
-            nodejs_22 pnpm python311 cmake ninja pkg-config gcc
+            nodejs_22 python311 cmake ninja pkg-config gcc
+            (callPackage ./nix/pnpm.nix { })
             freetype fontconfig libx11 libxrandr libxinerama libxcursor libxcomposite
             alsa-lib libGL xorgproto gtk3
             zlib stdenv.cc.cc.lib

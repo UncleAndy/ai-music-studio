@@ -48,21 +48,20 @@ nix run nixpkgs#appimage-run -- ./AIMusicStudio-<version>.AppImage    # NixOS
 4. **Sound:** the Studio and the VST plugin host play through ALSA (PipeWire and PulseAudio work through it). **Settings → Audio** lets you pick the device, the buffer size and the sample rate; the Windows-only DirectML option is not offered — with an AMD card the AI runs on the processor in this version.
 5. **VST plugins:** 64-bit VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3` (plus your own folders). 32-bit plugins are Windows-only.
 
-**On NixOS** the repository carries a flake that builds a wrapper with the libraries of the distribution
-inside it — no FUSE, no `/lib64`, nothing to install by hand:
+**On NixOS** the repository carries a flake that builds the studio from source with the libraries of the
+distribution inside it — no FUSE, no `/lib64`, nothing to install by hand, and the version comes from
+`apps/desktop/package.json`, so nothing has to be kept in step by hand:
 
 ```bash
 nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-music-studio
 ./result/bin/ai-music-studio
 ```
 
-`nix build .#` wraps the AppImage of the released version. A developer who has the file in `dist` wraps that
-one instead:
-
-```bash
-nix/run-local-appimage.sh                                   # wraps and starts the newest one in dist
-nix/run-local-appimage.sh /path/AIMusicStudio-1.1.0.AppImage
-```
+It builds the VST plugin host as well (`nix build .#plugin-host`) and carries a shell for development
+(`nix develop`). The wrapper puts a Python 3.11 into the PATH, so the setup assistant can install the AI
+engines right away. If you would rather run the **released** AppImage through the same kind of wrapper:
+`nix build .#ai-music-studio-appimage` (that one needs the release's hash in `nix/appimage.nix`), and a
+locally built AppImage is wrapped by `nix/run-local-appimage.sh`.
 
 **Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
 
