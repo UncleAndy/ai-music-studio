@@ -69,7 +69,7 @@ SoulX re-singing was dropped: sung words were recognised badly.
 4. **New screenshots** for README and wiki: **done** (26.11.2026, rack look, all pages; README lists everything the app does, wiki Home rewritten). **Version 1.0.0 was released on 26.11.2026** and the owner installed it.
 5. **New promo video** (owner, 26.11.2026: the AI steps (make a song, split stems, sing) as screenshots with captions; everything else as a real screen recording with a visible mouse, scripted with Playwright on the browser preview, sound added with ffmpeg; the owner's own sounds) (scripts and earlier versions on the branch `promo`; v4 was the last one) with the owner's
    sounds, plus a new YouTube text.
-6. After 1.0: Linux version (AppImage), the posts in forums and blogs (list below), SignPath reapplication.
+6. After 1.0: **Linux version (AppImage) — in work since 29.11.2026 on the branch `linux-adapt`** (the AppImage builds, the engines install on Linux, VST3 plays through ALSA, the card is detected; still open: installs on NixOS need `LD_LIBRARY_PATH` or a flake, AMD/ROCm is not wired into the installer), the posts in forums and blogs (list below), SignPath reapplication.
 
 Still open from earlier: the YouTube user's results for MIDI recording (53.7/53.8) and the music generation (he tests
 after his trip); the plugin-host crash on the first scan still lacks a user log; an own-voice prompt for SoulX.

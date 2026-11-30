@@ -6,7 +6,7 @@
 
 **🎬 [Watch the 0.60 tour on YouTube (2 minutes)](https://youtu.be/FTNmsRxWuy4)**
 
-**Free, open-source AI music studio for Windows:** make songs, seamless loops and stems with AI on your own PC, split songs into stems, turn audio into MIDI, sing your melodies with AI voices, play AI instruments, mix and master, and arrange it all in a full studio (DAW) with piano roll, mixer, automation and VST plugins. No account, no subscription. The AI assistant works with Claude, ChatGPT, Gemini, Grok or completely free and local with Ollama.
+**Free, open-source AI music studio for Windows and Linux:** make songs, seamless loops and stems with AI on your own PC, split songs into stems, turn audio into MIDI, sing your melodies with AI voices, play AI instruments, mix and master, and arrange it all in a full studio (DAW) with piano roll, mixer, automation and VST plugins. No account, no subscription. The AI assistant works with Claude, ChatGPT, Gemini, Grok or completely free and local with Ollama.
 
 Mastering Tutorial https://www.youtube.com/watch?v=-RmKFy6dFB4
 
@@ -25,6 +25,55 @@ No programming, no command line: just the installer.
 
 **[📖 Wiki: every menu and function explained](https://github.com/pierrecinema/ai-music-studio/wiki)** · Manual (German, incl. first-time setup): [docs/MANUAL.md](docs/MANUAL.md) · Testing and reporting problems: [docs/TESTING.md](docs/TESTING.md) · Test plan: [docs/TESTPLAN.md](docs/TESTPLAN.md)
 
+## Easy Linux installation (AppImage)
+
+No programming, no command line: one file, no installer.
+
+1. **Download** `AIMusicStudio-<version>.AppImage` from the **[latest release](https://github.com/pierrecinema/ai-music-studio/releases/latest)**.
+2. **Make it executable and start it:**
+
+```bash
+chmod +x AIMusicStudio-<version>.AppImage
+./AIMusicStudio-<version>.AppImage
+```
+
+   Should it stop with `dlopen(): error loading libfuse.so.2`, then FUSE 2 is missing (Ubuntu and Debian: `sudo apt install libfuse2`). These run it without FUSE:
+
+```bash
+./AIMusicStudio-<version>.AppImage --appimage-extract-and-run         # unpacks itself, then starts
+nix run nixpkgs#appimage-run -- ./AIMusicStudio-<version>.AppImage    # NixOS
+```
+
+3. **For the AI features** (songs, loops, stems, mastering): the same **setup assistant** as on Windows checks the computer and installs a package with one click. On Linux it uses the Python 3.10 to 3.12 of your distribution — **Settings → AI Engines** shows which one was found, and when none is there it names the package manager of your distribution. The models download once (several GB).
+4. **Sound:** the Studio and the VST plugin host play through ALSA (PipeWire and PulseAudio work through it). **Settings → Audio** lets you pick the device, the buffer size and the sample rate; the Windows-only DirectML option is not offered — with an AMD card the AI runs on the processor in this version.
+5. **VST plugins:** 64-bit VST3 plugins are searched in `~/.vst3`, `/usr/lib/vst3` and `/usr/local/lib/vst3` (plus your own folders). 32-bit plugins are Windows-only.
+
+**On NixOS** the repository carries a flake that builds the studio from source with the libraries of the
+distribution inside it — no FUSE, no `/lib64`, nothing to install by hand, and the version comes from
+`apps/desktop/package.json`, so nothing has to be kept in step by hand:
+
+```bash
+nix build .#            # from a checkout, or: nix build github:pierrecinema/ai-music-studio
+./result/bin/ai-music-studio
+```
+
+It runs the studio inside a curated environment of its own (an FHS sandbox), so it starts the same way on
+every machine, whatever the session carries. The bare package, without that environment, is
+`nix build .#ai-music-studio`.
+
+It builds the VST plugin host as well (`nix build .#plugin-host`) and carries a shell for development
+(`nix develop`). The wrapper puts a Python 3.11 into the PATH, so the setup assistant can install the AI
+engines right away. Updates come from the flake (`nix flake update` and a rebuild), not from the in-app
+updater — an installation from the store is not an AppImage, so the updater has nothing to replace. If you would rather run the **released** AppImage through the same kind of wrapper:
+`nix build .#ai-music-studio-appimage` (that one needs the release's hash in `nix/appimage.nix`), and a
+locally built AppImage is wrapped by `nix/run-local-appimage.sh`.
+
+**Updates come automatically** for the AppImage too: the app checks for new versions and downloads them with one click (Settings → Updates). You need a glibc-based distribution (Ubuntu 22.04+, Debian 12+, Fedora, Arch …), 10 to 20 GB free space for the models, and — only for the AI features — a Python 3.10 to 3.12.
+
+**Building and running it yourself:** the [source build](#optional-build-from-source-developers-only) has
+an *On Linux* part — what to install, how the AppImage and the C++ plugin host are produced, and the two
+pitfalls that cost time there.
+
 ### ☕ Buy me a coffee
 
 AI Music Studio is free and stays free, made in my spare time. If it saves you time or makes you a track you love, you can buy me a coffee. It keeps the project going: new features, more AI models and code signing for the installer. A ⭐ on GitHub helps too!
@@ -33,11 +82,14 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.8: open a song in Create with all its settings
+### New in 1.1.0: a Linux version (AppImage)
 
-- **Library:** **Open in Create with all settings** loads everything a song was made with (model, steps, length, tempo, key, language, voice, LoRAs and more) into Create music: change what you want and render again.
-- Since 1.0.7: a Source Track loads even where TorchCodec is missing, and the Steps slider is locked with the Turbo model (it always renders with 8 steps). Since 1.0.2: **Feedback → Report on GitHub**.
-
+- **AI Music Studio runs on Linux now:** one AppImage, the same app — the setup assistant installs the AI engines, VST3 plugins play through ALSA/PipeWire, updates come automatically, and all eight languages are there.
+- **The graphics card is found on Linux.** Until now the card's name was read from the Windows registry only, so a Linux machine was treated as CPU-only even with a working CUDA or ROCm build of PyTorch. The app now asks `nvidia-smi`, `rocm-smi` and `lspci`, lets PyTorch decide what really runs, and — when nothing can be looked at — says so instead of claiming there is no card.
+- **Settings → AI Engines** names the right package manager when Python is missing (Linux), instead of pointing at python.org.
+- **VST plugin search** looks where plugins really live on the running system, and 32-bit plugins are reported as unsupported on Linux instead of as a broken installation.
+- **Free plugins** (Surge XT, Dexed, Stochas) come from the Linux releases of their projects; CHOW Kick publishes only a `.deb`, so it stays Windows-only.
+- **Closing the window stops everything:** the AI workers of the backend are ended as a group on Linux too.
 ### 1.0: the first stable version
 
 - **Every page has a new look** since 0.99: the Studio with the Piano Roll under the tracks, Create, the Vocal Editor with 39 built-in voices, AI Instruments on a stage, a Mixer with a mix assistant, the Stem Splitter with a lane per stem, and Audio → MIDI with goal cards and a result table.
@@ -197,7 +249,7 @@ ai-music-studio/
 
 ## Optional: build from source (developers only)
 
-*Not needed to use the app: the [Windows installer](#easy-windows-installation) is all you need.* This is for people who want to change the code.
+*Not needed to use the app: the [Windows installer](#easy-windows-installation) or the [Linux AppImage](#easy-linux-installation-appimage) is all you need.* This is for people who want to change the code.
 
 ### Prerequisites
 
@@ -216,6 +268,7 @@ pnpm install
 cd apps/server
 python -m venv .venv
 .venv\Scripts\activate      # Windows
+source .venv/bin/activate    # Linux / macOS
 pip install -r requirements.txt
 
 # 3. Start the Python backend
@@ -225,6 +278,77 @@ python main.py
 cd ../..
 pnpm dev
 ```
+
+### On Linux
+
+Below is everything the released AppImage is made of — same sources, same steps, on any glibc distribution.
+On NixOS the [flake](#easy-linux-installation-appimage) does all of it for you.
+
+**What has to be there** (Debian/Ubuntu names, translate for your distribution):
+
+- Node.js 20+ and pnpm (`corepack enable` picks up the pinned version)
+- Python 3.10 to 3.12 — for the backend and the AI engines
+- CMake 3.22+, Ninja and a C++17 compiler — only for the plugin host
+- system libraries: `build-essential pkg-config libasound2-dev libx11-dev libxrandr-dev libxinerama-dev
+  libxcursor-dev libxcomposite-dev libfreetype-dev libfontconfig1-dev libgl1-mesa-dev libgtk-3-dev`
+
+**1. The C++ plugin host** (VST3, plus VST2 with FST) — build it before the app when you want plugins, the
+app packages the binary from `packages/plugin-host/dist` (`extraResources` in `apps/desktop/package.json`):
+
+```bash
+cmake -S packages/plugin-host -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DAMS_BUILD_TEST_PLUGIN=ON
+cmake --build build -j$(nproc)
+mkdir -p packages/plugin-host/dist
+cp build/AMSPluginHost_artefacts/Release/ams-plugin-host packages/plugin-host/dist/
+```
+
+JUCE is downloaded by CMake. For VST2 hosting add `-DAMS_FST_DIR=/path/to/FST` (free headers, see
+<https://git.iem.at/zmoelnig/FST>); without it the host loads VST3 only.
+
+**2. The app and the AppImage**
+
+```bash
+pnpm install
+
+cd apps/desktop
+pnpm typecheck && pnpm test        # 245 unit tests
+pnpm build:linux                   # electron-vite build + electron-builder --linux AppImage
+cd ../..
+
+ls dist/AIMusicStudio-*.AppImage
+```
+
+`electron-vite build` has to run from `apps/desktop` (its config lives there). From the repository root it
+fails with *"An entry point is required in the electron vite main config"*, and `electron-builder` then
+quietly packages whatever old `out/` directory it finds — so run the two steps as above, or through
+`pnpm build:linux`.
+
+**3. Running it**
+
+```bash
+./dist/AIMusicStudio-<version>.AppImage                                # FUSE 2 needed, see above
+./dist/AIMusicStudio-<version>.AppImage --appimage-extract-and-run     # without FUSE
+./dist/AIMusicStudio-<version>.AppImage --appimage-extract && ./squashfs-root/AppRun
+```
+
+The app starts its backend and the plugin host itself; on the first start the setup assistant installs the
+AI engines into `~/.config/desktop/engines` (Python 3.10 to 3.12 from your distribution is enough). Logs
+are in `~/.config/desktop/logs` (`main.log`, `backend.log`, `crash.log`).
+
+**4. Development, without packaging**
+
+```bash
+pnpm dev        # Electron + renderer with hot reload, from the repository root
+```
+
+**Two things that cost time on Linux:**
+
+- **Do not add a store's or a walk-in `libEGL`/`libGLESv2` to the loader path of an Electron app.** Chromium
+  brings its own EGL/GLES; a foreign copy in `LD_LIBRARY_PATH` wins over it (`RUNPATH` is searched after
+  `LD_LIBRARY_PATH`) and the GPU process then fails with `eglInitialize ... EGL_NOT_INITIALIZED`.
+- **`Zygote could not fork` / `write: Broken pipe` right at start-up** is a symptom, not the cause: the
+  browser process died first and the zygote is reporting the closed channel. The AppImage keeps this away by
+  running the app inside its own environment instead of the session's.
 
 ## AI Configuration
 

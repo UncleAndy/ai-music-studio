@@ -1,5 +1,5 @@
 import { spawn, execFile, ChildProcess } from 'child_process'
-import { createWriteStream, existsSync, mkdirSync, renameSync, rmSync, statfsSync, writeFileSync } from 'fs'
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statfsSync, writeFileSync } from 'fs'
 import { tmpdir, totalmem, cpus } from 'os'
 import https from 'https'
 import { join } from 'path'
@@ -7,6 +7,7 @@ import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { modelsDir } from './settings'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
+import { isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from './platform'
 
 export interface EngineStatus {
   pythonFound: boolean
@@ -18,9 +19,13 @@ export interface EngineStatus {
   cpu: string
   venvReady: boolean
   installed: Record<string, boolean>
-  gpu: 'nvidia' | 'amd' | 'none'
+  gpu: GpuVendor                    // "unknown": no tool could be asked — not the same as "none"
+  platform: string                  // "win32" | "linux" | "darwin": the page hides what does not exist here
+  pythonHint: string                // what to do about Python on this system (see platform.ts)
   serverReady: boolean
 }
+
+export type GpuVendor = 'nvidia' | 'amd' | 'none' | 'unknown'
 
 interface PythonCmd { cmd: string; args: string[]; version: string }
 
@@ -51,7 +56,7 @@ export function venvDir(): string {
 }
 
 export function venvPython(): string {
-  return join(venvDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(venvDir())
 }
 
 // pip's download cache for our installs: kept apart from the shared one in %LOCALAPPDATA%\pip so that
@@ -67,11 +72,11 @@ export function dmlDir(): string {
 }
 
 export function dmlPython(): string {
-  return join(dmlDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(dmlDir())
 }
 
 export function hasDml(): boolean {
-  return existsSync(join(dmlDir(), 'Lib', 'site-packages', 'torch_directml'))
+  return existsSync(join(sitePackagesPath(dmlDir()), 'torch_directml'))
 }
 
 // DiffRhythm: full songs in one go. It is not a pip package: its repository is cloned next to the models
@@ -81,7 +86,7 @@ export function drDir(): string {
 }
 
 export function drPython(): string {
-  return join(drDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(drDir())
 }
 
 export function drRepo(): string {
@@ -95,7 +100,7 @@ export function singerDir(): string {
 }
 
 export function singerPython(): string {
-  return join(singerDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(singerDir())
 }
 
 export function singerModels(): string {
@@ -136,7 +141,7 @@ export function ace15Dir(): string {
 }
 
 export function ace15Python(): string {
-  return join(ace15Dir(), 'Scripts', 'python.exe')
+  return venvPythonPath(ace15Dir())
 }
 
 export function ace15Repo(): string {
@@ -158,7 +163,7 @@ export function sepDir(): string {
 }
 
 export function sepPython(): string {
-  return join(sepDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(sepDir())
 }
 
 export function sepModels(): string {
@@ -166,7 +171,7 @@ export function sepModels(): string {
 }
 
 export function hasSep(): boolean {
-  return existsSync(join(sepDir(), 'Lib', 'site-packages', 'audio_separator'))
+  return existsSync(join(sitePackagesPath(sepDir()), 'audio_separator'))
 }
 
 // AI Instruments (MIDI-DDSP, Google Magenta): notes played like a real violin, flute, trumpet ... Its own environment,
@@ -176,11 +181,11 @@ export function ddspDir(): string {
 }
 
 export function ddspPython(): string {
-  return join(ddspDir(), 'Scripts', 'python.exe')
+  return venvPythonPath(ddspDir())
 }
 
 export function hasDdsp(): boolean {
-  return existsSync(join(ddspDir(), 'Lib', 'site-packages', 'midi_ddsp'))
+  return existsSync(join(sitePackagesPath(ddspDir()), 'midi_ddsp'))
 }
 
 export function hasVenv(): boolean {
@@ -201,6 +206,8 @@ function capture(cmd: string, args: string[], timeout = 15000): Promise<{ code: 
 // The app's own Python 3.11: installed by the app itself (python.org installer, for this user only, no admin, not on
 // PATH) when the PC has no Python 3.10 to 3.12. All engines have packages for 3.11.
 const PY_VERSION = '3.11.9'
+/** The app's own Python 3.11 — Windows only: the installer is a Windows program. Everywhere else the
+ *  interpreter of the distribution is used (Settings → AI Engines shows which one was found). */
 export function bundledPythonDir(): string {
   return join(app.getPath('userData'), 'python311')
 }
@@ -238,7 +245,9 @@ function download(url: string, dest: string, log: (l: string) => void, redirects
 /** installs the app's own Python 3.11 (Windows): the official installer, silently, for this user, into the app's data */
 export async function installPython(log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
   if (existsSync(bundledPython())) return { ok: true }
-  if (process.platform !== 'win32') return { ok: false, error: 'Install Python 3.11 with your package manager.' }
+  // Windows only past this line: everywhere else the interpreter of the distribution is used, and the
+  // sentence names the package manager of that distribution (see platform.ts).
+  if (!isWindows()) return { ok: false, error: pythonGuidance(process.platform, osReleaseText()) }
   log(`Step: setting up Python ${PY_VERSION} for the app (about 25 MB, only once; nothing else on the PC is changed)`)
   const exe = join(tmpdir(), `python-${PY_VERSION}-amd64.exe`)
   try {
@@ -265,10 +274,7 @@ export async function findPython(): Promise<PythonCmd | null> {
     const m = /Python (\d+\.\d+\.\d+)/.exec(r.out)
     if (r.code === 0 && m) return { cmd: bundledPython(), args: [], version: m[1] }
   }
-  const candidates: Array<[string, string[]]> = [
-    ['py', ['-3.11']], ['py', ['-3.12']], ['py', ['-3.10']], ['py', ['-3.13']],
-    ['py', ['-3']], ['python', []], ['python3', []]
-  ]
+  const candidates = pythonCandidates()
   for (const [cmd, pre] of candidates) {
     const r = await capture(cmd, [...pre, '--version'], 8000)
     const m = /Python (\d+)\.(\d+)\.(\d+)/.exec(r.out)
@@ -282,32 +288,46 @@ export async function findPython(): Promise<PythonCmd | null> {
   return null
 }
 
-async function detectGpuNow(): Promise<'nvidia' | 'amd' | 'none'> {
+async function detectGpuNow(): Promise<GpuVendor> {
   // The registry first: instant and it works where WMI does not answer (owner's PC: PowerShell's
   // Get-CimInstance gave nothing, the registry named the "AMD Radeon R9 200 Series"). Then PowerShell; wmic is
   // removed from recent Windows 11. Laptops often list an integrated and a discrete chip: NVIDIA wins, then AMD.
-  const attempts: Array<[string, string[]]> = [
+  const windowsAttempts: Array<[string, string[]]> = [
     ['reg', ['query', 'HKLM\\SYSTEM\\CurrentControlSet\\Control\\Class\\{4d36e968-e325-11ce-bfc1-08002be10318}', '/s', '/v', 'DriverDesc']],
     ['powershell', ['-NoProfile', '-NonInteractive', '-Command', '(Get-CimInstance Win32_VideoController).Name']],
     ['wmic', ['path', 'win32_VideoController', 'get', 'name']]
   ]
+  // Linux: no registry to read, so ask the drivers themselves and the PCI bus as the last resort.
+  const linuxAttempts: Array<[string, string[]]> = [
+    ['nvidia-smi', ['--query-gpu=name', '--format=csv,noheader']],
+    ['rocm-smi', ['--showproductname']],
+    ['lspci', ['-nn']]
+  ]
+  const attempts = isWindows() ? windowsAttempts : linuxAttempts
   for (const [cmd, args] of attempts) {
-    let out = (await capture(cmd, args, 20000)).out.toLowerCase()
+    const r = await capture(cmd, args, 20000)
+    if (r.code !== 0) continue                        // the tool is not installed (or failed)
+    let out = r.out.toLowerCase()
     if (cmd === 'reg') out = out.split(/\r?\n/).filter((l) => l.includes('driverdesc')).join('\n')
     if (!out.trim()) continue
     if (/nvidia|geforce|rtx|gtx|quadro/.test(out)) return 'nvidia'
     if (/radeon|amd/.test(out)) return 'amd'
     return 'none'
   }
-  return 'none'
+  // Nothing answered: "I could not look" is not "there is no card". Answering "none" here made the
+  // installer pick the processor wheels without a word on a machine that has a card — and told the
+  // user his card does not exist.
+  return 'unknown'
 }
 
 // the graphics card does not change while the app runs: ask once
 // "none" is not kept: on a busy PC (AI workers running) PowerShell can take longer than the timeout and the card was
 // then reported as missing until the next start (owner, R9 290 shown as "none · CPU")
-let gpuOnce: Promise<'nvidia' | 'amd' | 'none'> | null = null
-export function detectGpu(): Promise<'nvidia' | 'amd' | 'none'> {
-  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none') gpuOnce = null; return g })
+let gpuOnce: Promise<GpuVendor> | null = null
+export function detectGpu(): Promise<GpuVendor> {
+  // only a real answer is kept: "none" (a card may still be busy) and "unknown" (a tool may have been
+  // missing) are asked again on the next look
+  gpuOnce ??= detectGpuNow().then((g) => { if (g === 'none' || g === 'unknown') gpuOnce = null; return g })
   return gpuOnce
 }
 
@@ -351,6 +371,8 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
     venvReady: hasVenv(),
     installed,
     gpu,
+    pythonHint: pythonGuidance(process.platform, osReleaseText()),
+    platform: process.platform,
     serverReady
   }
 }
@@ -436,9 +458,20 @@ async function checkTorch(torchVariant: string, log: (l: string) => void): Promi
 }
 
 async function venvPythonMinor(): Promise<number | null> {
+  // the environment says it itself (pyvenv.cfg); only ask the interpreter when it does not
+  try {
+    const minor = pythonMinorFromVenv(readFileSync(join(venvDir(), 'pyvenv.cfg'), 'utf-8'))
+    if (minor) return Number(minor.split('.')[1])
+  } catch { /* no pyvenv.cfg: ask the interpreter below */ }
   const r = await capture(venvPython(), ['--version'], 10000)
   const m = /Python 3\.(\d+)/.exec(r.out)
   return m ? Number(m[1]) : null
+}
+
+/** the text of /etc/os-release, so the Python hint can name the right package manager ("" on Windows) */
+function osReleaseText(): string {
+  if (isWindows()) return ''
+  try { return readFileSync('/etc/os-release', 'utf-8') } catch { return '' }
 }
 
 let running: ChildProcess | null = null
@@ -464,8 +497,30 @@ export function isInstalling(): boolean {
   return running !== null
 }
 
+/** Unpack an archive. "tar" reads ZIP files on Windows (bsdtar) and macOS, but not on Linux, where the
+ *  release archives are ZIPs as well (Seed-VC, the ACE-Step fallback): use unzip there and keep tar as
+ *  the second try, so a machine without unzip still has a chance. */
+async function unpack(archive: string, dest: string, log: (l: string) => void): Promise<number> {
+  if (/\.zip$/i.test(archive) && !isWindows()) {
+    const code = await run('unzip', ['-o', archive, '-d', dest], log)
+    if (code === 0) return 0
+    log('unzip is not available or failed: trying tar as a second try.')
+  }
+  return run('tar', ['-xf', archive, '-C', dest], log)
+}
+
 async function installDiffRhythm(py: PythonCmd | null, log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
   if (!py) return { ok: false, error: 'Python 3.10 to 3.12 was not found.' }
+  // DiffRhythm runs on an NVIDIA card only, and its environment pins the CUDA build of PyTorch
+  // (about 2.5 GB). On a machine where the card is known not to be an NVIDIA one that download would be
+  // useless — say so instead of pulling it. "unknown" (no tool could be asked) still installs: the user
+  // sees the engine in Settings and may know better than the detector.
+  const gpu = await detectGpu()
+  if (gpu === 'amd' || gpu === 'none') {
+    return { ok: false, error: gpu === 'amd'
+      ? 'DiffRhythm needs an NVIDIA card: this machine has an AMD one. The other music engines (ACE-Step 1.5, MusicGen) work on the processor.'
+      : 'DiffRhythm needs an NVIDIA card, and none was found on this machine. The other music engines (ACE-Step 1.5, MusicGen) work on the processor.' }
+  }
   if (Number(py.version.split('.')[1]) > 12) {
     return { ok: false, error: `DiffRhythm needs Python 3.12 or older (found ${py.version}). Install Python 3.10 or 3.11.` }
   }
@@ -489,7 +544,9 @@ async function installDiffRhythm(py: PythonCmd | null, log: (l: string) => void)
   if (await run(drPython(), ['-m', 'pip', 'install', '-r', join(drRepo(), 'requirements.txt')], log) !== 0) {
     return { ok: false, error: 'Installing the DiffRhythm packages failed (see log).' }
   }
-  log('Also needed on Windows: eSpeak NG (https://github.com/espeak-ng/espeak-ng/releases, the .msi). Install it once, then DiffRhythm can sing.')
+  log(isWindows()
+    ? 'Also needed on Windows: eSpeak NG (https://github.com/espeak-ng/espeak-ng/releases, the .msi). Install it once, then DiffRhythm can sing.'
+    : 'Also needed: eSpeak NG from your package manager (Debian/Ubuntu: apt install espeak-ng, Fedora: dnf install espeak-ng, Arch: pacman -S espeak-ng). Install it once, then DiffRhythm can sing.')
   return { ok: true }
 }
 
@@ -554,7 +611,7 @@ async function installVoiceChange(py: PythonCmd | null, torchVariant: string, lo
     try { await download(`https://codeload.github.com/Plachtaa/seed-vc/zip/${SEEDVC_COMMIT}`, zip, log) } catch (e) {
       return { ok: false, error: `Could not fetch Seed-VC from GitHub (${(e as Error).message}).` }
     }
-    if (await run('tar', ['-xf', zip, '-C', d], log) !== 0) return { ok: false, error: 'Could not unpack Seed-VC.' }
+    if (await unpack(zip, d, log) !== 0) return { ok: false, error: 'Could not unpack Seed-VC.' }
     try { rmSync(zip, { force: true }) } catch { /* temp */ }
     const unpacked = join(d, `seed-vc-${SEEDVC_COMMIT}`)
     if (existsSync(unpacked)) { try { rmSync(repo, { recursive: true, force: true }) } catch { /* none */ } ; renameSync(unpacked, repo) }
@@ -602,7 +659,7 @@ async function installAce15(py: PythonCmd | null, torchVariant: string, log: (l:
         return { ok: false, error: `Could not fetch ACE-Step 1.5 from GitHub (${(e as Error).message}).` }
       }
       const parent = join(ace15Repo(), '..')
-      if (await run('tar', ['-xf', zip, '-C', parent], log) !== 0) return { ok: false, error: 'Could not unpack ACE-Step 1.5.' }
+      if (await unpack(zip, parent, log) !== 0) return { ok: false, error: 'Could not unpack ACE-Step 1.5.' }
       try { rmSync(zip, { force: true }) } catch { /* temp */ }
       const unpacked = join(parent, 'ACE-Step-1.5-main')
       if (existsSync(unpacked)) { try { rmSync(ace15Repo(), { recursive: true, force: true }) } catch { /* none */ } ; renameSync(unpacked, ace15Repo()) }
@@ -700,11 +757,15 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
     await run(sepPython(), ['-m', 'pip', 'install', '--upgrade', 'pip'], log)
   }
   let extra = 'cpu'
+  // Every part of PyTorch has to come from one index: a torchvision from PyPI does not belong to a torch
+  // built from these indexes ("operator torchvision::nms does not exist"), and audio-separator needs both.
+  let torchIndex = 'https://download.pytorch.org/whl/cpu'
   if (torchVariant === 'cuda') {
     log('NVIDIA card: CUDA build of PyTorch and ONNX Runtime GPU.')
     let ok = false
     for (const tag of await cudaIndexes()) {
-      if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', cudaIndexUrl(tag)], log) === 0) { ok = true; break }
+      const index = cudaIndexUrl(tag)
+      if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', index], log) === 0) { ok = true; torchIndex = index; break }
     }
     if (!ok) return { ok: false, error: 'Installing PyTorch (CUDA) for fast vocal separation failed (see log).' }
     extra = 'gpu'
@@ -712,7 +773,7 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
     log('AMD / Intel graphics or none: DirectML build, so a DirectX 12 graphics card can help (falls back to the processor).')
     extra = 'dml'
   } else {
-    if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', 'https://download.pytorch.org/whl/cpu'], log) !== 0) {
+    if (await run(sepPython(), ['-m', 'pip', 'install', 'torch', '--index-url', torchIndex], log) !== 0) {
       return { ok: false, error: 'Installing PyTorch (CPU) for fast vocal separation failed (see log).' }
     }
   }
@@ -723,6 +784,22 @@ async function installSep(py: PythonCmd | null, torchVariant: string, log: (l: s
         await run(sepPython(), ['-m', 'pip', 'install', 'audio-separator[cpu]'], log) !== 0) {
       return { ok: false, error: 'Installing audio-separator failed (see log).' }
     }
+  }
+  // torchvision arrives with audio-separator and often does not match this PyTorch — the first split would
+  // then fail with "operator torchvision::nms does not exist". Install the one from the same index
+  // (removing it is no option here: audio-separator's onnx2torch imports torchvision).
+  const startCheck = (): ReturnType<typeof capture> =>
+    capture(sepPython(), ['-c', 'import torch, torchvision; from audio_separator.separator import Separator; print("ok")'], 180000)
+  let check = await startCheck()
+  if (check.code !== 0 && /torchvision/.test(check.out)) {
+    log('torchvision does not belong to this PyTorch: installing the one from the same index.')
+    if (await run(sepPython(), ['-m', 'pip', 'install', '--force-reinstall', '--no-deps', 'torchvision', '--index-url', torchIndex], log) === 0) {
+      check = await startCheck()
+    }
+  }
+  if (check.code !== 0) {
+    log(check.out.split(/\r?\n/).slice(-8).join('\n'))
+    return { ok: false, error: 'Fast vocal separation is installed but does not start (see the log). Press "Install selected" again; if it stays, send the log.' }
   }
   mkdirSync(sepModels(), { recursive: true })
   log('Fast vocal separation is installed. Its model (about 60 MB) downloads on the first split.')
@@ -738,14 +815,14 @@ async function installDdsp(py: PythonCmd | null, log: (l: string) => void): Prom
   if (minor < 9 || minor > 11) {
     // TensorFlow 2.15 has no build for Python 3.12+: use an installed 3.11 or 3.10 if there is one
     const other = await (async () => {
-      for (const v of ['-3.11', '-3.10']) {
-        const r = await capture('py', [v, '--version'], 8000)
+      for (const [cmd, args] of pythonCandidates()) {
+        const r = await capture(cmd, [...args, '--version'], 8000)
         const m = /Python (\d+\.\d+\.\d+)/.exec(r.out)
-        if (r.code === 0 && m) return { cmd: 'py', args: [v], version: m[1] }
+        if (r.code === 0 && m && Number(m[2]) >= 9 && Number(m[2]) <= 11) return { cmd, args, version: m[1] }
       }
       return null
     })()
-    if (!other) return { ok: false, error: `AI Instruments need Python 3.10 or 3.11 (found ${py.version}). Install Python 3.11 from python.org (it can stay next to your other Python) and try again.` }
+    if (!other) return { ok: false, error: `AI Instruments need Python 3.10 or 3.11 (found ${py.version}). ${pythonGuidance(process.platform, osReleaseText())}` }
     cmd = other
   }
   if (!existsSync(ddspPython())) {
@@ -840,7 +917,7 @@ export async function installGroups(
   }
 
   if (!hasVenv()) {
-    if (!py) return { ok: false, error: `Python ${MIN_PYTHON.join('.')}+ not found. Install it from python.org and tick "Add to PATH".` }
+    if (!py) return { ok: false, error: `Python ${MIN_PYTHON.join('.')}+ was not found. ${pythonGuidance(process.platform, osReleaseText())}` }
     mkdirSync(join(venvDir(), '..'), { recursive: true })
     if (await run(py.cmd, [...py.args, '-m', 'venv', venvDir()], log) !== 0) {
       return { ok: false, error: 'Could not create the Python environment.' }

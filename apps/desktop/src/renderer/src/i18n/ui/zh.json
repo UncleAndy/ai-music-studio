@@ -1277,7 +1277,7 @@
  "Update": "更新",
  "VST instruments": "VST 乐器",
  "What plays the notes of this track": "由什么来演奏此音轨的音符",
- "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the Windows device. Only one program can use an ASIO driver at a time.": "使用 ASIO 时，工作室、母带处理和测试音通过插件宿主在此设备上播放；媒体库和“创作音乐”中的预览仍使用 Windows 设备。同一时间只有一个程序能使用 ASIO 驱动。",
+ "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the system device. Only one program can use an ASIO driver at a time.": "使用 ASIO 时，工作室、母带处理和测试音通过插件宿主在此设备上播放；媒体库和“创作音乐”中的预览仍使用 Windows 设备。同一时间只有一个程序能使用 ASIO 驱动。",
  "not found": "未找到",
  "searching": "正在搜索",
  "starting": "正在启动",

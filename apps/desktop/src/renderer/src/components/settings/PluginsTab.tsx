@@ -30,7 +30,14 @@ function FreePlugins(): React.ReactElement {
     setMsg(null); setBusy((b) => ({ ...b, [id]: tr('starting') }))
     try {
       const r = await api.freeInstall(id)
-      if (!r.ok) { setMsg(trf('{name}: no zip download in the current release ({tag}). The release page opens: install it from there, then press Search for plugins.', { name: f.name, tag: r.tag ?? '' })); void api.freePage?.(id); return }
+      if (!r.ok) {
+        // two different things: the project publishes nothing for this system, or the release is named
+        // differently than expected
+        setMsg(r.reason === 'no-linux-build'
+          ? trf('{name}: this project publishes no Linux build. Its own page opens: install it with your package manager or from that page, then press Search for plugins.', { name: f.name })
+          : trf('{name}: no zip download in the current release ({tag}). The release page opens: install it from there, then press Search for plugins.', { name: f.name, tag: r.tag ?? '' }))
+        void api.freePage?.(id); return
+      }
       const dir = await api.freeDir!()
       s.addFolder(dir)
       setInstalled((x) => ({ ...x, [id]: true }))
@@ -78,6 +85,7 @@ function FreePlugins(): React.ReactElement {
 
 export function PluginsTab(): React.ReactElement {
   const s = usePluginsStore()
+  const usualFolders = usePluginsStore((s) => (s.defaultFolders.length ? s.defaultFolders : DEFAULT_FOLDERS))
   const [filter, setFilter] = useState('')
   const [showFailed, setShowFailed] = useState(false)
   useEffect(() => { if (!s.loaded) void s.load() }, [s.loaded])
@@ -108,7 +116,7 @@ export function PluginsTab(): React.ReactElement {
       <div style={box}>
         <div style={{ fontSize: 12, fontWeight: 600, marginBottom: 6 }}>{tr('Folders')}</div>
         <div style={{ ...muted, marginBottom: 6 }}>{tr('Always searched (where plugins are usually installed):')}</div>
-        {DEFAULT_FOLDERS.map((f) => <div key={f} style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{f}</div>)}
+        {usualFolders.map((f) => <div key={f} style={{ fontSize: 12, fontFamily: 'monospace', color: 'var(--text-secondary)' }}>{f}</div>)}
         {s.folders.length > 0 && <div style={{ ...muted, margin: '8px 0 4px' }}>{tr('Your folders:')}</div>}
         {s.folders.map((f) => (
           <div key={f} style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 12, fontFamily: 'monospace' }}>

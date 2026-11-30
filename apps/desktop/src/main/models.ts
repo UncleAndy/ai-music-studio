@@ -11,6 +11,7 @@ import { app } from 'electron'
 import { listLoras, LORA_DIR } from './loras'
 import { DEFAULT_MODELS_DIR, MODEL_SUBDIRS, type ModelId, modelsDir, writeSettings } from './settings'
 import { isInstalling, pipCacheDir, venvDir } from './engines'
+import { isWindows } from './platform'
 
 export type ModelStatus = 'missing' | 'partial' | 'downloading' | 'complete'
 export interface Component { name: string; bytes: number }
@@ -244,12 +245,16 @@ function cachedSpace(path: string): { free: number; total: number } {
 // ── caches: only these exact folders can ever be cleared ─────────────────────
 
 function cachePaths(): Record<CacheId, Omit<CacheEntry, 'id' | 'bytes'>> {
-  const local = process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+  // Windows keeps these under %LOCALAPPDATA%; every other system uses the XDG cache folder, which is
+  // where pip and electron-updater really put them there.
+  const local = isWindows()
+    ? process.env.LOCALAPPDATA ?? join(homedir(), 'AppData', 'Local')
+    : process.env.XDG_CACHE_HOME ?? join(homedir(), '.cache')
   return {
     'pip-shared': {
       name: 'pip download cache',
       description: 'Downloaded Python packages, shared with other Python programs on this PC. Only costs download time if cleared.',
-      path: join(local, 'pip', 'Cache')
+      path: isWindows() ? join(local, 'pip', 'Cache') : join(local, 'pip')
     },
     'pip-app': {
       name: 'Installer leftovers',

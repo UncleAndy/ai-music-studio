@@ -38,6 +38,11 @@ import { GENRES, generateSong, romanChord, toMode } from '../src/renderer/src/li
 import { buildMultiBank, noteNumber } from '../src/renderer/src/audio/soundbank'
 import { bassist, bassRoot, chordName, detectChords, drummer, DRUM, DRUM_STYLES, fillChords, guitarist, guitarVoicing, parseChord, parseProgression, BASS_STYLES, GUITAR_STYLES } from '../src/renderer/src/lib/band'
 import { analyze, BiquadBank, CompressorCore, crossover, LimiterCore, MultibandCore, StereoCore, truePeakTaps } from '../src/renderer/src/audio/master/dsp'
+import { execSuffix, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from '../src/main/platform'
+import { pluginFolders } from '../src/main/plugin-folders'
+import { mkdirSync, rmSync, writeFileSync } from 'fs'
+import { tmpdir } from 'os'
+import { join } from 'path'
 
 let failed = 0
 let passed = 0
@@ -722,6 +727,47 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('open in Create: wrong types and unknown settings are ignored', odd.steps === DEFAULT_PARAMS.steps && !('unknownSetting' in odd) && odd.randomizeSeed === DEFAULT_PARAMS.randomizeSeed && Object.keys(odd.selectedLoras).length === 0)
   const lines = settingLines({ engine: 'ace-step-1.5', steps: 40, language: 'German', voice: 'female', selectedLoras: { rapper: 1 }, sourceTrack: 'C:\\\\music\\\\pop.wav' })
   check('Settings line: Turbo shows no steps, the rest is listed', !lines.some(([k]) => k === 'Steps') && lines.some(([k, v]) => k === 'Model' && v === 'ACE-Step 1.5 Turbo') && lines.some(([k, v]) => k === 'LoRA' && v === 'rapper') && lines.some(([k, v]) => k === 'Source Track' && v === 'pop.wav'))
+}
+// ── platform paths (Linux adaptation): venv layout, site-packages, interpreter list ──
+{
+  const v = join(tmpdir(), `ams-platform-test-${process.pid}`)
+  rmSync(v, { recursive: true, force: true })
+  mkdirSync(join(v, 'bin'), { recursive: true })
+  mkdirSync(join(v, 'lib', 'python3.11', 'site-packages'), { recursive: true })
+  writeFileSync(join(v, 'bin', 'python'), '')
+  writeFileSync(join(v, 'pyvenv.cfg'), 'home = /usr/bin\nversion_info = 3.11.16.final.0\nversion = 3.11.16\n')
+  check('platform: a Linux venv keeps its Python in bin/', venvPythonPath(v, 'linux') === join(v, 'bin', 'python'))
+  check('platform: a Windows venv keeps its Python in Scripts/', venvPythonPath(v, 'win32') === join(v, 'Scripts', 'python.exe'))
+  check('platform: site-packages from pyvenv.cfg', sitePackagesPath(v, 'linux') === join(v, 'lib', 'python3.11', 'site-packages'))
+  check('platform: site-packages on Windows stays Lib/site-packages', sitePackagesPath(v, 'win32') === join(v, 'Lib', 'site-packages'))
+  check('platform: the venv Python version comes from pyvenv.cfg', pythonMinorFromVenv('version = 3.10.13\n') === '3.10' && pythonMinorFromVenv('version_info = 3.11.16.final.0\n') === '3.11' && pythonMinorFromVenv('home = /usr/bin\n') === null)
+  rmSync(join(v, 'pyvenv.cfg'))
+  check('platform: without pyvenv.cfg the folder in lib/ decides', sitePackagesPath(v, 'linux') === join(v, 'lib', 'python3.11', 'site-packages'))
+  check('platform: an environment that does not exist yet still answers with a path', sitePackagesPath(join(v, 'nope'), 'linux').endsWith(join('lib', 'python3', 'site-packages')))
+  check('platform: no .exe suffix off Windows', execSuffix('linux') === '' && execSuffix('win32') === '.exe')
+  const lin = pythonCandidates('linux'), win = pythonCandidates('win32')
+  check('platform: Linux looks for python3.x and never for py', lin.every(([cmd]) => cmd.startsWith('python3')))
+  check('platform: Windows asks py -3.11 first', win[0][0] === 'py' && win[0][1][0] === '-3.11')
+  check('platform: the Python hint names the package manager of the system',
+    pythonGuidance('linux', 'ID=nixos\n').includes('nix')
+    && pythonGuidance('linux', 'ID=ubuntu\n').includes('python3-venv')
+    && pythonGuidance('linux', 'ID=arch\n').toLowerCase().includes('pacman')
+    && pythonGuidance('win32', '').includes('python.org'))
+  rmSync(v, { recursive: true, force: true })
+}
+
+// ── plugin folders per platform (Linux adaptation) ──
+{
+  const win = pluginFolders('win32', '/home/andy')
+  const lin = pluginFolders('linux', '/home/andy')
+  check('plugin folders: Windows keeps Program Files, the 32-bit entries included',
+    win.some((f) => f.includes('Common Files\\VST3')) && win.some((f) => f.includes('(x86)')))
+  check('plugin folders: Linux lists the places JUCE looks in itself',
+    lin.includes('/usr/lib/vst3') && lin.includes('/usr/local/lib/vst3') && lin.includes('/home/andy/.vst3'))
+  check('plugin folders: every Linux path is absolute (the host drops the others)',
+    lin.every((f) => f.startsWith('/')))
+  check('plugin folders: no path of the other system leaks in',
+    lin.every((f) => !f.includes('Program Files')) && win.every((f) => !f.startsWith('/')))
 }
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)

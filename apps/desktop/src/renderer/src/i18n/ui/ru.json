@@ -1323,7 +1323,7 @@
  "Update": "Обновить",
  "VST instruments": "VST-инструменты",
  "What plays the notes of this track": "Что играет ноты этой дорожки",
- "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the Windows device. Only one program can use an ASIO driver at a time.": "С ASIO Студия, Мастеринг и тестовый тон играют через хост плагинов на этом устройстве; прослушивание в Библиотеке и в Создать музыку остаётся на устройстве Windows. Драйвер ASIO может одновременно использовать только одна программа.",
+ "With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the system device. Only one program can use an ASIO driver at a time.": "С ASIO Студия, Мастеринг и тестовый тон играют через хост плагинов на этом устройстве; прослушивание в Библиотеке и в Создать музыку остаётся на устройстве Windows. Драйвер ASIO может одновременно использовать только одна программа.",
  "not found": "не найдено",
  "searching": "поиск",
  "starting": "запуск",
