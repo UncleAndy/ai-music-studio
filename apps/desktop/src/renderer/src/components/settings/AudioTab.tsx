@@ -31,7 +31,7 @@ function HostDeviceSection({ s }: { s: ReturnType<typeof audioSettings> }): Reac
   return (
     <>
       {err && <div style={{ ...hint, color: 'var(--orange)' }}>{trf('The plugin host could not be started: {m}', { m: err })}</div>}
-      {types && !asio && <div style={{ ...hint, color: 'var(--orange)' }}>{tr('No ASIO driver found. Install the ASIO driver of your audio interface, or ASIO4ALL / FlexASIO for the sound of the mainboard. Until then the other drivers below can be used.')}</div>}
+      {types?.some((t) => t.type === 'ASIO') && !asio && <div style={{ ...hint, color: 'var(--orange)' }}>{tr('No ASIO driver found. Install the ASIO driver of your audio interface, or ASIO4ALL / FlexASIO for the sound of the mainboard. Until then the other drivers below can be used.')}</div>}
       <label style={row}>{tr('Driver')}
         <select style={field} value={type?.type ?? s.hostType} onChange={(e) => setAudioSettings({ hostType: e.target.value, hostDevice: '' })}>
           {(types ?? [{ type: s.hostType, devices: [] }]).map((t) => <option key={t.type} value={t.type}>{t.type}</option>)}
@@ -70,7 +70,7 @@ function HostDeviceSection({ s }: { s: ReturnType<typeof audioSettings> }): Reac
           {info.hasPanel && <div style={row}><span /><span><button className="btn btn-ghost" style={{ fontSize: 11 }} onClick={() => void showHostPanel()}>{tr('Driver settings (ASIO control panel)…')}</button></span></div>}
         </>
       )}
-      <div style={hint}>{tr('With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the Windows device. Only one program can use an ASIO driver at a time.')}</div>
+      <div style={hint}>{tr('With ASIO the Studio, Mastering and the test tone play through the plugin host on this device; the previews in the Library and Create music stay on the system device. Only one program can use an ASIO driver at a time.')}</div>
     </>
   )
 }

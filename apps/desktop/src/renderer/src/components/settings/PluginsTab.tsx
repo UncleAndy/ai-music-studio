@@ -30,7 +30,14 @@ function FreePlugins(): React.ReactElement {
     setMsg(null); setBusy((b) => ({ ...b, [id]: tr('starting') }))
     try {
       const r = await api.freeInstall(id)
-      if (!r.ok) { setMsg(trf('{name}: no zip download in the current release ({tag}). The release page opens: install it from there, then press Search for plugins.', { name: f.name, tag: r.tag ?? '' })); void api.freePage?.(id); return }
+      if (!r.ok) {
+        // two different things: the project publishes nothing for this system, or the release is named
+        // differently than expected
+        setMsg(r.reason === 'no-linux-build'
+          ? trf('{name}: this project publishes no Linux build. Its own page opens: install it with your package manager or from that page, then press Search for plugins.', { name: f.name })
+          : trf('{name}: no zip download in the current release ({tag}). The release page opens: install it from there, then press Search for plugins.', { name: f.name, tag: r.tag ?? '' }))
+        void api.freePage?.(id); return
+      }
       const dir = await api.freeDir!()
       s.addFolder(dir)
       setInstalled((x) => ({ ...x, [id]: true }))
