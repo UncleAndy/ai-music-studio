@@ -7,7 +7,7 @@ import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
 import { modelsDir } from './settings'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
-import { isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, sitePackagesPath, venvPythonPath } from './platform'
+import { isAiInstrumentsPython, isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from './platform'
 
 export interface EngineStatus {
   pythonFound: boolean
@@ -805,8 +805,10 @@ async function installDdsp(py: PythonCmd | null, log: (l: string) => void): Prom
     const other = await (async () => {
       for (const [cmd, args] of pythonCandidates()) {
         const r = await capture(cmd, [...args, '--version'], 8000)
-        const m = /Python (\d+\.\d+\.\d+)/.exec(r.out)
-        if (r.code === 0 && m && Number(m[2]) >= 9 && Number(m[2]) <= 11) return { cmd, args, version: m[1] }
+        // the version of `python --version` is "Python 3.11.9": the minor is the second number, not the second
+        // capture group of a regex with one group — with that, this loop never returned anything
+        const found = pythonVersionFromOutput(r.out)
+        if (r.code === 0 && isAiInstrumentsPython(found?.minor ?? null)) return { cmd, args, version: found!.version }
       }
       return null
     })()
