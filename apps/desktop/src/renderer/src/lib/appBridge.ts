@@ -12,7 +12,7 @@ import { useUIStore } from '../stores/ui.store'
 import { isInstrumentLike, type PluginInfo } from '../audio/vst/host'
 import { FREE_PLUGINS } from './freeCatalog'
 import { PACK_INSTRUMENTS } from '../audio/soundbank'
-import { TIMBRES } from '../audio/synth'
+import { isDrumSound, TIMBRES } from '../audio/synth'
 import { INSERT_PARAMS, INSERT_LABEL, insertDefaults, RETURN_DEFAULTS } from '../audio/fx'
 import { GENRES, generateSong, SECTION_LABEL, type Mode } from './songgen'
 import { DRUM_STYLES, BASS_STYLES, GUITAR_STYLES, drummer, bassist, guitarist, parseProgression, fillChords, detectChords, chordName,
@@ -291,7 +291,7 @@ const HANDLERS: Record<string, (a: Args) => unknown | Promise<unknown>> = {
     const p = proj()
     const tracks = (a.track ? [trackOf(a.track)] : p.tracks.filter((t) => t.type === 'midi'))
     const data = tracks.map((t, i) => ({
-      name: t.name, channel: t.sound === 'drums' || (t.program ?? 0) >= 128 ? 9 : i % 16 === 9 ? 10 : i % 16,
+      name: t.name, channel: isDrumSound(t.sound) || (t.program ?? 0) >= 128 ? 9 : i % 16 === 9 ? 10 : i % 16,
       notes: t.clips.flatMap((c) => (c.notes ?? []).filter((n) => n.startTime < c.duration).map((n) => ({ pitch: n.pitch, startTime: c.startTime + n.startTime, duration: Math.min(n.duration, c.duration - n.startTime), velocity: n.velocity }))),
     })).filter((t) => t.notes.length)
     if (!data.length) throw new Error('No MIDI notes to export.')
@@ -715,7 +715,7 @@ const HANDLERS: Record<string, (a: Args) => unknown | Promise<unknown>> = {
     const opts = { bars, beatsPerBar: per, seed: Math.max(1, Math.round(Number(a.seed ?? 1))), intensity: num(a.intensity), humanize: num(a.humanize), swing: num(a.swing) }
     let chords = a.chords ? fillChords(parseProgression(String(a.chords), per, Number(a.beatsPerChord ?? per)).chords, beats) : []
     if (!chords.length && part !== 'drums') {
-      const notes = proj().tracks.filter((t) => t.type === 'midi' && t.sound !== 'drums' && (t.program ?? 0) < 128).flatMap((t) => t.clips.flatMap((c) => (c.notes ?? []).map((n) => ({ pitch: n.pitch, start: c.startTime + n.startTime, duration: n.duration }))))
+      const notes = proj().tracks.filter((t) => t.type === 'midi' && !isDrumSound(t.sound) && (t.program ?? 0) < 128).flatMap((t) => t.clips.flatMap((c) => (c.notes ?? []).map((n) => ({ pitch: n.pitch, start: c.startTime + n.startTime, duration: n.duration }))))
       chords = detectChords(notes, startBeat, startBeat + beats, per).map((c) => ({ ...c, beat: c.beat - startBeat }))
       if (!chords.length) throw new Error('Give chords (for example "Am F C G"): there are no chords in the song at these bars.')
     }

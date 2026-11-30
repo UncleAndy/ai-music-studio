@@ -1,14 +1,18 @@
 // A small built-in synthesizer for MIDI notes: two detuned oscillators through a low-pass filter
 // with an envelope. Works on a live AudioContext and on an OfflineAudioContext (export).
 
-export type Timbre = 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808'
+export type Timbre = 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808' | 'kit808' | 'kit909'
 
 /** the built-in sounds a track can choose (Channel → Instrument) */
 export const TIMBRES: Array<{ id: Timbre; label: string }> = [
   { id: 'soft', label: 'Synth (soft)' }, { id: 'lead', label: 'Synth lead' }, { id: 'bass', label: 'Synth bass' },
   { id: 'keys', label: 'Electric piano' }, { id: 'guitar', label: 'Guitar (clean)' }, { id: 'eguitar', label: 'Guitar (distorted)' },
   { id: '808', label: '808 bass' }, { id: 'drums', label: 'Drum kit (GM)' },
+  { id: 'kit808', label: 'Drum machine 808' }, { id: 'kit909', label: 'Drum machine 909' },
 ]
+
+/** the sounds that are drum kits (they play the General MIDI drum notes: 36 kick, 38 snare, 42 hi-hat ...) */
+export const isDrumSound = (sound?: string): boolean => sound === 'drums' || sound === 'kit808' || sound === 'kit909'
 
 const mtof = (pitch: number): number => 440 * Math.pow(2, (pitch - 69) / 12)
 
@@ -22,6 +26,7 @@ export function playSynthNote(
   timbre: Timbre = 'soft'
 ): AudioScheduledSourceNode[] {
   if (timbre === 'drums') return playDrum(ctx, dest, pitch, velocity, when)
+  if (timbre === 'kit808' || timbre === 'kit909') return playMachineDrum(ctx, dest, timbre === 'kit909' ? '909' : '808', pitch, velocity, when)
   if (timbre === 'guitar' || timbre === 'eguitar') return playGuitar(ctx, dest, pitch, velocity, when, duration, timbre === 'eguitar')
   if (timbre === 'keys') return playKeys(ctx, dest, pitch, velocity, when, duration)
   if (timbre === '808') return play808(ctx, dest, pitch, velocity, when, duration)
@@ -173,6 +178,121 @@ export function playDrum(ctx: BaseAudioContext, dest: AudioNode, pitch: number, 
       const tom = TOMS[pitch]
       if (tom) out.push(toneHit(ctx, dest, when, tom * 1.6, tom, 0.08, 0.45, 0.7 * v), noiseHit(ctx, dest, when, 0.05, 0.12 * v, 'lowpass', 2500))
       else out.push(noiseHit(ctx, dest, when, 0.08, 0.2 * v, 'bandpass', 2000, 1))
+    }
+  }
+  return out
+}
+
+// ── drum machines 808 and 909: made in code (no recordings, nothing to license) ─────────────────────────
+// They follow the well known circuits: the 808 kick is a long sine that falls in pitch, its snare two tones plus noise, its
+// clap four quick noise bursts, its hats six square waves (the "metal" of the original) through a band and a high-pass.
+// The 909 is shorter and harder: a punchier kick with a click, a snappier snare, brighter hats. They sound like those
+// machines, not like their recordings. The same General MIDI drum notes as the drum kit above are played.
+
+export type DrumKit = '808' | '909'
+const METAL_HZ = [205.3, 304.4, 369.6, 522.7, 540, 800]
+
+/** the metallic noise of the hats and cymbals: six square waves through a band-pass and a high-pass */
+function metalHit(ctx: BaseAudioContext, dest: AudioNode, when: number, decay: number, level: number, highpass: number, band = 10000): AudioScheduledSourceNode[] {
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0, when)
+  g.gain.linearRampToValueAtTime(level, when + 0.001)
+  g.gain.exponentialRampToValueAtTime(0.0001, when + decay)
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = band; bp.Q.value = 1.1
+  const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = highpass; hp.Q.value = 0.7
+  bp.connect(hp).connect(g).connect(dest)
+  const oscs: AudioScheduledSourceNode[] = []
+  for (const f of METAL_HZ) {
+    const o = ctx.createOscillator()
+    o.type = 'square'
+    o.frequency.value = f
+    o.connect(bp)
+    o.start(when)
+    o.stop(when + decay + 0.02)
+    oscs.push(o)
+  }
+  return oscs
+}
+
+/** a bell-like pair of square waves through a band-pass (cowbell) */
+function cowbell(ctx: BaseAudioContext, dest: AudioNode, when: number, level: number): AudioScheduledSourceNode[] {
+  const g = ctx.createGain()
+  g.gain.setValueAtTime(0, when)
+  g.gain.linearRampToValueAtTime(level, when + 0.002)
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.3)
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 820; bp.Q.value = 1.0
+  bp.connect(g).connect(dest)
+  const oscs: AudioScheduledSourceNode[] = []
+  for (const f of [540, 800]) {
+    const o = ctx.createOscillator(); o.type = 'square'; o.frequency.value = f
+    o.connect(bp); o.start(when); o.stop(when + 0.32)
+    oscs.push(o)
+  }
+  return oscs
+}
+
+export function playMachineDrum(ctx: BaseAudioContext, dest: AudioNode, kit: DrumKit, pitch: number, velocity: number, when: number): AudioScheduledSourceNode[] {
+  const v = velGain(velocity)
+  const n9 = kit === '909'
+  const out: AudioScheduledSourceNode[] = []
+  const TOMS: Record<number, number> = { 41: 80, 43: 100, 45: 125, 47: 150, 48: 175, 50: 205 }
+  switch (pitch) {
+    case 35: case 36:                                                    // bass drum
+      if (n9) {
+        out.push(toneHit(ctx, dest, when, 210, 50, 0.035, 0.42, 1.0 * v))                      // short and punchy
+        out.push(toneHit(ctx, dest, when, 3200, 700, 0.006, 0.012, 0.3 * v, 'triangle'))      // the beater click
+        out.push(noiseHit(ctx, dest, when, 0.008, 0.25 * v, 'highpass', 2500))
+      } else {
+        out.push(toneHit(ctx, dest, when, 135, 45, 0.045, 0.95, 0.95 * v))                     // a long, deep sine
+        out.push(noiseHit(ctx, dest, when, 0.006, 0.1 * v, 'lowpass', 1500))
+      }
+      break
+    case 37:                                                             // rim shot
+      out.push(toneHit(ctx, dest, when, 1700, 1650, 0.02, 0.025, 0.3 * v, n9 ? 'triangle' : 'sine'), toneHit(ctx, dest, when, 480, 470, 0.02, 0.03, 0.25 * v, n9 ? 'triangle' : 'sine'))
+      out.push(noiseHit(ctx, dest, when, 0.02, 0.3 * v, 'bandpass', 1800, 3))
+      break
+    case 38: case 40:                                                    // snare drum
+      if (n9) {
+        out.push(toneHit(ctx, dest, when, 190, 175, 0.05, 0.11, 0.5 * v, 'triangle'), toneHit(ctx, dest, when, 330, 310, 0.04, 0.08, 0.28 * v, 'triangle'))
+        out.push(noiseHit(ctx, dest, when, 0.23, 0.6 * v, 'highpass', 1000))                    // the snappy noise
+      } else {
+        out.push(toneHit(ctx, dest, when, 180, 165, 0.05, 0.13, 0.45 * v), toneHit(ctx, dest, when, 330, 300, 0.04, 0.09, 0.22 * v))
+        out.push(noiseHit(ctx, dest, when, 0.17, 0.38 * v, 'highpass', 1800))
+      }
+      break
+    case 39: {                                                           // hand clap: quick bursts and a tail
+      const spread = n9 ? [0, 0.01, 0.021] : [0, 0.009, 0.019, 0.03]
+      const f = n9 ? 1500 : 1100
+      for (const d of spread) out.push(noiseHit(ctx, dest, when + d, 0.03, 2.4 * v, 'bandpass', f, 1.3))
+      out.push(noiseHit(ctx, dest, when + spread[spread.length - 1] + 0.002, n9 ? 0.28 : 0.22, 1.7 * v, 'bandpass', f, 1.1))
+      break
+    }
+    case 42: out.push(...metalHit(ctx, dest, when, n9 ? 0.035 : 0.045, (n9 ? 0.7 : 0.65) * v, n9 ? 8000 : 7000)); break          // closed hi-hat
+    case 44: out.push(...metalHit(ctx, dest, when, 0.03, 0.6 * v, 7500)); break                                                  // pedal hi-hat
+    case 46: out.push(...metalHit(ctx, dest, when, n9 ? 0.3 : 0.38, (n9 ? 0.62 : 0.6) * v, n9 ? 7500 : 6500)); break            // open hi-hat
+    case 49: case 57: case 52: case 55:                                  // crash and splash
+      out.push(...metalHit(ctx, dest, when, pitch === 55 ? 0.7 : 1.3, 0.2 * v, 5000, 8000))
+      out.push(noiseHit(ctx, dest, when, pitch === 55 ? 0.5 : 1.1, 0.18 * v, 'highpass', 4500))
+      break
+    case 51: case 59: case 53:                                           // ride and ride bell
+      out.push(...metalHit(ctx, dest, when, pitch === 53 ? 0.9 : 0.75, (pitch === 53 ? 0.4 : 0.35) * v, 6000, 9000))
+      break
+    case 54: case 69: case 70: case 82:                                  // tambourine, cabasa, maracas, shaker
+      out.push(noiseHit(ctx, dest, when, pitch === 54 ? 0.14 : 0.04, 0.2 * v, 'highpass', pitch === 54 ? 6000 : 7500))
+      break
+    case 56: out.push(...cowbell(ctx, dest, when, 0.2 * v)); break       // cowbell
+    case 75: case 76: case 77:                                           // claves, wood blocks
+      out.push(toneHit(ctx, dest, when, pitch === 75 ? 2500 : pitch === 76 ? 1800 : 1400, 1300, 0.02, 0.05, 0.35 * v))
+      break
+    case 60: case 61: case 62: case 63: case 64: {                       // bongos and congas
+      const f = [420, 320, 350, 280, 215][pitch - 60]
+      out.push(toneHit(ctx, dest, when, f * 1.25, f, 0.025, 0.22, 0.5 * v))
+      break
+    }
+    default: {
+      const tom = TOMS[pitch]
+      if (tom) out.push(toneHit(ctx, dest, when, tom * 1.35, tom, 0.07, n9 ? 0.3 : 0.45, 0.7 * v), noiseHit(ctx, dest, when, 0.02, 0.1 * v, 'lowpass', 2000))
+      else out.push(noiseHit(ctx, dest, when, 0.06, 0.15 * v, 'bandpass', 2000, 1))
     }
   }
   return out

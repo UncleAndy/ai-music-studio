@@ -2332,5 +2332,9 @@
  "The file type of the finished song: WAV and FLAC keep the full quality, MP3 is much smaller.": "Le type de fichier du morceau terminé : WAV et FLAC gardent toute la qualité, le MP3 est bien plus petit.",
  "The song fades in over this many seconds at the start (0 = no fade).": "Le morceau démarre en fondu sur ce nombre de secondes (0 = pas de fondu).",
  "The song fades out over this many seconds at the end (0 = no fade).": "Le morceau se termine en fondu sur ce nombre de secondes (0 = pas de fondu).",
- "What does this do?": "À quoi ça sert ?"
+ "What does this do?": "À quoi ça sert ?",
+ "Drum machine 808": "Boîte à rythmes 808",
+ "Drum machine 909": "Boîte à rythmes 909",
+ "TB-303 acid bass synthesizer (Open303 engine)": "Synthétiseur de basse TB-303 (acid, moteur Open303)",
+ "GPL-3. The acid bass line of house and techno: slide, accent, resonant filter. Put it on a MIDI track and write a 16th-note pattern.": "GPL-3. La ligne de basse acid de la house et de la techno : slide, accent, filtre résonant. À placer sur une piste MIDI avec un motif en doubles croches."
 }

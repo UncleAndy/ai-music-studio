@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.16
+
+### New
+
+- **Two drum machines in the Studio: *Drum machine 808* and *Drum machine 909*.** Pick them under *Channel → Instrument* on a MIDI track. They play the General MIDI drum notes (36 kick, 38 snare, 39 clap, 42 / 44 / 46 hi-hats, 37 rim shot, toms, cowbell, claves, crash and ride), so every drum pattern of the app (the Drummer, the song generator, imported MIDI files) plays on them. The 808 has the long, deep kick, the soft snare and the metallic hats; the 909 is shorter and harder, with a punchy kick and a snappy snare. They are made in code (a falling sine, noise bursts, six square waves for the hats), so there are no recordings and no licence to think about. They sound like those machines, not like their recordings.
+- **JC-303, a free TB-303 synthesizer, with one click.** *Settings → Plugins → Free instruments → JC-303 (Midilab)* downloads the current Windows release from GitHub (GPL-3, the Open303 engine inside), keeps only the VST3 and finds it in the plugin search. Put it on a MIDI track, write a 16th-note pattern with slides and accents, and you have the acid bass of house and techno. Nothing is bundled in the installer.
+
 ## 1.0.15
 
 ### Fixed

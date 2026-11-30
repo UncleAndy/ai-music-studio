@@ -33,10 +33,11 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.15: fix for "AI backend offline" (versions 1.0.11 to 1.0.14)
+### New in 1.0.16: drum machines 808 and 909, and a free TB-303
 
-- **Fixed:** after updating to 1.0.11 to 1.0.14 Create could show **"Backend offline"** with no model to choose and Settings → AI Engines listed everything as not installed, although the backend was running. 1.0.15 fixes it. Please update (Settings → Updates) and restart.
-- Since 1.0.14: *Instrumental* in Create also asks the model for "no vocals" (prompt and negative prompt). Since 1.0.13: a small **?** next to every control in Create. Since 1.0.12: date and time on the stem sets in the Library.
+- **Studio:** two built-in drum machines, *Drum machine 808* and *Drum machine 909* (*Channel → Instrument*), made in code: every drum pattern of the app plays on them.
+- **Settings → Plugins → Free instruments:** **JC-303**, a free TB-303 synthesizer (GPL-3), installs with one click: the acid bass of house and techno.
+- Since 1.0.15: the fix for "Backend offline" and the empty engine list that versions 1.0.11 to 1.0.14 could show. Since 1.0.14: *Instrumental* in Create asks the model for "no vocals".
 
 ### 1.0: the first stable version
 

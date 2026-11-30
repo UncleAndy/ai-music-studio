@@ -3,12 +3,13 @@
 // Nothing is bundled in the installer: each project's own release (and license) is used as it is published.
 import { app, ipcMain, shell, BrowserWindow } from 'electron'
 import { createWriteStream, existsSync, mkdirSync, rmSync } from 'fs'
+import { dropFolders } from './archive'
 import { join } from 'path'
 import { spawn } from 'child_process'
 import { Readable } from 'stream'
 import { pipeline } from 'stream/promises'
 
-interface FreePlugin { id: string; repo: string; assets: RegExp[]; page: string }
+interface FreePlugin { id: string; repo: string; assets: RegExp[]; page: string; drop?: RegExp[] }   // drop: folders of the unpacked zip that are not wanted (relative to the install folder)
 const FREE: FreePlugin[] = [
   // FM synthesizer modelled on the Yamaha DX7, GPL-3
   { id: 'dexed', repo: 'asb2m10/dexed', assets: [/win.*(x64|64).*\.zip$/i, /win.*\.zip$/i], page: 'https://github.com/asb2m10/dexed/releases/latest' },
@@ -16,6 +17,8 @@ const FREE: FreePlugin[] = [
   { id: 'surge', repo: 'surge-synthesizer/releases-xt', assets: [/win64.*plugins?only.*\.zip$/i, /win.*64.*\.zip$/i], page: 'https://github.com/surge-synthesizer/releases-xt/releases/latest' },
   // probability step sequencer (MIDI), GPL-3
   { id: 'stochas', repo: 'surge-synthesizer/stochas', assets: [/win.*64.*\.zip$/i, /win.*\.zip$/i], page: 'https://github.com/surge-synthesizer/stochas/releases/latest' },
+  // TB-303 bass synthesizer (acid): JC-303 by Midilab, built on the open Open303 engine, GPL-3 (Windows x64 zip with VST3, CLAP, LV2)
+  { id: 'jc303', repo: 'midilab/jc303', assets: [/windows.*x64.*plugins\.zip$/i, /win.*64.*\.zip$/i], page: 'https://github.com/midilab/jc303/releases/latest', drop: [/^[^/\\]+[/\\](LV2|CLAP|Standalone)$/i] },
   // kick drum synthesizer, BSD-3
   { id: 'chowkick', repo: 'Chowdhury-DSP/ChowKick', assets: [/win.*64.*\.zip$/i, /win.*\.zip$/i], page: 'https://github.com/Chowdhury-DSP/ChowKick/releases/latest' },
 ]
@@ -61,6 +64,7 @@ export function registerFreePluginHandlers(): void {
     rmSync(dir, { recursive: true, force: true })
     mkdirSync(dir, { recursive: true })
     try { await unzip(tmp, dir) } finally { rmSync(tmp, { force: true }) }
+    if (f.drop) dropFolders(dir, f.drop)
     return { ok: true, dir, tag: j.tag_name, asset: asset.name }
   })
 }

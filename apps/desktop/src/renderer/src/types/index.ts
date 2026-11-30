@@ -29,7 +29,7 @@ export interface Track {
   autoLanes?: AutoParam[]                 // the automation lanes shown below the track (volume and pan, sends)
   autoMin?: AutoParam[]                   // lanes made small (minimized)
   fx?: InsertFx[]                         // effects in the track (inserts), before the fader
-  sound?: 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808'   // MIDI tracks: the built-in sound (see audio/synth.ts)
+  sound?: 'soft' | 'bass' | 'lead' | 'drums' | 'guitar' | 'eguitar' | 'keys' | '808' | 'kit808' | 'kit909'   // MIDI tracks: the built-in sound (see audio/synth.ts)
   program?: number                        // MIDI tracks: a General MIDI instrument of the sound pack (0-127, 128+ drum kits)
   reverb?: number                         // MIDI tracks with the sound pack: room (0..1), unset = by instrument
   midiFx?: InsertFx[]                     // MIDI tracks: MIDI effects (arpeggiators, chord tools …) before the VST instrument

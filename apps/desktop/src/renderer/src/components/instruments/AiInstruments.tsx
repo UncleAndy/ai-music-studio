@@ -3,6 +3,7 @@
 //   Band           – drummer, bass player and guitarist that play along with the song's chords (MIDI, every PC)
 //   Orchestra      – a MIDI track played by MIDI-DDSP (13 orchestral instruments, on the processor)
 //   Text Instrument– any instrument described in words, played by ACE-Step from a MIDI track (NVIDIA)
+import { isDrumSound } from '../../audio/synth'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { nanoid } from 'nanoid'
 import { useProjectStore } from '../../stores/project.store'
@@ -30,7 +31,7 @@ const Note = ({ children, warn }: { children: React.ReactNode; warn?: boolean })
   <div style={{ fontSize: 11.5, color: warn ? '#fbbf24' : G.dim, lineHeight: 1.45, fontFamily: G.font }}>{children}</div>
 
 /** drum tracks have no chords (their notes are drum sounds) */
-const isDrums = (t: Track): boolean => t.sound === 'drums' || /drum|beat|perc/i.test(t.name)
+const isDrums = (t: Track): boolean => isDrumSound(t.sound) || /drum|beat|perc/i.test(t.name)
 
 /** the notes of a track in absolute beats */
 function notesOf(t: Track): Array<{ pitch: number; start: number; duration: number; velocity: number }> {
@@ -744,7 +745,7 @@ export function AiInstruments(): React.ReactElement {
   const audioAi = tracks.filter((t) => t.type !== 'midi' && /\(AI\)/.test(t.name))
   const lit: Partial<Record<MemberId, boolean>> = {
     composer: tracks.some((t) => t.name.startsWith(tr('Melody'))),
-    drums: tracks.some((t) => t.type === 'midi' && t.sound === 'drums'),
+    drums: tracks.some((t) => t.type === 'midi' && isDrumSound(t.sound)),
     bass: tracks.some((t) => t.type === 'midi' && (t.sound === 'bass' || t.sound === '808')),
     guitar: tracks.some((t) => t.type === 'midi' && (t.sound === 'guitar' || t.sound === 'eguitar')),
     orchestra: audioAi.some((t) => ORCHESTRA.some((o) => t.name.startsWith(tr(o.name)))),
