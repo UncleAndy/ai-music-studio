@@ -1374,3 +1374,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 |---|---|---|---|---|---|
 | 103.1 | Update auf 1.0.35; Create: **XL Turbo, fast**, Stil *techno, acid, 132 bpm*, Instrumental, 60 s, ACE Step Studio geschlossen | Im Log: „fp16: 0 … planning step is done on the processor“, dann eine Zeile `plan: …`; kein Kauderwelsch | | | 1.0.35 |
 | 103.2 | Zweiten Track erzeugen | Planung wieder auf dem Prozessor, ohne erneuten Neustart | | | 1.0.35 |
+
+## 104. Version 1.0.36: Genres, härterer Techno
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 104.1 | Create: unter dem Stil-Feld auf „Neue Vorschläge“ klicken | Unter den Vorschlägen kommen rock, pop, edm, soul, jazz, metal, country, latin vor | | | 1.0.36 |
+| 104.2 | XL Turbo schnell, *techno, acid, 132 bpm*, Instrumental | Dunkler, härterer Techno (kein Tech House) | | | 1.0.36 |
+| 104.3 | Je ein Track mit *jazz*, *country*, *edm* | Klingt nach dem Genre | | | 1.0.36 |
