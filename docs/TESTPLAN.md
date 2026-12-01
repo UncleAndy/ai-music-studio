@@ -1179,11 +1179,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 85.1 | Create, Lyrics: **Instrumental** wählen, Stil „acid house, rave, 132 bpm, squelchy acid bassline“ (ohne LoRA), eine Minute | Rein instrumental, keine Stimme, kein Chor, keine Vocal-Schnipsel | | | 1.0.14 |
-| 85.2 | Dasselbe mit dem LoRA techno-acesteps 1.5v1 | Weiterhin ohne Stimme (oder deutlich weniger als vorher) | | | 1.0.14 |
-| 85.3 | Instrumental mit **ACE-Step v1** und mit **MusicGen** | Läuft wie bisher, instrumental | | | 1.0.14 |
-| 85.4 | Ein normaler Song **mit Lyrics** (Mit Musik) | Wie bisher mit Gesang; der Prompt enthält kein „no vocals“ | | | 1.0.14 |
-| 85.5 | Library: der Instrumental-Song, „Open in Create with all settings“ | Instrumental ist wieder gewählt; der Prompt im Feld ist **dein** Text, ohne „no vocals“-Zusatz | | | 1.0.14 |
+| 85.1 | Create, Lyrics: **Instrumental** wählen, Stil „acid house, rave, 132 bpm, squelchy acid bassline“ (ohne LoRA), eine Minute | Rein instrumental, keine Stimme, kein Chor, keine Vocal-Schnipsel | ✅ | | 1.0.14 |
+| 85.2 | Dasselbe mit dem LoRA techno-acesteps 1.5v1 | Weiterhin ohne Stimme (oder deutlich weniger als vorher) | ✅ | | 1.0.14 |
+| 85.3 | Instrumental mit **ACE-Step v1** und mit **MusicGen** | Läuft wie bisher, instrumental | ✅ | | 1.0.14 |
+| 85.4 | Ein normaler Song **mit Lyrics** (Mit Musik) | Wie bisher mit Gesang; der Prompt enthält kein „no vocals“ | ✅ | | 1.0.14 |
+| 85.5 | Library: der Instrumental-Song, „Open in Create with all settings“ | Instrumental ist wieder gewählt; der Prompt im Feld ist **dein** Text, ohne „no vocals“-Zusatz | ✅ | | 1.0.14 |
 
 ## 86. Version 1.0.15: Backend offline behoben
 
@@ -1199,29 +1199,29 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 87.1 | Studio: MIDI-Spur, **Channel → Instrument** | In der Liste stehen **Drum machine 808** und **Drum machine 909** | | | 1.0.16 |
-| 87.2 | Den **Drummer** (AI Instruments) eine Spur machen lassen, Instrument auf *Drum machine 909* stellen, abspielen | Die Grooves spielen mit 909-Klang: Kick, Snare, Hi-Hats, Clap, kein Schlag fehlt | | | 1.0.16 |
-| 87.3 | Dasselbe mit *Drum machine 808* (z. B. mit einem Trap-Groove) | Lange tiefe Kick, weiche Snare, metallische Hi-Hats, Cowbell | | | 1.0.16 |
-| 87.4 | Pegel: Kick, Snare, Clap und Hi-Hats gegeneinander | Ausgewogen, nichts viel zu leise oder übersteuert | | | 1.0.16 |
-| 87.5 | Projekt mit einer 808/909-Spur speichern, schließen, öffnen; Export als WAV | Das Instrument ist noch gewählt; der Export klingt wie die Wiedergabe | | | 1.0.16 |
-| 87.6 | Song-Generator (Composer) einen Song erzeugen, dann die Drum-Spur auf 909 umstellen | Geht, die Noten bleiben | | | 1.0.16 |
-| 87.7 | **Settings → Plugins → Free instruments → JC-303** → *Install* | Download, entpackt; nach der Plugin-Suche steht **JC303** (VST3) in der Liste; kein LV2/CLAP-Eintrag, keine Fehlermeldung | | | 1.0.16 |
-| 87.8 | JC-303 auf eine MIDI-Spur legen, ein 16tel-Muster mit ein paar Slides schreiben | Quäkender, gleitender Acid-Bass | | | 1.0.16 |
-| 87.9 | Jeweils auf Deutsch stellen | Instrumentnamen und JC-303-Beschreibung sind übersetzt | | | 1.0.16 |
+| 87.1 | Studio: MIDI-Spur, **Channel → Instrument** | In der Liste stehen **Drum machine 808** und **Drum machine 909** | ✅ | | 1.0.16 |
+| 87.2 | Den **Drummer** (AI Instruments) eine Spur machen lassen, Instrument auf *Drum machine 909* stellen, abspielen | Die Grooves spielen mit 909-Klang: Kick, Snare, Hi-Hats, Clap, kein Schlag fehlt | ✅ | | 1.0.16 |
+| 87.3 | Dasselbe mit *Drum machine 808* (z. B. mit einem Trap-Groove) | Lange tiefe Kick, weiche Snare, metallische Hi-Hats, Cowbell | ✅ | | 1.0.16 |
+| 87.4 | Pegel: Kick, Snare, Clap und Hi-Hats gegeneinander | Ausgewogen, nichts viel zu leise oder übersteuert | ✅ | | 1.0.16 |
+| 87.5 | Projekt mit einer 808/909-Spur speichern, schließen, öffnen; Export als WAV | Das Instrument ist noch gewählt; der Export klingt wie die Wiedergabe | ✅ | | 1.0.16 |
+| 87.6 | Song-Generator (Composer) einen Song erzeugen, dann die Drum-Spur auf 909 umstellen | Geht, die Noten bleiben | ✅ | | 1.0.16 |
+| 87.7 | **Settings → Plugins → Free instruments → JC-303** → *Install* | Download, entpackt; nach der Plugin-Suche steht **JC303** (VST3) in der Liste; kein LV2/CLAP-Eintrag, keine Fehlermeldung | ✅ | | 1.0.16 |
+| 87.8 | JC-303 auf eine MIDI-Spur legen, ein 16tel-Muster mit ein paar Slides schreiben | Quäkender, gleitender Acid-Bass | ✅ | | 1.0.16 |
+| 87.9 | Jeweils auf Deutsch stellen | Instrumentnamen und JC-303-Beschreibung sind übersetzt | ✅ | | 1.0.16 |
 
 ## 88. Version 1.0.17: Genre Acid / Rave
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 88.1 | **AI Instruments** → Composer: Genre **Acid / Rave** wählen | Tempo 132, Tonart Moll; die Teile Melody, Keys, Bass, Drums stehen da | | | 1.0.17 |
-| 88.2 | **▶ Preview** | Eine Kick auf jedem Schlag, Claps, Hi-Hats auf den Offbeats; ein gleitender, quäkender Bass in 16teln; Stabs | | | 1.0.17 |
-| 88.3 | **Make the song in the Studio** | Vier MIDI-Spuren; Instrumente: *Drum machine 909*, *Acid bass (303 style)*, *Rave synth* | | | 1.0.17 |
-| 88.4 | Studio abspielen | Der Bass hat **Slides** (gleitet zwischen Tönen) und laute **Accents**; dieselbe Bass-Figur kehrt in jedem Takt wieder | | | 1.0.17 |
-| 88.5 | **🎲 Take** ein paar Mal | Jedes Mal ein anderes Bass-Muster | | | 1.0.17 |
-| 88.6 | Mix: Kick, Bass, Stabs gegeneinander; Export als WAV | Ausgewogen, nichts übersteuert; der Export klingt wie die Wiedergabe | | | 1.0.17 |
-| 88.7 | Mit installiertem **JC-303** (1.0.16): die Bass-Spur auf *Channel → Instrument → JC303* stellen | Echter 303-Sound mit denselben Noten (Slides kommen durch überlappende Noten) | | | 1.0.17 |
-| 88.8 | Bass-Spur mit installierten Sound-Packs (Settings → Audio) | Bleibt der Acid-Synth, kein Klavier-/Bass-Sample | | | 1.0.17 |
-| 88.9 | Sprachen umstellen | Genre- und Instrumentnamen übersetzt | | | 1.0.17 |
+| 88.1 | **AI Instruments** → Composer: Genre **Acid / Rave** wählen | Tempo 132, Tonart Moll; die Teile Melody, Keys, Bass, Drums stehen da | ✅ | | 1.0.17 |
+| 88.2 | **▶ Preview** | Eine Kick auf jedem Schlag, Claps, Hi-Hats auf den Offbeats; ein gleitender, quäkender Bass in 16teln; Stabs | ✅ | | 1.0.17 |
+| 88.3 | **Make the song in the Studio** | Vier MIDI-Spuren; Instrumente: *Drum machine 909*, *Acid bass (303 style)*, *Rave synth* | ✅ | | 1.0.17 |
+| 88.4 | Studio abspielen | Der Bass hat **Slides** (gleitet zwischen Tönen) und laute **Accents**; dieselbe Bass-Figur kehrt in jedem Takt wieder | ✅ | | 1.0.17 |
+| 88.5 | **🎲 Take** ein paar Mal | Jedes Mal ein anderes Bass-Muster | ✅ | | 1.0.17 |
+| 88.6 | Mix: Kick, Bass, Stabs gegeneinander; Export als WAV | Ausgewogen, nichts übersteuert; der Export klingt wie die Wiedergabe | ✅ | | 1.0.17 |
+| 88.7 | Mit installiertem **JC-303** (1.0.16): die Bass-Spur auf *Channel → Instrument → JC303* stellen | Echter 303-Sound mit denselben Noten (Slides kommen durch überlappende Noten) | ✅ | | 1.0.17 |
+| 88.8 | Bass-Spur mit installierten Sound-Packs (Settings → Audio) | Bleibt der Acid-Synth, kein Klavier-/Bass-Sample | ✅ | | 1.0.17 |
+| 88.9 | Sprachen umstellen | Genre- und Instrumentnamen übersetzt | ✅ | | 1.0.17 |
 
 ## 89. Version 1.0.18: Linux-Grundlage, Plugins, DiffRhythm
 
