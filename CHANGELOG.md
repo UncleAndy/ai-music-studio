@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.28
+
+### New
+
+- **Mastering: every module is a hardware unit, all of them fold up, small ones sit side by side.** *Stereo / mono bass*, *Saturation / exciter*, *Dynamic EQ* (and the VST slots) now have the same hardware look as the equalizer, compressor and Master: backlit knobs, rack ears. The small units take only half the width, so two of them sit in a row (for example Stereo and Saturation). Every unit minimizes with a click on its title or arrow; folded up, its title bar still shows what is set (for example "−18 dB · 2:1"). Modules that are switched off start folded up. The tiles of 1.0.26 are gone: the chain simply shows all units in its order.
+
 ## 1.0.27
 
 ### New

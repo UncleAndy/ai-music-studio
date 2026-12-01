@@ -2394,5 +2394,11 @@
  "HIGH": "AIGUS",
  "Equalizer (12 bands)": "Égaliseur (12 bandes)",
  "Equalizer (7 filters)": "Égaliseur (7 filtres)",
- "Minimize": "Réduire"
+ "Minimize": "Réduire",
+ "STEREO · MONO BASS": "STÉRÉO · BASSES EN MONO",
+ "SATURATION · EXCITER": "SATURATION · EXCITER",
+ "DYNAMIC EQ": "ÉGALISEUR DYNAMIQUE",
+ "12 bands": "12 bandes",
+ "bass below this frequency in mono (all the way left: off)": "basses sous cette fréquence en mono (tout à gauche : désactivé)",
+ "left / right balance": "balance gauche / droite"
 }

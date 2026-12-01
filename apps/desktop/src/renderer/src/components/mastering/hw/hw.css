@@ -7,8 +7,10 @@
 .hw-ear.l { left: 0; border-radius: 10px 0 0 10px; border-right: 1px solid #111; }
 .hw-ear.r { right: 0; border-radius: 0 10px 10px 0; border-left: 1px solid #111; }
 .hw-screw { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #aaa, #555); box-shadow: 0 1px 2px #000; }
-.hw-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
-.hw-title { font-size: 14px; letter-spacing: .16em; font-weight: 800; color: var(--text-primary); }
+.hw-head { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; overflow: hidden; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.hw-head > * { flex-shrink: 0; }
+.hw-head > .hw-sum { flex-shrink: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; color: #8b909a; }
+.hw-title { white-space: nowrap; font-size: 14px; letter-spacing: .16em; font-weight: 800; color: var(--text-primary); }
 .hw-chip { background: #2f3238; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 3px 11px; font-size: 11px; color: #c7cad1; cursor: pointer; }
 .hw-chip:hover { border-color: var(--accent); }
 .hw-chip.on { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }

@@ -2394,5 +2394,11 @@
  "HIGH": "ALTI",
  "Equalizer (12 bands)": "Equalizzatore (12 bande)",
  "Equalizer (7 filters)": "Equalizzatore (7 filtri)",
- "Minimize": "Riduci"
+ "Minimize": "Riduci",
+ "STEREO · MONO BASS": "STEREO · BASSI IN MONO",
+ "SATURATION · EXCITER": "SATURAZIONE · EXCITER",
+ "DYNAMIC EQ": "EQ DINAMICO",
+ "12 bands": "12 bande",
+ "bass below this frequency in mono (all the way left: off)": "bassi sotto questa frequenza in mono (tutto a sinistra: spento)",
+ "left / right balance": "bilanciamento sinistra / destra"
 }

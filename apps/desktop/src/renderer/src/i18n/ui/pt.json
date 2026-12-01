@@ -2394,5 +2394,11 @@
  "HIGH": "AGUDOS",
  "Equalizer (12 bands)": "Equalizador (12 bandas)",
  "Equalizer (7 filters)": "Equalizador (7 filtros)",
- "Minimize": "Minimizar"
+ "Minimize": "Minimizar",
+ "STEREO · MONO BASS": "ESTÉREO · GRAVES EM MONO",
+ "SATURATION · EXCITER": "SATURAÇÃO · EXCITER",
+ "DYNAMIC EQ": "EQ DINÂMICO",
+ "12 bands": "12 bandas",
+ "bass below this frequency in mono (all the way left: off)": "graves abaixo desta frequência em mono (todo à esquerda: desligado)",
+ "left / right balance": "balanço esquerda / direita"
 }
