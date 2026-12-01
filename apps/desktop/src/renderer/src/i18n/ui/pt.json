@@ -2348,7 +2348,6 @@
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "O motor rápido do ACE-Step não está instalado. Instale-o em Configurações → AI Engines → ACE-Step fast.",
  "ACE-Step fast: advanced": "ACE-Step fast: avançado",
  "Extra switches": "Opções extras",
- "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "Usar a etapa de planejamento (um modelo de linguagem escreve antes a estrutura e os códigos de áudio: mais lento, pode ser melhor)",
  "Save and restart the engine": "Salvar e reiniciar o motor",
- "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Opções permitidas: --no-fa (sem flash attention, tente se as músicas soarem erradas numa placa antiga), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NOME."
+ "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "A etapa de planejamento é a chave «Let the model think» do Create. Opções permitidas: --no-fa (sem flash attention, tente se as músicas soarem erradas numa placa antiga), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NOME."
 }

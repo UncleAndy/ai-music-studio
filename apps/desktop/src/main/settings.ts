@@ -8,7 +8,6 @@ interface Settings {
   libraryDir?: string
   enginesDir?: string
   acecppArgs?: string        // extra switches for the fast ACE-Step engine, e.g. "--no-fa"
-  acecppLm?: boolean         // use its planning step (language model)
 }
 
 const file = (): string => join(app.getPath('userData'), 'settings.json')

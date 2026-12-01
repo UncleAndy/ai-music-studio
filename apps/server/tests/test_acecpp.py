@@ -216,6 +216,19 @@ def test_without_the_planning_step_only_the_music_model_runs(tmp_path, monkeypat
     assert out.read_bytes().endswith(b"fake-audio-3")
 
 
+def test_create_switch_let_the_model_think_turns_the_planning_step_on(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls4.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 2, "think": True}, str(tmp_path / "l.wav"),
+                    engine="ace-step-cpp-xl", log=lambda *_: None)
+    assert [c[0] for c in calls(log)] == ["/lm", "/synth"]
+    assert calls(log)[1][1]["caption"] == "PLANNED techno"
+
+
 def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, monkeypatch):
     d, m = make_install(tmp_path)
     log = tmp_path / "calls2.jsonl"
