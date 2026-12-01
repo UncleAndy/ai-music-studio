@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.31
+
+### New
+
+- **Fast ACE-Step: the typical features of a genre are added to your style.** The music model understands a long list of descriptive tags far better than one short line: "techno" alone often came out as synth-pop. Now, when your style text names a genre (techno, rave, acid, house, trance, drum and bass, dubstep, synthwave, hip hop, lo-fi, ambient, metal), the app adds its typical features (for techno: driving four-on-the-floor kick, punchy 909 drums, offbeat hi-hats, rolling analog bassline, hypnotic synth sequences, dark club atmosphere). It does not depend on the planning step, so it also works on graphics cards whose language model writes nonsense. A tag that is already in your text is not added twice; a style without a known genre stays as it is.
+
 ## 1.0.30
 
 ### Fixed
