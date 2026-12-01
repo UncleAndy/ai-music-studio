@@ -1,0 +1,38 @@
+/* The hardware look of the mastering modules: a graphite faceplate with rack ears, big backlit knobs, a needle display.
+   Colours come from the app's accent, so every look of the app gets its own glow. */
+.hw-plate { position: relative; border-radius: 10px; border: 1px solid #3a3d44; background: linear-gradient(180deg, #2a2d33, #1e2024);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1), 0 8px 24px rgba(0,0,0,.45); padding: 0 54px 14px; }
+.hw-ear { position: absolute; top: 0; bottom: 0; width: 38px; background: linear-gradient(90deg, #4b4f57, #2e3137); display: flex; flex-direction: column;
+  justify-content: space-between; align-items: center; padding: 22px 0; }
+.hw-ear.l { left: 0; border-radius: 10px 0 0 10px; border-right: 1px solid #111; }
+.hw-ear.r { right: 0; border-radius: 0 10px 10px 0; border-left: 1px solid #111; }
+.hw-screw { width: 12px; height: 12px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #aaa, #555); box-shadow: 0 1px 2px #000; }
+.hw-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
+.hw-title { font-size: 14px; letter-spacing: .16em; font-weight: 800; color: var(--text-primary); }
+.hw-chip { background: #2f3238; border: 1px solid rgba(255,255,255,.12); border-radius: 14px; padding: 3px 11px; font-size: 11px; color: #c7cad1; cursor: pointer; }
+.hw-chip:hover { border-color: var(--accent); }
+.hw-chip.on { background: var(--accent); color: #fff; border-color: transparent; font-weight: 700; }
+.hw-body { display: grid; gap: 10px; align-items: center; padding-top: 10px; }
+.hw-grid { display: flex; flex-wrap: wrap; gap: 8px 6px; justify-content: center; align-content: center; }
+.hw-knob { display: flex; flex-direction: column; align-items: center; width: 120px; outline: none; user-select: none; }
+.hw-knob.sm { width: 88px; }
+.hw-knob .hw-val { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: -4px; color: var(--text-primary); }
+.hw-knob.sm .hw-val { font-size: 13px; }
+.hw-knob .hw-val small { font-size: 10px; color: #9ca3af; margin-left: 3px; font-weight: 400; }
+.hw-knob .hw-name { font-size: 11px; letter-spacing: .12em; font-weight: 800; color: #e5e7eb; margin-top: 1px; text-align: center; }
+.hw-knob.sm .hw-name { font-size: 9.5px; }
+.hw-knob .hw-hint { font-size: 10.5px; color: #8b909a; text-align: center; line-height: 1.25; max-width: 128px; margin-top: 1px; }
+.hw-knob.changed .hw-name { color: var(--accent-light); }
+.hw-display { background: linear-gradient(#1c1710, #0c0a07); border: 3px solid #000; border-radius: 12px; position: relative; overflow: hidden; }
+.hw-display::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 100%, color-mix(in srgb, var(--accent) 32%, transparent), transparent 70%); pointer-events: none; }
+.hw-btn { padding: 6px 13px; border-radius: 6px; font-weight: 800; font-size: 10.5px; letter-spacing: .1em; border: 1px solid #000; background: linear-gradient(#4a4e56, #2c2f35); color: #d1d5db; cursor: pointer; }
+.hw-btn.on { background: linear-gradient(color-mix(in srgb, var(--accent) 80%, white), var(--accent)); color: #fff; }
+.hw-btn:disabled { opacity: .5; cursor: default; }
+.hw-led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #374151; margin-right: 6px; }
+.hw-led.on { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+.hw-note { font-size: 11.5px; color: #9ca3af; text-align: center; line-height: 1.4; }
+.hw-q { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: #374151; color: #fff; font-size: 9px; text-align: center; line-height: 14px; letter-spacing: 0; font-weight: 700; margin-left: 4px; cursor: help; }
+/* 12-band equalizer */
+.hw-fader { display: flex; flex-direction: column; align-items: center; gap: 2px; touch-action: none; user-select: none; outline: none; }
+.hw-fader-val { font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; height: 15px; }
+.hw-fader-freq { font-size: 11px; color: #9ca3af; }

@@ -24,7 +24,9 @@ import { cleanPlugins } from '../src/renderer/src/lib/pluginList'
 import { lowSpaceMessage, torchSpaceNeededGb } from '../src/main/diskSpace'
 import { fitIssueUrl, issueTitle, recentCrashEntries, redactPaths, tailLines } from '../src/renderer/src/lib/issueReport'
 import { adjustChain, albumFileName, planLoudness, planTone, toneOf } from '../src/renderer/src/audio/master/album'
-import { defaultChain } from '../src/renderer/src/audio/master/chain'
+import { defaultChain, slotDefaults, GEQ_FREQS } from '../src/renderer/src/audio/master/chain'
+import { biquadDb } from '../src/renderer/src/audio/master/biquadMag'
+import { eqCurveDb, fitGeq, geqCurveDb } from '../src/renderer/src/audio/master/eqMath'
 import { measureBalance, PROFILES, suggest, bassWidth } from '../src/renderer/src/audio/master/assistant'
 import { defaultChain } from '../src/renderer/src/audio/master/chain'
 import { applyEdits, applyOp, copyPart, fadeShape } from '../src/renderer/src/audio/master/edit'
@@ -363,8 +365,12 @@ check('search by stem name and several words', matchesQuery(stemT, 'vocals midni
   const sug = suggest(a, bal, 0, flatProfile)
   const low = sug.find((x) => x.id === 'low')
   const c = low?.apply?.(defaultChain())
-  const eq = c?.slots.find((x) => x.type === 'eq') as { p: { lowG: number } } | undefined
-  check('assistant turns the bass down with the low shelf', !!eq && eq.p.lowG < 0, JSON.stringify(sug.map((x) => x.id)))
+  const geq0 = c?.slots.find((x) => x.type === 'geq') as { p: { g: number[] } } | undefined
+  check('assistant turns the bass down on the 12-band equalizer (the lowest faders go down)', !!geq0 && geq0.p.g[1] < 0 && geq0.p.g[0] < 0 && Math.abs(geq0.p.g[9]) < 0.6, JSON.stringify(geq0?.p.g))
+  const oldEqChain = { ...defaultChain(), slots: [slotDefaults('eq', 'eq1'), ...defaultChain().slots.slice(1)] }
+  const c1 = low?.apply?.(oldEqChain)
+  const eq = c1?.slots.find((x) => x.type === 'eq') as { p: { lowG: number } } | undefined
+  check('assistant turns the bass down with the low shelf of the old 7-filter equalizer', !!eq && eq.p.lowG < 0, JSON.stringify(sug.map((x) => x.id)))
   check('assistant always proposes the loudness target', sug.some((x) => x.id === 'loud' && x.reach))
 }
 
@@ -621,8 +627,11 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   const t = planTone([{ low: -10, high: -20 }, { low: -14, high: -26 }])
   check('album: tone half way to the average', t[0].low === -1 && t[1].low === 1 && t[0].high === -1.5 && t[1].high === 1.5, JSON.stringify(t))
   const c = adjustChain(defaultChain(), 2.5, 1, -1)
-  const eq = c.slots.find((s) => s.type === 'eq') as { p: { lowG: number; highG: number } }
-  check('album: chain adjusted (Louder, EQ shelves)', c.louderDb === 2.5 && eq.p.lowG === 1 && eq.p.highG === -1)
+  const geq1 = c.slots.find((s) => s.type === 'geq') as { p: { g: number[] } }
+  check('album: chain adjusted (Louder, 12-band EQ lows and highs)', c.louderDb === 2.5 && geq1.p.g[1] > 0 && geq1.p.g[2] > 0 && geq1.p.g[10] < 0 && geq1.p.g[9] < 0 && geq1.p.g[5] === 0, JSON.stringify(geq1.p.g))
+  const c2 = adjustChain({ ...defaultChain(), slots: [slotDefaults('eq', 'eq1')] }, 2.5, 1, -1)
+  const eq = c2.slots.find((s) => s.type === 'eq') as { p: { lowG: number; highG: number } }
+  check('album: chain adjusted (Louder, EQ shelves of the old equalizer)', c2.louderDb === 2.5 && eq.p.lowG === 1 && eq.p.highG === -1)
   const sr = 48000; const n = sr
   const lowSine = new Float32Array(n).map((_, i) => Math.sin(2 * Math.PI * 60 * i / sr))
   const hiSine = new Float32Array(n).map((_, i) => Math.sin(2 * Math.PI * 9000 * i / sr))
@@ -867,6 +876,23 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('fast ACE-Step: the newest acestep-cpp release is the build, app releases are ignored', b?.tag === 'acestep-cpp-bbbb2222' && b.asset.browser_download_url === 'u-acestep-cpp-bbbb2222')
   check('fast ACE-Step: no build without the zip or as a draft',
     pickBuild([rel('acestep-cpp-cccc3333', '2026-12-01T07:00:00Z', 'other.zip'), { ...rel('acestep-cpp-dddd4444', '2026-12-01T08:00:00Z'), draft: true }]) === null)
+}
+
+{
+  // the 12-band equalizer: the curve is worked out from the filter formulas
+  const near = (a: number, b: number, tol = 0.15): boolean => Math.abs(a - b) <= tol
+  check('eq math: a bell of +6 dB has +6 dB at its centre and about nothing far away', near(biquadDb('peaking', 1000, 1.6, 6, [1000])[0], 6) && Math.abs(biquadDb('peaking', 1000, 1.6, 6, [30])[0]) < 0.1)
+  check('eq math: a high-pass is 3 dB down at its corner; a high shelf lifts the top by its gain', near(biquadDb('highpass', 100, 0.7071, 0, [100])[0], -3.01, 0.1) && near(biquadDb('highshelf', 5000, 0.7071, 6, [20000])[0], 6, 0.3))
+  const flat = geqCurveDb(slotDefaults('geq', 'x').p as never, GEQ_FREQS)
+  check('eq math: twelve faders at 0 dB are a flat line', flat.every((v) => Math.abs(v) < 1e-9))
+  const one = geqCurveDb({ g: GEQ_FREQS.map((_, i) => (i === 5 ? 6 : 0)), q: 1.6, outDb: 0 }, [1000, 120, 10000])
+  check('eq math: one fader of +6 dB lifts its own frequency by about 6 dB and leaves far bands alone', near(one[0], 6, 0.2) && Math.abs(one[1]) < 0.8 && Math.abs(one[2]) < 0.8, JSON.stringify(one))
+  const fit = fitGeq((f) => 5 * Math.exp(-Math.pow(Math.log10(f / 4000) / 0.35, 2)), 1.6)
+  const got = geqCurveDb({ g: fit, q: 1.6, outDb: 0 }, GEQ_FREQS)
+  const want = GEQ_FREQS.map((f) => 5 * Math.exp(-Math.pow(Math.log10(f / 4000) / 0.35, 2)))
+  check('eq math: the fitted faders reproduce a wanted curve within 1 dB', got.every((v, i) => Math.abs(v - want[i]) < 1), JSON.stringify([got.map((v) => Math.round(v * 10) / 10), want.map((v) => Math.round(v * 10) / 10)]))
+  const oldCurve = eqCurveDb({ ...(slotDefaults('eq', 'e').p as never), lowCut: 28, p3F: 4000, p3G: 3, p3Q: 1 } as never, GEQ_FREQS)
+  check('eq math: the old 7-filter curve with a low cut dips at 30 Hz and lifts 4 kHz', oldCurve[0] < -2 && oldCurve[7] > 2, JSON.stringify(oldCurve.map((v) => Math.round(v * 10) / 10)))
 }
 
 console.log(`${passed} passed, ${failed} failed`)

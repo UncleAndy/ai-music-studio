@@ -46,20 +46,21 @@ With the AI panel closed, the meters and the fader move to the right edge of the
 A big fader like on a mixing desk (right, above the meters) makes the master louder or quieter. It drives the song into the limiter, so it gets louder without clipping; next to it the live true peak, short-term loudness and how much the limiter holds back (orange). Drag, mouse wheel (Shift: fine), arrow keys, −1 / 0 / +1; double-click: 0 dB. It is the same value as *Louder* in the limiter.
 
 ## The chain
-Slots are processed from top to bottom: **⏻** switches one off (bypass), **↑ ↓** moves it, **↺** resets it, **×** removes
-it, **+ Add…** adds one (also a second EQ or compressor). Click a name to open its controls.
+Slots are processed from top to bottom. The **equalizer** is always open at the top, the other modules are tiles below it: **click a tile** to open that module as a hardware unit. On a unit (and on a tile's light) **⏻** switches it off (bypass), **↑ ↓** moves it, **↺** resets it, **×** removes it; **+ Add…** adds one (also a second EQ or compressor).
 
-The controls are round knobs with a ring of lights: drag up or down to turn one (**Shift**: fine steps), or use the mouse wheel or the arrow keys; a **double-click** sets it back to its starting value. A purple name with a dot marks a knob that was moved.
+The controls are big backlit knobs with a scale and a glowing ring: drag up or down to turn one (**Shift**: fine steps), or use the mouse wheel or the arrow keys; a **double-click** sets it back to its starting value. A name in the accent colour with a dot marks a knob that was moved. The needle display of the compressor and the multiband compressor swings with the gain reduction.
+
+**The 12-band equalizer:** twelve faders (30 Hz to 18 kHz) with a light ladder next to each one: green near 0 dB, yellow further out, red at the maximum (±12 dB). Above them the **curve** can be shaped with the mouse: drag a point or any place of the line (the neighbouring bands follow a little, **Shift** moves only one band), double-click resets a band. The faders and the curve always follow each other. **Flat / Warm / Bright / Techno / Vocal** are starting curves; **Output** is the final volume of the equalizer, **Width (Q)** how far each fader reaches to its neighbours. Songs and presets made with the older 7-filter equalizer keep working.
 
 | Slot | What it does |
 |---|---|
-| **Equalizer** | low cut, low shelf, three bands (frequency, gain, width), high shelf, high cut; the curve is drawn over the live spectrum |
-| **Compressor (glue)** | threshold, ratio, attack, release, knee, make-up |
-| **Multiband compressor** | three bands (two split frequencies), each with its own compressor and level |
+| **Equalizer (12 bands)** | twelve faders with a light ladder and a curve you shape with the mouse, drawn over the live spectrum; (the older **Equalizer (7 filters)**: low cut, low shelf, three bands, high shelf, high cut) |
+| **Compressor (glue)** | a hardware unit: threshold, ratio, knee, attack, release, make-up, the gain-reduction needle in the middle; starting points Glue / Punch / Gentle / Loud |
+| **Multiband compressor** | a hardware unit with three bands (own colour, threshold, ratio, attack, release, level, a light for the reduction), the needle for the biggest reduction, the two split frequencies as handles you drag |
 | **Stereo / mono bass** | width (0 % mono … 200 %), bass below a frequency in mono, balance |
 | **Dynamic EQ** | turns one frequency down only while it is too loud (sharp highs, booming bass): frequency, width, threshold, ratio, max. cut, attack, release; add it twice for two bands |
 | **Saturation / exciter** | warmth (soft tape-like saturation: drive, mix) and air (new harmonics above a frequency), output level |
-| **Limiter / maximizer** (always last) | **Louder** drives the song into it; **Ceiling** is the highest true peak allowed (4x oversampled, look-ahead), **Release** |
+| **Master · loudness** (limiter / maximizer, always last) | a hardware unit: **Louder** drives the song into the limiter; **Ceiling** is the highest true peak allowed (4x oversampled, look-ahead), **Release**; a level display (short-term loudness, true peak, limiter reduction) and the **goal** with **Reach … LUFS** |
 
 Each song keeps its own chain: opening it again brings its settings back.
 
