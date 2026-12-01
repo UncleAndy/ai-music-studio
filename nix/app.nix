@@ -157,8 +157,7 @@ stdenv.mkDerivation (finalAttrs: {
 
     makeWrapper $out/lib/ai-music-studio/${finalAttrs.pname} $out/bin/${finalAttrs.pname} \
       "''${gappsWrapperArgs[@]}" \
-      --inherit-argv0 \
-      --add-flags "--no-sandbox" \
+      --inherit-argv0
       --prefix PATH : $out/libexec \
       --prefix LD_LIBRARY_PATH : "${lib.makeLibraryPath [ zlib stdenv.cc.cc.lib alsa-lib libx11 ]}"
 
