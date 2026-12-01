@@ -97,6 +97,25 @@ after his trip); the plugin-host crash on the first scan still lacks a user log;
 3. Prepare the emails to the blogs (short: what it is, why it is different – local, free, open source –, video link,
    download link, one screenshot).
 
+## Fast ACE-Step (acestep.cpp, owner 01.12.2026)
+
+Built on 01.12.: engine "ACE-Step fast" (Settings → AI Engines), models `ace-step-cpp-xl` (XL Turbo Q4) and `ace-step-cpp` (Turbo Q4),
+code in `apps/server/services/acecpp.py`, `apps/desktop/src/main/acecpp.ts` / `acecpp-files.ts`, program built by
+`.github/workflows/acestep-cpp.yml` (pre-release `acestep-cpp-973517be`, not the latest release). Releases 1.0.20 to 1.0.23.
+
+State after the owner's first tests on the Radeon R9 290 (4 GB, Vulkan, fp16: 0):
+- It runs. Turbo 2B: one 65 s take in 43 s (DiT 19.5 s, VAE 11.5 s with 256-frame tiles), same speed as ACE Step Studio (45 s).
+  XL Turbo: DiT 118 s, take about 3 min.
+- **Open: the quality.** Without the planning step (LM) the XL song sounded like a ballad instead of techno, the small model "like nothing".
+  The LM itself (1.7B Q8 on Vulkan) wrote gibberish and gave 0 codes. Suspicion: flash attention (fa=yes) is wrong on this old card.
+  1.0.23 has *Settings → AI Engines → ACE-Step fast: advanced* (extra switches `--no-fa`, planning step checkbox). Owner tests:
+  A) `--no-fa`, planning off; B) `--no-fa` + planning on; send the log (the `caption:` line shows if the LM is sane now). Test plan 94.
+- Further ideas if that does not help: other solver / shift / guidance in the request, a smaller LM (0.6B), run the LM on the CPU,
+  compare with the settings and engine log of ACE Step Studio (its Settings → Engine; owner was asked), ask for the exact prompt used there.
+- Known: the card drops out ("device lost") now and then (also in ACE Step Studio): the app restarts the engine and tries the take again (3 tries).
+- Linux/macOS builds of acestep.cpp are not offered yet (Windows only). CUDA build not made (Vulkan runs on NVIDIA too).
+- Owner's test prompt: "erstelle einen techno rave track mit acid sounds und ohne vocal" (Instrumental, 60 s).
+
 ## Linux (owner, 30.11.2026)
 
 - Supporter: UncleAndy (PRs #201 merged as #204, #203 open, third PR with build / release workflow / Nix files follows). He tests Linux himself; the owner has no Linux machine.
