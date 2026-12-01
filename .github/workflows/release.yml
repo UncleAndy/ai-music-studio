@@ -275,7 +275,14 @@ jobs:
           if [ "$v" != "${{ needs.decide.outputs.version }}" ]; then echo "version ${{ needs.decide.outputs.version }} does not match package.json $v"; exit 1; fi
 
       - name: Build the AppImage
-        run: pnpm --filter desktop build:linux
+        # electron-builder fetches its AppImage tool from GitHub, which now and then answers with a
+        # download error (status 618): try again a few times before the job fails
+        run: |
+          for i in 1 2 3 4; do
+            pnpm --filter desktop build:linux && exit 0
+            echo "build attempt $i failed, trying again in $((i * 20)) s"; sleep $((i * 20))
+          done
+          exit 1
 
       - name: Add the AppImage to the release
         uses: softprops/action-gh-release@v2
