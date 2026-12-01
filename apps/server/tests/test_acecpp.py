@@ -52,8 +52,10 @@ FAKE = textwrap.dedent('''\
                 open(os.environ["FAKE_LOG"], "a").write(json.dumps([u.path, body]) + "\\n")
             if u.path == "/lm":
                 seen.append(("lm", body))
-                item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes="1,2,3", bpm=120, caption="PLANNED " + body["caption"])
+                item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes=",".join(str(n) for n in range(int(body["duration"] * 5))), bpm=120, caption="PLANNED " + body["caption"])
                 cpu = "--device" in args and args[args.index("--device") + 1] == "CPU"
+                if os.environ.get("FAKE_LM_SHORT") and not cpu:
+                    item = dict(item, audio_codes=",".join(str(n) for n in range(21)))
                 if os.environ.get("FAKE_LM_EMPTY") == "always" or (os.environ.get("FAKE_LM_EMPTY") and not cpu):
                     item = dict(body, caption="gibberish", audio_codes="")
                 jobs[jid] = {{"ctype": "application/json", "body": json.dumps([item]).encode()}}
@@ -231,7 +233,7 @@ def test_the_planning_step_runs_by_default_with_the_small_language_model(tmp_pat
     acecpp.generate({"caption": "techno", "seconds": 30, "seed": 2}, str(tmp_path / "l.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
     assert [c[0] for c in calls(log)] == ["/lm", "/synth"]
     assert calls(log)[0][1]["lm_model"] == "acestep-5Hz-lm-0.6B-Q8_0.gguf"
-    assert calls(log)[1][1]["caption"] == "PLANNED techno" and calls(log)[1][1]["audio_codes"] == "1,2,3"
+    assert calls(log)[1][1]["caption"] == "PLANNED techno" and acecpp.count_codes(calls(log)[1][1]["audio_codes"]) == 150
 
 
 def test_with_only_a_bigger_language_model_the_step_is_skipped_with_a_note(tmp_path, monkeypatch):
@@ -365,3 +367,27 @@ def test_a_lora_the_vulkan_program_cannot_merge_is_dropped(tmp_path, monkeypatch
     synths = [c[1] for c in calls(log) if c[0] == "/synth"]
     assert "adapter" in synths[0] and "adapter" not in synths[-1]       # the retry has no LoRA
     assert out.read_bytes().endswith(b"fake-audio-6") and any("LoRA cannot be used" in w for w in warnings)
+
+
+def test_codes_must_fit_the_length():
+    codes = lambda n: ",".join(str(i) for i in range(n))
+    assert acecpp.count_codes(codes(21)) == 21 and acecpp.count_codes("") == 0 and acecpp.count_codes(None) == 0 and acecpp.count_codes([1, 2, 3]) == 3
+    assert acecpp.codes_fit({"audio_codes": codes(325)}, 65)               # 65 s = 325 codes
+    assert acecpp.codes_fit({"audio_codes": codes(260)}, 65)               # a little short is fine
+    assert not acecpp.codes_fit({"audio_codes": codes(21)}, 65)             # the 4-second clip of the Radeon
+    assert not acecpp.codes_fit({}, 65) and not acecpp.codes_fit({"audio_codes": ""}, 65)
+
+
+def test_too_few_codes_are_treated_like_no_codes(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls8.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("FAKE_LM_SHORT", "1")                     # the graphics-card server returns 21 codes only
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    acecpp.generate({"caption": "techno", "seconds": 65, "seed": 4}, str(tmp_path / "q.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
+    made = [c[0] for c in calls(log)]
+    assert made == ["/lm", "/lm", "/synth"]                       # graphics card, then the processor
+    synth = [c[1] for c in calls(log) if c[0] == "/synth"][0]
+    assert acecpp.count_codes(synth["audio_codes"]) >= 0.75 * 325   # the processor's plan has the full length
