@@ -53,7 +53,16 @@ export function MasterWave({ before, after, clips, show, markers = [] }: {
   const ZMIN = 0.4                                   // zoomed out further than the song: more room after the end
   const span = total / zoom
 
-  useEffect(() => masterPlayer.on(() => tick((n) => n + 1)), [])
+  // the play line is redrawn at 60 Hz, not at the display's rate: adding a 144 Hz repaint of this canvas on top
+  // of the four meters left nothing for scrolling
+  useEffect(() => {
+    let waiting = false
+    return masterPlayer.on(() => {
+      if (waiting) return
+      waiting = true
+      setTimeout(() => { waiting = false; tick((n) => n + 1) }, 16)
+    })
+  }, [])
   // after an edit the zoom stays; only the scroll position is kept inside the (shorter or longer) song
   useEffect(() => { setScroll((sc) => Math.max(0, Math.min(sc, total - total / zoom))) }, [total, zoom])
 

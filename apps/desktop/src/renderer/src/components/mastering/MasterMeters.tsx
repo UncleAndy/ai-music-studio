@@ -103,13 +103,19 @@ export function MasterMeters({ before, after, target, busy, active }: { before: 
   )
 }
 
-function useAnimation(draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, H: number): React.RefObject<HTMLCanvasElement> {
+function useAnimation(draw: (g: CanvasRenderingContext2D, W: number, H: number) => void, H: number, perSecond = 30): React.RefObject<HTMLCanvasElement> {
   const ref = useRef<HTMLCanvasElement>(null)
   useEffect(() => {
     let raf = 0
-    const loop = (): void => {
-      const cv = ref.current
+    let drawn = -Infinity
+    const loop = (now: number): void => {
+      // A meter does not need the display's refresh rate. At 144 Hz these canvases repainted a whole screen area
+      // thousands of times a second - the goniometer alone with a thousand rectangles per frame, the spectra with
+      // a path of four thousand - and left the compositor no room to scroll: the window then stopped drawing for
+      // seconds while every single task stayed short enough to never show up as a long task.
+      const cv = now - drawn >= 1000 / perSecond && document.visibilityState === 'visible' ? ref.current : null
       if (cv) {
+        drawn = now
         // the canvas takes the width of its box (style 100 %), never the other way round
         const W = Math.max(50, Math.floor(cv.clientWidth)), dpr = window.devicePixelRatio || 1
         if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; cv.style.height = `${H}px` }
@@ -134,7 +140,7 @@ const drawGonio = (g: CanvasRenderingContext2D, W: number, H: number): void => {
   if (!masterPlayer.playing || !masterPlayer.goniL) return
   masterPlayer.goniL.getFloatTimeDomainData(goniBufs.l); masterPlayer.goniR!.getFloatTimeDomainData(goniBufs.r)
   g.fillStyle = 'rgba(157,95,248,0.6)'
-  for (let i = 0; i < 1024; i++) {
+  for (let i = 0; i < 1024; i += 4) {          // a quarter of the points: same shape, a quarter of the work
     const l = goniBufs.l[i], r = goniBufs.r[i]
     const x = (r - l) * 0.7071, y = (l + r) * 0.7071          // M up, S sideways
     g.fillRect(cx + x * rad, cy - y * rad, 1.2, 1.2)
