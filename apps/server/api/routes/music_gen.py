@@ -413,6 +413,11 @@ def _compose_prompt(req: GenerateMusicRequest) -> str:
     parts = [req.prompt.strip()] if req.prompt.strip() else []
     if req.acapella:
         parts.insert(0, ACAPELLA_TAGS)
+    elif req.instrumental and req.engine in ("ace-step-cpp", "ace-step-cpp-xl"):
+        # the fast engines get "[Instrumental]" as lyrics: the style stays first and clean, one word says it again
+        # (four "no vocals, no singing ..." tags in front pushed the genre out of the way: techno came out as pop)
+        if "instrumental" not in ", ".join(parts).lower():
+            parts.append("instrumental")
     elif req.instrumental:
         head = "instrumental, " + INSTRUMENTAL_TAGS if "instrumental" not in ", ".join(parts).lower() else INSTRUMENTAL_TAGS
         parts.insert(0, head)

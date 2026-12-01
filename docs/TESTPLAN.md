@@ -1321,3 +1321,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 96.12 | Auf Deutsch stellen | Titel, Voreinstellungen und Hinweise unter den Reglern sind übersetzt | | | 1.0.26 |
 | 96.13 | Auf den Titel oder den Pfeil (▾) eines Geräts klicken (EQ, Compressor, Multiband, Master, ein Stereo-/VST-Modul) | Das Gerät klappt auf die Titelleiste zusammen (▸), ein weiterer Klick öffnet es wieder; auch ein Klick auf die Kachel klappt es zu | | | 1.0.27 |
 | 96.14 | Ein Stereo- und ein Saturation-Modul in der Kette | Beide im Hardware-Design (beleuchtete Regler), nebeneinander in einer Reihe, je halb so breit; beide klappen per Klick auf den Titel zu und zeigen dann ihre Einstellung in der Titelleiste | | | 1.0.28 |
+
+## 97. Version 1.0.29: ACE-Step fast, Stil bleibt erhalten
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 97.1 | Update auf 1.0.29; Create: **XL Turbo, fast**, *techno, acid, 303 bassline, driving four on the floor kick, hypnotic, dark club, 132 bpm*, Instrumental, 60 s | Der Track klingt nach Techno: durchgehender Vierviertel-Kick, Acid-Bass, Offbeat-Hi-Hats, Tempo um 132; keine Stimme | | | 1.0.29 |
+| 97.2 | Im Backend-Log nach „caption“ und „bpm“ suchen | Die Zeile des Sprachmodells zeigt deinen Stil unverändert (kein umgeschriebener Text), bpm 132 | | | 1.0.29 |
+| 97.3 | Dasselbe mit **Turbo, fast** | Ebenfalls Techno, nicht „nach nichts“ | | | 1.0.29 |

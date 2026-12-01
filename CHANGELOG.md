@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.29
+
+### Fixed
+
+- **Fast ACE-Step: techno is more techno.** Two things pulled the style away from what you typed. (1) The planning step (the small language model) rewrote your style text and passed its own version on to the music model; now it keeps the text exactly as typed. A tempo written in the text ("132 bpm") is read as the tempo. (2) For instrumentals the app put `no vocals, no singing, no voice, no choir` in front of your style, which pushed the genre aside; the fast models now get your style first and just `instrumental` at the end (they get "[Instrumental]" as the lyrics anyway).
+
 ## 1.0.28
 
 ### New
