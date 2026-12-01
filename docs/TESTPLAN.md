@@ -1329,3 +1329,12 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 97.1 | Update auf 1.0.29; Create: **XL Turbo, fast**, *techno, acid, 303 bassline, driving four on the floor kick, hypnotic, dark club, 132 bpm*, Instrumental, 60 s | Der Track klingt nach Techno: durchgehender Vierviertel-Kick, Acid-Bass, Offbeat-Hi-Hats, Tempo um 132; keine Stimme | | | 1.0.29 |
 | 97.2 | Im Backend-Log nach „caption“ und „bpm“ suchen | Die Zeile des Sprachmodells zeigt deinen Stil unverändert (kein umgeschriebener Text), bpm 132 | | | 1.0.29 |
 | 97.3 | Dasselbe mit **Turbo, fast** | Ebenfalls Techno, nicht „nach nichts“ | | | 1.0.29 |
+
+## 98. Version 1.0.30: ACE-Step fast, Planung auf dem Prozessor, LoRA
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 98.1 | Update auf 1.0.30; Create: **XL Turbo, fast**, Techno-Stil, Instrumental, ohne LoRA | Der Fortschritt zeigt „planning the song“; liefert die Grafikkarte nur Unsinn, steht dort „planning the song on the processor“ und ein Hinweis; der Song klingt nach Techno (nicht Synth-Pop) | | | 1.0.30 |
+| 98.2 | Im Backend-Log: die Zeile „caption:“ der Planung | Ein sinnvoller Stil-Text statt Kauderwelsch, und „codes“ größer als 0 | | | 1.0.30 |
+| 98.3 | Einen zweiten Song nacheinander | Die Planung geht gleich auf den Prozessor (kein zweiter Versuch auf der Grafikkarte) | | | 1.0.30 |
+| 98.4 | Eine **LoRA** (z. B. die EDM-LoRA) wählen und erzeugen | Kein Absturz: ein Hinweis sagt, dass die LoRA mit dem 4-Bit-Modell auf dieser Karte nicht geht; der Song wird ohne sie fertig | | | 1.0.30 |

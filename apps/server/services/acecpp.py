@@ -339,7 +339,7 @@ class Server:
 
 # ── generation (same shape as music_engines.generate_ace15) ───────────────────
 
-GPU_LOST_WORDS = ("device lost", "device_lost", "vk_error", "out of device memory", "out of memory", "outofdevicememory",
+GPU_LOST_WORDS = ("missing cpy op", "device lost", "device_lost", "vk_error", "out of device memory", "out of memory", "outofdevicememory",
                   "failed to allocate", "alloc failed", "decode failed", "no audio part", "stopped")
 MEMORY_WORDS = ("out of device memory", "out of memory", "outofdevicememory", "failed to allocate", "alloc failed", "decode failed", "no audio part")
 TRIES_PER_TAKE = 3
@@ -406,7 +406,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and on_warning:
         on_warning("The planning step needs the small language model (0.6B): open Settings → AI Engines, tick ACE-Step fast "
                    "and press Install selected once more. The song was made without it and may sound less like your style.")
-    state: dict = {"srv": None, "lm": "", "dit": "", "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
+    state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": False, "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:
         old = state["srv"]
@@ -435,28 +435,60 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         state["lm"], state["dit"] = spell(lm, "lm"), spell(dit, "dit")
         return srv
 
+    def plan_on_cpu(body: dict, prefix: str) -> dict:
+        """The planning step on the processor: a second program started with --device CPU for this one step. Some graphics
+        cards calculate the language model wrongly (it then writes nonsense and no audio codes)."""
+        stage("render", prefix + "planning the song on the processor (slower)")
+        cpu = Server(folder, "", log=log, extra=["--device", "CPU"])
+        try:
+            cpu.start()
+            if on_proc:
+                on_proc(cpu.proc)
+            _, raw = cpu.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song on the processor, %d s" % s))
+        finally:
+            cpu.stop()
+        plan = json.loads(raw)
+        return plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+
     def one_take(srv: Server, i: int, take: dict, prefix: str) -> float:
         body = build_request(dict(song, seed=take["seed"]), lm_model=state["lm"], synth_model=state["dit"],
-                             adapter=adapter, adapter_scale=scale)
+                             adapter=state["adapter"], adapter_scale=scale)
         item = dict(body)
         if use_lm:
-            stage("render", prefix + "planning the song (lyrics and structure)")
-            _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
-            plan = json.loads(raw)
-            planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+            planned: dict = {}
+            if not state["lm_cpu"]:
+                stage("render", prefix + "planning the song (lyrics and structure)")
+                _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
+                plan = json.loads(raw)
+                planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+            if not planned.get("audio_codes"):
+                # nothing usable from the graphics card: once the processor does the planning, it does it for the next songs too
+                if not state["lm_cpu"]:
+                    msg = "The graphics card gave no usable planning result; the planning step is done on the processor (slower)."
+                    log("[acestep.cpp] " + msg)
+                    if on_warning:
+                        on_warning(msg)
+                    state["lm_cpu"] = True
+                lm_body = dict(body)
+                lm_body.pop("adapter", None)
+                lm_body.pop("adapter_scale", None)
+                try:
+                    planned = plan_on_cpu(lm_body, prefix)
+                except RuntimeError as e:
+                    log("[acestep.cpp] planning on the processor failed: %s" % e)
+                    planned = {}
             if planned.get("audio_codes"):
                 item = dict(planned)
             else:
-                # the language model answered without audio codes (on some older cards it writes nonsense): what
-                # the user typed goes to the music model unchanged, which works without the planning step
+                # no codes anywhere: what the user typed goes to the music model unchanged, which works without the planning step
                 msg = "The planning step gave no usable result; the song was made without it."
                 log("[acestep.cpp] " + msg)
                 if on_warning:
                     on_warning(msg)
         item.update(output_format="wav16", synth_model=state["dit"], seed=body["seed"])
         item.pop("lm_model", None)
-        if adapter:
-            item.update(adapter=adapter, adapter_scale=scale)
+        if state["adapter"]:
+            item.update(adapter=state["adapter"], adapter_scale=scale)
         else:
             item.pop("adapter", None)
             item.pop("adapter_scale", None)
@@ -490,6 +522,17 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                         if why and why not in str(e):
                             raise RuntimeError(why + " (" + str(e) + ")") from None
                         raise
+                    if "missing cpy op" in text and state["adapter"]:
+                        # the Vulkan program cannot merge a LoRA into the 4-bit model: the song is made without it
+                        msg = "The LoRA cannot be used with the 4-bit model on this graphics card (the Vulkan engine cannot merge it yet); the song is made without it."
+                        state["adapter"] = ""
+                        log("[acestep.cpp] " + msg)
+                        if on_warning:
+                            on_warning(msg)
+                        stage("load", prefix + "restarting the engine without the LoRA")
+                        time.sleep(1)
+                        srv = start()
+                        continue
                     memory = any(w in text for w in MEMORY_WORDS)
                     if memory and state["chunk"] > 128:
                         state["chunk"] = max(128, state["chunk"] // 2)
