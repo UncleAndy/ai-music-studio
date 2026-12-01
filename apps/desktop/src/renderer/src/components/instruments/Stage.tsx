@@ -3,6 +3,7 @@
 // ✦ Ideas (three suggestions to listen to and take) and adding it, plus ✦ AI render (the notes played by the music AI
 // as a real-sounding recording). Each device keeps its own look.
 import React, { useEffect, useState } from 'react'
+import { offloadSumParts } from '../../audio/dsp/offload'
 import { create } from 'zustand'
 import { nanoid } from 'nanoid'
 import { useProjectStore } from '../../stores/project.store'
@@ -51,9 +52,12 @@ export async function previewParts(key: string, parts: PreviewPart[], beats: num
     if (usePreview.getState().key !== key || !bufs.length) { if (!bufs.length) usePreview.setState({ key: null }); return }
     const len = Math.max(...bufs.map((b) => b.length))
     const out = new AudioBuffer({ numberOfChannels: 2, length: len, sampleRate: bufs[0].sampleRate })
-    for (const b of bufs) for (let c = 0; c < 2; c++) {
-      const o = out.getChannelData(c), d = b.getChannelData(Math.min(c, b.numberOfChannels - 1))
-      for (let i = 0; i < d.length; i++) o[i] += d[i] * (bufs.length > 1 ? 0.7 : 1)
+    // the summing loop runs in the audio worker (audio/dsp/offload.ts): millions of samples that used to hold
+    // the interface still for as long as they took
+    const gain = bufs.length > 1 ? 0.7 : 1
+    for (let c = 0; c < 2; c++) {
+      const parts = bufs.map((b) => b.getChannelData(Math.min(c, b.numberOfChannels - 1)))
+      out.getChannelData(c).set(await offloadSumParts(parts, len, gain))
     }
     const path = `preview:${key}`
     eng.putBuffer(path, out)

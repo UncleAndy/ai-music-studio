@@ -2,6 +2,7 @@
 // loop recording passes, comping, groups, several clips at once, loop range and markers.
 // Run: pnpm --filter ai-music-studio-desktop test   (bundled with esbuild, run with node)
 import { barAt, bars, beatToSec, bpmAt, formatPosition, isDownbeat, secToBeat } from '../src/renderer/src/audio/timemap'
+import { applyGain, lowShare, mixTracks, peakScan, sumParts } from '../src/renderer/src/audio/dsp/kernels'
 import { valueAt } from '../src/renderer/src/audio/automation'
 import { beatOfSrc, srcOfBeat, validMarkers, warpSegments } from '../src/renderer/src/audio/warp'
 import { isAudible, recordingPieces } from '../src/renderer/src/audio/engine'
@@ -765,6 +766,25 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('platform: a Windows venv keeps its Python in Scripts/', venvPythonPath(v, 'win32') === join(v, 'Scripts', 'python.exe'))
   check('platform: site-packages from pyvenv.cfg', sitePackagesPath(v, 'linux') === join(v, 'lib', 'python3.11', 'site-packages'))
   check('platform: site-packages on Windows stays Lib/site-packages', sitePackagesPath(v, 'win32') === join(v, 'Lib', 'site-packages'))
+
+  // ---- the audio kernels that run off the interface thread (audio/dsp) ----
+  {
+    const [l1, r1] = mixTracks([{ l: new Float32Array([1, 2, 3]), r: new Float32Array([1, 1, 1]), gl: 1, gr: 0.5 }], 3)
+    check('kernels: one track lands in the mix with its gains', l1[1] === Math.fround(2 * Math.SQRT2) && r1[0] === Math.fround(0.5 * Math.SQRT2))
+    const [l2, r2] = mixTracks([
+      { l: new Float32Array([1, 1]), r: new Float32Array([1, 1]), gl: 1, gr: 1 },
+      { l: new Float32Array([1, 1]), r: new Float32Array([1, 1]), gl: 1, gr: 1 },
+    ], 2)
+    check('kernels: two tracks add up', l2[0] === Math.fround(2 * Math.SQRT2) && r2[1] === Math.fround(2 * Math.SQRT2))
+    const s = sumParts([new Float32Array([1, 2]), new Float32Array([3, 4])], 2, 0.5)
+    check('kernels: the preview sums the parts with one gain', s[0] === 2 && s[1] === 3)
+    const tone = Float32Array.from({ length: 48000 }, (_, i) => Math.sin((2 * Math.PI * 40 * i) / 48000))
+    check('kernels: lowShare is 0 for silence and near 1 for a 40 Hz tone', lowShare(new Float32Array(1000), 48000) === 0 && lowShare(tone, 48000) > 0.9)
+    const g = new Float32Array([1, -2, 3])
+    applyGain(g, 0.5, 1)
+    check('kernels: peak scan and gain in a range', peakScan(new Float32Array([0.1, -0.7, 0.3])) === Math.fround(0.7) && g[0] === 1 && g[1] === -1 && g[2] === 1.5)
+  }
+
   check('platform: the minor version of `python --version`', pythonVersionFromOutput('Python 3.11.9')?.minor === 11 && pythonVersionFromOutput('Python 3.13.1')?.version === '3.13.1' && pythonVersionFromOutput('Python 3.10.13')?.minor === 10)
   check('platform: text that is not a version gives null', pythonVersionFromOutput('Python 3.11') === null && pythonVersionFromOutput('command not found') === null)
   check('platform: the AI Instruments accept 3.9 to 3.11 only', isAiInstrumentsPython(11) && isAiInstrumentsPython(10) && isAiInstrumentsPython(9) && !isAiInstrumentsPython(12) && !isAiInstrumentsPython(8) && !isAiInstrumentsPython(null))
