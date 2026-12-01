@@ -203,7 +203,14 @@ jobs:
           cd apps/server && python -m pytest tests/ -q
 
       - name: Build the AppImage
-        run: pnpm --filter desktop build:linux
+        # electron-builder fetches its AppImage tool from GitHub, which now and then answers with a
+        # download error (status 618): try again a few times before the job fails
+        run: |
+          for i in 1 2 3 4; do
+            pnpm --filter desktop build:linux && exit 0
+            echo "build attempt $i failed, trying again in $((i * 20)) s"; sleep $((i * 20))
+          done
+          exit 1
 
       - name: Upload the AppImage
         uses: actions/upload-artifact@v4
