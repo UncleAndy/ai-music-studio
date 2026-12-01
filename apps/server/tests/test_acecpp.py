@@ -1,0 +1,189 @@
+"""ACE-Step 1.5 through acestep.cpp (services/acecpp.py).
+
+The real program is a C++ binary with multi-GB models and cannot run in a test, so a small stand-in speaks its HTTP
+protocol (as written in acestep.cpp's docs/ARCHITECTURE.md): /health, /props, POST /lm and /synth that return a job id,
+GET /job?id=N (status) and GET /job?id=N&result=1. What this pins: the files that are picked, the request that is built,
+the multipart answer that is unpacked, and the whole chain start -> plan -> synth -> wav file -> stop.
+"""
+
+import json
+import os
+import stat
+import sys
+import textwrap
+
+import pytest
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from services import acecpp  # noqa: E402
+
+FAKE = textwrap.dedent('''\
+    #!{python}
+    import json, os, sys
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+    from urllib.parse import urlparse, parse_qs
+    args = sys.argv[1:]
+    port = int(args[args.index("--port") + 1])
+    seen = []
+    jobs = {{}}
+    class H(BaseHTTPRequestHandler):
+        def log_message(self, *a): pass
+        def _send(self, code, ctype, body):
+            self.send_response(code); self.send_header("Content-Type", ctype)
+            self.send_header("Content-Length", str(len(body))); self.end_headers(); self.wfile.write(body)
+        def do_GET(self):
+            u = urlparse(self.path); q = parse_qs(u.query)
+            if u.path == "/health": return self._send(200, "application/json", b'{{"status":"ok"}}')
+            if u.path == "/props":
+                return self._send(200, "application/json", json.dumps({{"models": {{
+                    "lm": ["acestep-5Hz-lm-1.7B-Q8_0.gguf"], "embedding": ["Qwen3-Embedding-0.6B-Q8_0.gguf"],
+                    "dit": ["acestep-v15-xl-turbo-Q4_K_M.gguf"], "vae": ["vae-BF16.gguf"]}}}}).encode())
+            if u.path == "/job":
+                j = jobs[q["id"][0]]
+                if "result" in q: return self._send(200, j["ctype"], j["body"])
+                return self._send(200, "application/json", b'{{"status":"done"}}')
+            self._send(404, "application/json", b'{{"error":"no"}}')
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(n) or b"{{}}")
+            u = urlparse(self.path)
+            jid = str(len(jobs) + 1)
+            if u.path == "/lm":
+                seen.append(("lm", body))
+                item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes="1,2,3", bpm=120)
+                jobs[jid] = {{"ctype": "application/json", "body": json.dumps([item]).encode()}}
+            elif u.path == "/synth":
+                seen.append(("synth", body))
+                flag = os.environ.get("FAKE_CRASH_FILE")
+                if flag and os.path.exists(flag):
+                    os.remove(flag)
+                    print("ggml_vulkan: device lost on Vulkan0", flush=True)
+                    os._exit(1)
+                b = b"BOUNDARY"
+                wav = b"RIFF....WAVEfake-audio-" + str(body.get("seed")).encode()
+                mixed = (b"--" + b + b"\\r\\nContent-Type: audio/wav\\r\\nContent-Length: " + str(len(wav)).encode() + b"\\r\\n\\r\\n" + wav +
+                         b"\\r\\n--" + b + b"\\r\\nContent-Type: application/octet-stream\\r\\n\\r\\n" + b"\\x00" * 16 + b"\\r\\n--" + b + b"--\\r\\n")
+                jobs[jid] = {{"ctype": "multipart/mixed; boundary=BOUNDARY", "body": mixed}}
+            else:
+                return self._send(404, "application/json", b'{{"error":"no"}}')
+            self._send(200, "application/json", json.dumps({{"id": jid}}).encode())
+    HTTPServer(("127.0.0.1", port), H).serve_forever()
+''')
+
+
+def make_install(tmp_path, dit="acestep-v15-xl-turbo-Q4_K_M.gguf"):
+    d = tmp_path / "bin"
+    m = tmp_path / "models"
+    d.mkdir()
+    m.mkdir()
+    exe = d / "ace-server"
+    exe.write_text(FAKE.format(python=sys.executable))
+    exe.chmod(exe.stat().st_mode | stat.S_IEXEC)
+    for n in (dit, "acestep-5Hz-lm-1.7B-Q8_0.gguf", "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"):
+        (m / n).write_bytes(b"x")
+    return d, m
+
+
+def test_file_picking():
+    names = ["acestep-v15-turbo-Q8_0.gguf", "acestep-v15-turbo-Q4_K_M.gguf", "acestep-v15-xl-turbo-Q4_K_M.gguf",
+             "acestep-v15-turbo-shift3-Q4_K_M.gguf", "acestep-5Hz-lm-0.6B-Q8_0.gguf", "acestep-5Hz-lm-4B-Q8_0.gguf",
+             "acestep-5Hz-lm-1.7B-Q8_0.gguf", "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"]
+    assert acecpp.pick_dit(names, "ace-step-cpp") == "acestep-v15-turbo-Q4_K_M.gguf"      # smallest first, not shift3
+    assert acecpp.pick_dit(names, "ace-step-cpp-xl") == "acestep-v15-xl-turbo-Q4_K_M.gguf"
+    assert acecpp.pick_lm(names) == "acestep-5Hz-lm-1.7B-Q8_0.gguf"
+    assert acecpp.pick_lm(["acestep-5Hz-lm-4B-Q8_0.gguf", "acestep-5Hz-lm-0.6B-Q8_0.gguf"]) == "acestep-5Hz-lm-0.6B-Q8_0.gguf"
+    assert acecpp.pick_dit(["acestep-v15-turbo-Q8_0.gguf"], "ace-step-cpp-xl") is None
+    assert acecpp.pick_embedding(names).startswith("Qwen3")
+    assert acecpp.pick_vae(names) == "vae-BF16.gguf"
+
+
+def test_installed_and_missing(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    assert acecpp.installed("ace-step-cpp-xl")
+    assert not acecpp.installed("ace-step-cpp")           # only the XL file is there
+    assert acecpp.missing_models("ace-step-cpp") == ["ACE-Step 1.5 Turbo"]
+    assert "Turbo" in acecpp.not_installed_text("ace-step-cpp")
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(tmp_path / "nowhere"))
+    assert not acecpp.installed()
+    assert "not installed" in acecpp.not_installed_text("ace-step-cpp-xl")
+
+
+def test_build_request():
+    r = acecpp.build_request({"caption": "dark techno", "lyrics": "", "instrumental": True, "seconds": 75, "seed": 7,
+                              "bpm": 132, "key": "A minor", "time_signature": "4", "language": "German"},
+                             lm_model="lm.gguf", synth_model="dit.gguf")
+    assert r["lyrics"] == "[Instrumental]" and r["duration"] == 75.0 and r["seed"] == 7
+    assert r["vocal_language"] == "de" and r["bpm"] == 132 and r["keyscale"] == "A minor" and r["timesignature"] == "4"
+    assert r["output_format"] == "wav16" and r["lm_model"] == "lm.gguf" and r["synth_model"] == "dit.gguf"
+    assert "adapter" not in r
+    s = acecpp.build_request({"caption": "x", "lyrics": "la la", "seconds": 30}, adapter="my-lora", adapter_scale=0.7)
+    assert s["lyrics"] == "la la" and s["adapter"] == "my-lora" and s["adapter_scale"] == 0.7 and s["seed"] == -1
+    assert "vocal_language" not in s
+
+
+def test_audio_from_multipart():
+    body = (b"--B\r\nContent-Type: audio/wav\r\n\r\nWAVDATA\r\n--B\r\nContent-Type: application/octet-stream\r\n\r\nLAT\r\n--B--\r\n")
+    assert acecpp.audio_from_multipart("multipart/mixed; boundary=B", body) == b"WAVDATA"
+    assert acecpp.audio_from_multipart("audio/wav", b"RAW") == b"RAW"
+    with pytest.raises(RuntimeError):
+        acecpp.audio_from_multipart("application/json", b"{}")
+
+
+def test_generate_end_to_end(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    stages, done, procs = [], [], []
+    out1, out2 = tmp_path / "a.wav", tmp_path / "b.wav"
+    secs = acecpp.generate(
+        {"caption": "pop", "lyrics": "", "instrumental": False, "seconds": 40, "seed": 11, "language": "English"},
+        str(out1), more=[{"seed": 12, "out": str(out2)}], engine="ace-step-cpp-xl",
+        on_stage=lambda s, t: stages.append((s, t)), on_done=lambda i, s: done.append(i),
+        on_proc=procs.append, log=lambda *_: None)
+    assert secs == 40.0 and done == [0, 1]
+    assert out1.read_bytes().endswith(b"fake-audio-11") and out2.read_bytes().endswith(b"fake-audio-12")
+    assert any("planning" in t for _, t in stages) and any("making the music" in t for _, t in stages)
+    assert procs and procs[0].poll() is not None          # the server was stopped after the job
+
+
+def test_generate_stops_when_cancelled(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    with pytest.raises(RuntimeError, match="Stopped"):
+        acecpp.generate({"caption": "x", "seconds": 30, "seed": 1}, str(tmp_path / "c.wav"), engine="ace-step-cpp-xl",
+                        log=lambda *_: None, cancelled=lambda: True)
+
+
+def test_generate_without_the_program(tmp_path, monkeypatch):
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(tmp_path))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(tmp_path))
+    with pytest.raises(RuntimeError, match="not installed"):
+        acecpp.generate({"caption": "x", "seconds": 30}, str(tmp_path / "d.wav"), engine="ace-step-cpp")
+
+
+def test_a_lost_graphics_card_restarts_the_engine_and_the_take_is_tried_again(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    flag = tmp_path / "crash-once"
+    flag.write_text("x")
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("FAKE_CRASH_FILE", str(flag))
+    warnings, done = [], []
+    out = tmp_path / "e.wav"
+    secs = acecpp.generate({"caption": "techno", "instrumental": True, "seconds": 30, "seed": 5}, str(out),
+                           engine="ace-step-cpp-xl", log=lambda *_: None, on_warning=warnings.append,
+                           on_done=lambda i, s: done.append(i))
+    assert secs == 30.0 and done == [0] and out.read_bytes().endswith(b"fake-audio-5")
+    assert not flag.exists() and any("graphics card failed" in w for w in warnings)
+
+
+def test_other_failures_are_not_retried(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setattr(acecpp.Server, "job", lambda self, *a, **k: (_ for _ in ()).throw(RuntimeError("Engine error 400: bad request")))
+    with pytest.raises(RuntimeError, match="400"):
+        acecpp.generate({"caption": "x", "seconds": 30, "seed": 1}, str(tmp_path / "f.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)

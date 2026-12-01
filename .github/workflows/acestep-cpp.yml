@@ -70,19 +70,18 @@ jobs:
           "acestep.cpp, commit $env:SHA, built from https://github.com/ServeurpersoCom/acestep.cpp (MIT)." | Set-Content ../dist/SOURCE.txt
           Get-ChildItem ../dist | Select-Object Name, Length
 
-      - name: Smoke test (the server starts without models and answers /health)
+      - name: Smoke test (the program starts, finds its libraries and looks for models)
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Path empty-models | Out-Null
+          # without models the server ends at once with "no GGUF models found": that message proves that the
+          # program and its DLLs load; a missing DLL or a crash would end without it
           $p = Start-Process -FilePath "dist\ace-server.exe" -ArgumentList "--models","empty-models","--port","18085" -WorkingDirectory "dist" -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
-          $ok = $false
-          for ($i = 0; $i -lt 30; $i++) {
-            Start-Sleep -Seconds 1
-            try { $r = Invoke-RestMethod -Uri "http://127.0.0.1:18085/health" -TimeoutSec 2; if ($r.status -eq "ok") { $ok = $true; break } } catch { }
-          }
-          Get-Content out.txt, err.txt -ErrorAction SilentlyContinue | Select-Object -Last 30
-          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
-          if (-not $ok) { Write-Error "ace-server did not answer /health"; exit 1 }
+          $p | Wait-Process -Timeout 60 -ErrorAction SilentlyContinue
+          if (-not $p.HasExited) { Stop-Process -Id $p.Id -Force }
+          $text = (Get-Content out.txt, err.txt -ErrorAction SilentlyContinue) -join "`n"
+          Write-Host $text
+          if ($text -notmatch "no GGUF models found") { Write-Error "ace-server did not start as expected"; exit 1 }
 
       - name: Zip
         shell: pwsh

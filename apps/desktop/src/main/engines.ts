@@ -5,7 +5,8 @@ import https from 'https'
 import { dirname, join } from 'path'
 import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
-import { enginesDirSetting, modelsDir } from './settings'
+import { enginesDirSetting, enginesRoot, modelsDir } from './settings'
+import { hasAceCpp, installAceCpp } from './acecpp'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
 import { isAiInstrumentsPython, isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from './platform'
 
@@ -47,11 +48,6 @@ const GROUP_PROBE: Record<string, string[]> = {
   musicgen: ['transformers'],   // MusicGen runs as soon as transformers is there (ACE-Step brings it)
   training: ['peft', 'pytorch-lightning'],
   video: ['opencv-python-headless', 'opencv-python']
-}
-
-/** Where the engine environments live: the folder chosen in Settings → AI Engines, else <userData>/engines. */
-export function enginesRoot(): string {
-  return enginesDirSetting() ?? join(app.getPath('userData'), 'engines')
 }
 
 export function serverDir(): string {
@@ -373,6 +369,7 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
   installed.singer = hasSinger()
   installed.voicechange = hasVoiceChange()
   installed.ace15 = hasAce15()
+  installed.acecpp = hasAceCpp()
   installed.separator = hasSep()
   installed.aiinst = hasDdsp()
   return {
@@ -902,6 +899,13 @@ export async function installGroups(
   pkgCache = null
   // no Python 3.10 to 3.12 on the PC: the app sets up its own Python 3.11 first (nothing to do by hand)
   // (ACE-Step 1.5 needs 3.11 or 3.12: a PC that only has a 3.10 gets the app's own 3.11 too)
+  // the fast ACE-Step engine (acestep.cpp) is a program with model files: no Python needed
+  if (groups.length && groups.every((g) => g === 'acecpp')) {
+    log('=== acecpp (ACE-Step fast: AMD / Intel / NVIDIA graphics cards) ===')
+    const r = await installAceCpp(log)
+    if (!r.ok) log(r.error ?? 'failed')
+    return r
+  }
   const pyMinor = py ? Number(py.version.split('.')[1]) : 0
   if (process.platform === 'win32' && (!py || pyMinor > 12 || pyMinor < 10 || (groups.includes('ace15') && pyMinor < 11))) {
     const r = await installPython(log)
@@ -1025,6 +1029,11 @@ export async function installGroups(
     log('=== ace15 (ACE-Step 1.5: songs with vocals, also on the processor) ===')
     const r = await installAce15(py, torchVariant, log)
     if (!r.ok) { failed.push('ace15'); log(r.error ?? 'failed') }
+  }
+  if (groups.includes('acecpp')) {
+    log('=== acecpp (ACE-Step fast: AMD / Intel / NVIDIA graphics cards) ===')
+    const r = await installAceCpp(log)
+    if (!r.ok) { failed.push('acecpp'); log(r.error ?? 'failed') }
   }
   if (groups.includes('aiinst')) {
     log('=== aiinst (AI Instruments: MIDI-DDSP, 13 orchestral instruments on the processor) ===')
