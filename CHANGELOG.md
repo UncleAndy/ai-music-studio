@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.33
+
+### Fixed
+
+- **Fast ACE-Step: flash attention is switched off automatically on graphics cards that calculate it wrongly.** Older cards (for example a Radeon R9 290, which has no 16-bit float support in Vulkan) can get wrong numbers from the "flash attention" shortcut, so the planning step wrote nonsense and the song did not sound like the style. When the planning result is unusable, the app now restarts the engine with flash attention off and tries again; if that works, it remembers it for this PC (no setting needed). The chain is now: graphics card, graphics card without flash attention, processor, no planning step.
+
 ## 1.0.32
 
 ### Fixed

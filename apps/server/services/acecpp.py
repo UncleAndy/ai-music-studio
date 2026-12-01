@@ -60,6 +60,24 @@ def parse_extra_args(text: str) -> list[str]:
     return out
 
 
+def _no_fa_marker() -> str:
+    return os.path.join(models_dir() or ".", ".no-flash-attention")
+
+
+def no_fa_enabled() -> bool:
+    """Flash attention is switched off for this PC (a marker file in the models folder, written the first time a graphics card
+    gave nonsense with it: older cards calculate that shader wrongly, the language model then writes garbage)."""
+    return os.path.exists(_no_fa_marker())
+
+
+def remember_no_fa() -> None:
+    try:
+        with open(_no_fa_marker(), "w", encoding="utf-8") as f:
+            f.write("flash attention off: the graphics card gave unusable results with it\n")
+    except OSError:
+        pass
+
+
 def is_cpp_engine(engine: str | None) -> bool:
     return engine in VARIANTS
 
@@ -427,13 +445,13 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and on_warning:
         on_warning("The planning step needs the small language model (0.6B): open Settings → AI Engines, tick ACE-Step fast "
                    "and press Install selected once more. The song was made without it and may sound less like your style.")
-    state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": False, "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
+    state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": False, "no_fa": no_fa_enabled(), "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:
         old = state["srv"]
         if old is not None:
             old.stop()
-        srv = Server(folder, adapters_dir, log=log, extra=["--vae-chunk", str(state["chunk"]), "--vae-overlap", "64"])
+        srv = Server(folder, adapters_dir, log=log, extra=["--vae-chunk", str(state["chunk"]), "--vae-overlap", "64"] + (["--no-fa"] if state["no_fa"] else []))
         state["srv"] = srv
         proc = srv.start()
         if on_proc:
@@ -471,7 +489,8 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         plan = json.loads(raw)
         return plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
 
-    def one_take(srv: Server, i: int, take: dict, prefix: str) -> float:
+    def one_take(i: int, take: dict, prefix: str) -> float:
+        srv = state["srv"]
         body = build_request(dict(song, seed=take["seed"]), lm_model=state["lm"], synth_model=state["dit"],
                              adapter=state["adapter"], adapter_scale=scale)
         item = dict(body)
@@ -483,8 +502,27 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                 _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
                 plan = json.loads(raw)
                 planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+            if not codes_fit(planned, secs) and not state["lm_cpu"] and not state["no_fa"]:
+                # first try the same card with flash attention off: older cards calculate that routine wrongly (the language model
+                # writes nonsense, the music model blurs), and "auto" in other programs switches it off for them
+                msg = "The graphics card gave no usable planning result with flash attention; trying again with it switched off."
+                log("[acestep.cpp] " + msg)
+                if on_warning:
+                    on_warning(msg)
+                state["no_fa"] = True
+                stage("load", prefix + "restarting the engine without flash attention")
+                state["srv"].stop()
+                srv2 = start()
+                stage("render", prefix + "planning the song (flash attention off)")
+                _, raw = srv2.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
+                plan = json.loads(raw)
+                planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+                if codes_fit(planned, secs):
+                    remember_no_fa()                                  # kept for the next songs and the next starts of the app
+                    log("[acestep.cpp] flash attention stays off on this PC")
             if not codes_fit(planned, secs):
-                # nothing usable from the graphics card (no codes, or far too few for the length): once the processor does the planning, it does it for the next songs too
+                # still nothing usable from the graphics card (no codes, or far too few for the length): the processor plans, and
+                # once it does, it does it for the next songs too
                 if not state["lm_cpu"]:
                     msg = "The graphics card gave no usable planning result; the planning step is done on the processor (slower)."
                     log("[acestep.cpp] " + msg)
@@ -515,6 +553,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
             item.pop("adapter", None)
             item.pop("adapter_scale", None)
         stage("render", prefix + "making the music")
+        srv = state["srv"]                                          # the engine may have been restarted above
         ctype, raw = srv.job("/synth", item, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "making the music, %d s" % s))
         audio = audio_from_multipart(ctype, raw)
         os.makedirs(os.path.dirname(os.path.abspath(take["out"])), exist_ok=True)
@@ -533,7 +572,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
             t0 = time.time()
             for attempt in range(1, TRIES_PER_TAKE + 1):
                 try:
-                    secs = one_take(srv, i, take, prefix)
+                    secs = one_take(i, take, prefix)
                     break
                 except RuntimeError as e:
                     text = (str(e) + " " + srv.tail()).lower()

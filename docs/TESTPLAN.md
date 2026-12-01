@@ -1353,3 +1353,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 |---|---|---|---|---|---|
 | 100.1 | Update auf 1.0.32; Create: **XL Turbo, fast**, Stil *techno, acid*, Instrumental, 60 s | Der Track ist **60 Sekunden** lang (kein Schnipsel von 4 Sekunden); im Log steht „max audio codes“ um 300, oder die Planung lief auf dem Prozessor / wurde übersprungen | | | 1.0.32 |
 | 100.2 | Den Track anhören | Klingt nach Techno (Kick, Acid-Bass, Hi-Hats) | | | 1.0.32 |
+
+## 101. Version 1.0.33: ACE-Step fast, Flash-Attention automatisch
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 101.1 | Update auf 1.0.33, ACE Step Studio geschlossen; Create: **XL Turbo, fast**, Stil *techno, acid, 132 bpm*, Instrumental, 60 s, ohne LoRA | Im Log: Hinweis „flash attention … switched off“, danach „max audio codes“ um 300; der Track ist 60 s lang | | | 1.0.33 |
+| 101.2 | Den Track anhören | Klingt nach Techno, kein Kauderwelsch | | | 1.0.33 |
+| 101.3 | Zweiten Song erzeugen | Kein erneuter Neustart wegen Flash Attention (wird gemerkt) | | | 1.0.33 |
