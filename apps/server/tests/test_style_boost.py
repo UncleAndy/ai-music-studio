@@ -5,7 +5,7 @@ from api.routes import music_gen as mg
 def test_techno_gets_the_features_of_techno():
     t = boost_style("techno, acid, 132 bpm")
     assert t.startswith("techno, acid, 132 bpm, ")
-    for word in ("four-on-the-floor kick", "offbeat", "TB-303", "analog bassline"):
+    for word in ("four-on-the-floor kick", "offbeat", "TB-303", "sub bass"):
         assert word.lower() in t.lower(), word
 
 

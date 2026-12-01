@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.34
+
+### Fixed
+
+- **Fast ACE-Step: techno now asks for a prominent bass.** After 1.0.33 the tracks sounded like techno, but the bassline was missing. The genre features for techno, acid and the other dance styles now name a heavy rolling bassline with deep sub bass and a prominent TB-303 acid bass, early in the list where the model weighs them most.
+
 ## 1.0.33
 
 ### Fixed
