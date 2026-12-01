@@ -2362,5 +2362,10 @@
  "Choose…": "Выбрать…",
  "Default": "По умолчанию",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Сюда устанавливаются движки (каждый занимает от 1 до 3 ГБ). Уже установленные движки остаются в старой папке и после смены больше не находятся: установите их заново в новой. Папка моделей задаётся в Настройки → Модели.",
- "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Быстрый движок ACE-Step не установлен. Установите его в Настройки → AI Engines → ACE-Step fast."
+ "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Быстрый движок ACE-Step не установлен. Установите его в Настройки → AI Engines → ACE-Step fast.",
+ "ACE-Step fast: advanced": "ACE-Step fast: расширенные",
+ "Extra switches": "Доп. параметры",
+ "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "Использовать этап планирования (языковая модель сначала пишет структуру и аудиокоды: медленнее, может быть лучше)",
+ "Save and restart the engine": "Сохранить и перезапустить движок",
+ "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Разрешённые параметры: --no-fa (без flash attention, попробуйте, если песни звучат неправильно на старой карте), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device ИМЯ."
 }

@@ -49,6 +49,8 @@ declare global {
     pythonBundled?: boolean
     enginesDir?: string
     enginesDirIsDefault?: boolean
+    acecppArgs?: string
+    acecppLm?: boolean
     diskFreeGb?: number | null
     ramGb?: number
     cpu?: string
@@ -96,6 +98,7 @@ declare global {
         install: (groups: string[], torchVariant: string) => Promise<{ ok: boolean; error?: string }>
         cancel: () => Promise<void>
         setDir: (dir: string | null) => Promise<{ ok: boolean; error?: string }>
+        setAceCpp: (args: string, lm: boolean) => Promise<{ ok: boolean; error?: string }>
         onLog: (cb: (line: string) => void) => () => void
       }
       dialog: {

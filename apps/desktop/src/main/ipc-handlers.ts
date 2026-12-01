@@ -34,6 +34,18 @@ export function registerIpcHandlers(serverManager: ServerManager): void {
   ipcMain.handle('engines:status', () => getStatus(serverManager.isReady()))
   // Settings → AI Engines → Engines folder. null = back to the default (<userData>/engines). Engines that are
   // already installed stay where they are; the chosen folder is where the next installation goes.
+  // the two switches of the fast ACE-Step engine (extra program switches, planning step): written, then the backend restarts
+  ipcMain.handle('engines:set-acecpp', async (_, args: string, lm: boolean) => {
+    try {
+      await serverManager.stop()
+      writeSettings({ acecppArgs: String(args ?? '').slice(0, 200), acecppLm: !!lm })
+      return { ok: true as const }
+    } catch (err) {
+      return { ok: false as const, error: (err as Error).message }
+    } finally {
+      void serverManager.start()
+    }
+  })
   ipcMain.handle('engines:set-dir', async (_, dir: string | null) => {
     try {
       await serverManager.stop()

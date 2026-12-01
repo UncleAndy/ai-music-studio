@@ -36,6 +36,30 @@ QUANT_ORDER = ["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0", "BF16"]   # smaller first: wh
 LM_ORDER = ["1.7B", "0.6B", "4B"]
 
 
+ALLOWED_SWITCHES = {"--no-fa": 0, "--clamp-fp16": 0, "--no-batch-cfg": 0, "--keep-loaded": 0, "--device": 1}
+
+
+def parse_extra_args(text: str) -> list[str]:
+    """Extra switches for ace-server from Settings → AI Engines. Only a short list is passed on (a typo or something
+    unknown would make the program refuse to start): --no-fa, --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME."""
+    parts = (text or "").split()
+    out: list[str] = []
+    i = 0
+    while i < len(parts):
+        flag = parts[i]
+        n = ALLOWED_SWITCHES.get(flag)
+        if n is None:
+            i += 1
+            continue
+        if n == 0:
+            out.append(flag)
+        elif i + 1 < len(parts) and re.fullmatch(r"[A-Za-z0-9_]{1,16}", parts[i + 1]):
+            out += [flag, parts[i + 1]]
+            i += 1
+        i += 1
+    return out
+
+
 def is_cpp_engine(engine: str | None) -> bool:
     return engine in VARIANTS
 
@@ -204,10 +228,13 @@ class Server:
         cmd = [self.exe, "--models", self.models, "--host", "127.0.0.1", "--port", str(self.port), "--max-batch", "1"]
         if self.adapters and os.path.isdir(self.adapters):
             cmd += ["--adapters", self.adapters]
+        extra = parse_extra_args(os.environ.get("AMS_ACECPP_ARGS", ""))
         device = os.environ.get("AMS_ACECPP_DEVICE", "").strip()
-        if device:
+        if device and "--device" not in extra:
             cmd += ["--device", device]
-        cmd += self.extra
+        cmd += self.extra + extra
+        if extra:
+            self.log("[acestep.cpp] extra switches: " + " ".join(extra))
         flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
         self.proc = subprocess.Popen(cmd, cwd=os.path.dirname(self.exe), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                                      creationflags=flags, **({"start_new_session": True} if sys.platform != "win32" else {}))
