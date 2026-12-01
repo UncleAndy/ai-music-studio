@@ -14,3 +14,13 @@ Free ideas, shown as pictures before anything is built (CLAUDE.md: 5 layout prop
 | `E-hardware-rack.png` | Hardware rack: engraved rack units with screws, VU meters, knobs, green LCD display |
 
 Generated from HTML (not working screens). Waiting for the owner's choice.
+
+## Compressor and Master in the style of hardware plug-ins (owner's references: Master Compressor, Unisum)
+
+The owner wants the **Compressor** and the **Master** (loudness + limiter) modules to look like these plug-ins: big knobs with a scale, a needle display in the
+middle, in the colours of the app, and understandable at first sight.
+
+| File | Idea |
+|---|---|
+| `F-compressor.png` | Compressor: Threshold, Ratio, Knee left; gain-reduction needle in the middle; Attack, Release, Make-up, Mix right; plain-language hint under each knob, "?" for details, presets Glue / Punch / Gentle / Loud |
+| `G-master.png` | Master: Louder, Ceiling, Lookahead, Release left; level display (LUFS, true peak, limiter) in the middle; Target, Output, Dither, Width right; "Reach target" button, presets Streaming / Club / CD |
