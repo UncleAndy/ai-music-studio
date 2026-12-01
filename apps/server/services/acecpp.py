@@ -196,6 +196,27 @@ def build_request(song: dict, *, lm_model: str = "", synth_model: str = "", adap
     return req
 
 
+CODES_PER_SECOND = 5            # the language model writes 5 audio codes per second of music
+
+
+def count_codes(codes) -> int:
+    """How many audio codes a planning result carries (a string of numbers, or a list)."""
+    if not codes:
+        return 0
+    if isinstance(codes, (list, tuple)):
+        return len(codes)
+    return len(re.findall(r"\d+", str(codes)))
+
+
+def codes_fit(planned: dict, seconds: float) -> bool:
+    """The planning result has audio codes for (nearly) the whole song. A language model that stops after a few codes
+    makes the music model produce a clip of a few seconds, whatever length was asked for (21 codes = 4 s on a Radeon)."""
+    if not planned:
+        return False
+    want = max(1, int(round(seconds * CODES_PER_SECOND)))
+    return count_codes(planned.get("audio_codes")) >= 0.75 * want
+
+
 def audio_from_multipart(content_type: str, body: bytes) -> bytes:
     """The first audio part of a multipart/mixed answer of /synth (the latent part after it is not needed)."""
     if not content_type.lower().startswith("multipart/"):
@@ -456,13 +477,14 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         item = dict(body)
         if use_lm:
             planned: dict = {}
+            secs = float(song.get("seconds") or 0) or 60.0
             if not state["lm_cpu"]:
                 stage("render", prefix + "planning the song (lyrics and structure)")
                 _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
                 plan = json.loads(raw)
                 planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
-            if not planned.get("audio_codes"):
-                # nothing usable from the graphics card: once the processor does the planning, it does it for the next songs too
+            if not codes_fit(planned, secs):
+                # nothing usable from the graphics card (no codes, or far too few for the length): once the processor does the planning, it does it for the next songs too
                 if not state["lm_cpu"]:
                     msg = "The graphics card gave no usable planning result; the planning step is done on the processor (slower)."
                     log("[acestep.cpp] " + msg)
@@ -477,10 +499,10 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                 except RuntimeError as e:
                     log("[acestep.cpp] planning on the processor failed: %s" % e)
                     planned = {}
-            if planned.get("audio_codes"):
+            if codes_fit(planned, secs):
                 item = dict(planned)
             else:
-                # no codes anywhere: what the user typed goes to the music model unchanged, which works without the planning step
+                # no usable codes anywhere: what the user typed goes to the music model unchanged, which works without the planning step
                 msg = "The planning step gave no usable result; the song was made without it."
                 log("[acestep.cpp] " + msg)
                 if on_warning:

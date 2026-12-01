@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.32
+
+### Fixed
+
+- **Fast ACE-Step: a planning step that stops too early no longer makes a 4-second clip.** On a Radeon R9 290 the language model wrote nonsense and then only **21 audio codes** (about 4 seconds) instead of about 325 for a 65-second song; the music model follows the codes, so the track was a clip of 4 seconds. The app now checks that the codes fit the length. If they do not, the planning step is done on the processor, and if that gives nothing usable either, the song is made without the planning step at full length (with the genre features of 1.0.31).
+
 ## 1.0.31
 
 ### New

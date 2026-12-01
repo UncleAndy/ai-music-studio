@@ -1346,3 +1346,10 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 99.1 | Update auf 1.0.31; Create: **XL Turbo, fast**, Stil nur *techno, acid, 132 bpm*, Instrumental, 60 s | Der Track klingt nach Techno (Vierviertel-Kick, Acid-Bass, Offbeat-Hi-Hats), nicht nach Synth-Pop | | | 1.0.31 |
 | 99.2 | Dasselbe mit einem anderen Genre (z. B. *house*, *drum and bass*, *ambient*) | Der Track passt zum Genre | | | 1.0.31 |
 | 99.3 | Einen Stil ohne bekanntes Genre (*sad piano ballad*) | Wird unverändert an das Modell gegeben, klingt wie bisher | | | 1.0.31 |
+
+## 100. Version 1.0.32: ACE-Step fast, Länge der Planung
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 100.1 | Update auf 1.0.32; Create: **XL Turbo, fast**, Stil *techno, acid*, Instrumental, 60 s | Der Track ist **60 Sekunden** lang (kein Schnipsel von 4 Sekunden); im Log steht „max audio codes“ um 300, oder die Planung lief auf dem Prozessor / wurde übersprungen | | | 1.0.32 |
+| 100.2 | Den Track anhören | Klingt nach Techno (Kick, Acid-Bass, Hi-Hats) | | | 1.0.32 |
