@@ -55,7 +55,7 @@ function Crossovers({ p, onChange, disabled }: { p: MultibandParams; onChange: (
   )
 }
 
-export function MultibandPlate({ slot, set, menu, collapsed, onToggle }: { slot: Extract<Slot, { type: 'multiband' }>; set: (s: Slot) => void; menu?: React.ReactNode; collapsed?: boolean; onToggle?: () => void }): React.ReactElement {
+export function MultibandPlate({ slot, set, menu, collapsed, onToggle, summary }: { slot: Extract<Slot, { type: 'multiband' }>; set: (s: Slot) => void; menu?: React.ReactNode; collapsed?: boolean; onToggle?: () => void; summary?: string }): React.ReactElement {
   const before = useContext(RackView) === 'before'
   const p = slot.p
   const d = slotDefaults('multiband', slot.id).p as MultibandParams
@@ -79,7 +79,7 @@ export function MultibandPlate({ slot, set, menu, collapsed, onToggle }: { slot:
     )
   }
   return (
-    <Plate collapsed={collapsed} onToggle={onToggle} title={tr('MULTIBAND COMPRESSOR')} columns="1fr" chips={<><span style={{ flex: 1 }} />{menu}</>}>
+    <Plate collapsed={collapsed} onToggle={onToggle} summary={summary} title={tr('MULTIBAND COMPRESSOR')} columns="1fr" chips={<><span style={{ flex: 1 }} />{menu}</>}>
       <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: 24, flexWrap: 'wrap' }}>
         <GrNeedle read={readTotal} max={12} title={tr('Multiband · biggest reduction')} width={330} height={215} />
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>

@@ -2394,5 +2394,11 @@
  "HIGH": "高频",
  "Equalizer (12 bands)": "均衡器（12 频段）",
  "Equalizer (7 filters)": "均衡器（7 个滤波器）",
- "Minimize": "最小化"
+ "Minimize": "最小化",
+ "STEREO · MONO BASS": "立体声 · 低频单声道",
+ "SATURATION · EXCITER": "饱和 · 激励器",
+ "DYNAMIC EQ": "动态均衡器",
+ "12 bands": "12 频段",
+ "bass below this frequency in mono (all the way left: off)": "低于此频率的低音为单声道（拨到最左：关闭）",
+ "left / right balance": "左右平衡"
 }

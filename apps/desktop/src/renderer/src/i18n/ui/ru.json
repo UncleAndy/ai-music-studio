@@ -2411,5 +2411,11 @@
  "HIGH": "ВЫСОКИЕ",
  "Equalizer (12 bands)": "Эквалайзер (12 полос)",
  "Equalizer (7 filters)": "Эквалайзер (7 фильтров)",
- "Minimize": "Свернуть"
+ "Minimize": "Свернуть",
+ "STEREO · MONO BASS": "СТЕРЕО · МОНО-БАС",
+ "SATURATION · EXCITER": "НАСЫЩЕНИЕ · ЭКСАЙТЕР",
+ "DYNAMIC EQ": "ДИНАМИЧЕСКИЙ ЭКВАЛАЙЗЕР",
+ "12 bands": "12 полос",
+ "bass below this frequency in mono (all the way left: off)": "бас ниже этой частоты в моно (крайнее левое положение: выкл.)",
+ "left / right balance": "баланс лево / право"
 }

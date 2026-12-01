@@ -18,13 +18,13 @@ const PRESETS: Array<[string, CompParams]> = [
 const same = (a: CompParams, b: CompParams): boolean => (Object.keys(a) as Array<keyof CompParams>).every((k) => Math.abs(a[k] - b[k]) < 1e-6)
 const readComp = (): number => masterPlayer.reduction.comp
 
-export function CompPlate({ slot, set, menu, collapsed, onToggle }: { slot: Extract<Slot, { type: 'comp' }>; set: (s: Slot) => void; menu?: React.ReactNode; collapsed?: boolean; onToggle?: () => void }): React.ReactElement {
+export function CompPlate({ slot, set, menu, collapsed, onToggle, summary }: { slot: Extract<Slot, { type: 'comp' }>; set: (s: Slot) => void; menu?: React.ReactNode; collapsed?: boolean; onToggle?: () => void; summary?: string }): React.ReactElement {
   const before = useContext(RackView) === 'before'
   const p = slot.p
   const d = slotDefaults('comp', slot.id).p as CompParams
   const u = (k: keyof CompParams, v: number): void => set({ ...slot, p: { ...p, [k]: v } })
   return (
-    <Plate collapsed={collapsed} onToggle={onToggle} title={tr('COMPRESSOR · GLUE')}
+    <Plate collapsed={collapsed} onToggle={onToggle} summary={summary} title={tr('COMPRESSOR · GLUE')}
       chips={<>{PRESETS.map(([n, v]) => <span key={n} className={`hw-chip${same(p, v) ? ' on' : ''}`} onClick={() => { if (!before) set({ ...slot, p: { ...v } }) }}>{tr(n)}</span>)}<span style={{ flex: 1 }} />{menu}</>}>
       <div className="hw-grid">
         <HwKnob name={tr('Threshold')} value={p.thresholdDb} refv={d.thresholdDb} min={-40} max={0} step={0.5} unit=" dB" lo="-40" hi="0" onChange={(v) => u('thresholdDb', v)} hint="the level where it starts to squeeze" />
