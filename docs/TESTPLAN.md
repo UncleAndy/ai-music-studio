@@ -1367,3 +1367,10 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
 | 102.1 | Update auf 1.0.34; Create: **XL Turbo, fast**, Stil *techno, acid, 132 bpm*, Instrumental, 60 s | Techno mit hörbarer Bassline (Acid-/Sub-Bass) | | | 1.0.34 |
+
+## 103. Version 1.0.35: ACE-Step fast, Planung auf dem Prozessor bei alten Karten
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 103.1 | Update auf 1.0.35; Create: **XL Turbo, fast**, Stil *techno, acid, 132 bpm*, Instrumental, 60 s, ACE Step Studio geschlossen | Im Log: „fp16: 0 … planning step is done on the processor“, dann eine Zeile `plan: …`; kein Kauderwelsch | | | 1.0.35 |
+| 103.2 | Zweiten Track erzeugen | Planung wieder auf dem Prozessor, ohne erneuten Neustart | | | 1.0.35 |

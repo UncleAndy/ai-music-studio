@@ -70,6 +70,23 @@ def no_fa_enabled() -> bool:
     return os.path.exists(_no_fa_marker())
 
 
+def _lm_cpu_marker() -> str:
+    return os.path.join(models_dir() or ".", ".planning-on-cpu")
+
+
+def lm_on_cpu_remembered() -> bool:
+    """The planning step runs on the processor on this PC (the card has no fast 16-bit maths and calculates it wrongly)."""
+    return os.path.exists(_lm_cpu_marker())
+
+
+def remember_lm_on_cpu() -> None:
+    try:
+        with open(_lm_cpu_marker(), "w", encoding="utf-8") as f:
+            f.write("planning step on the processor: this graphics card has no fast 16-bit maths (fp16: 0)\n")
+    except OSError:
+        pass
+
+
 def remember_no_fa() -> None:
     try:
         with open(_no_fa_marker(), "w", encoding="utf-8") as f:
@@ -271,6 +288,7 @@ class Server:
         self.proc: subprocess.Popen | None = None
         self.extra = list(extra or [])
         self.lines: list[str] = []
+        self.fp16: bool | None = None       # from the start-up line of the Vulkan backend ("fp16: 0" = no fast 16-bit maths)
 
     def start(self, timeout: float = 120.0) -> subprocess.Popen:
         cmd = [self.exe, "--models", self.models, "--host", "127.0.0.1", "--port", str(self.port), "--max-batch", "1"]
@@ -304,6 +322,9 @@ class Server:
             for raw in self.proc.stdout:  # type: ignore[union-attr]
                 line = raw.decode("utf-8", "replace").rstrip()
                 if line:
+                    m = re.search(r"\bfp16:\s*(\d)", line)
+                    if m and self.fp16 is not False:
+                        self.fp16 = m.group(1) == "1"
                     self.lines.append(line)
                     del self.lines[:-60]
                     self.log("[acestep.cpp] " + line)
@@ -445,7 +466,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and on_warning:
         on_warning("The planning step needs the small language model (0.6B): open Settings → AI Engines, tick ACE-Step fast "
                    "and press Install selected once more. The song was made without it and may sound less like your style.")
-    state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": False, "no_fa": no_fa_enabled(), "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
+    state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": lm_on_cpu_remembered(), "no_fa": no_fa_enabled(), "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:
         old = state["srv"]
@@ -472,6 +493,12 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
             return file
 
         state["lm"], state["dit"] = spell(lm, "lm"), spell(dit, "dit")
+        if srv.fp16 is False and not state["lm_cpu"] and os.environ.get("AMS_ACECPP_LM_GPU", "") != "1":
+            # A card without fast 16-bit maths (old Radeons) calculates the language model wrongly: it writes audio codes of the
+            # right number but without meaning, and the music model turns them into babble. The processor plans correctly.
+            log("[acestep.cpp] this card has no fast 16-bit maths (fp16: 0): the planning step is done on the processor")
+            state["lm_cpu"] = True
+            remember_lm_on_cpu()
         return srv
 
     def plan_on_cpu(body: dict, prefix: str) -> dict:
@@ -502,6 +529,12 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                 _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
                 plan = json.loads(raw)
                 planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+                if srv.fp16 is False and os.environ.get("AMS_ACECPP_LM_GPU", "") != "1":
+                    # the card only reported "fp16: 0" while loading the language model: its codes cannot be trusted
+                    log("[acestep.cpp] this card has no fast 16-bit maths (fp16: 0): the planning result is dropped and redone on the processor")
+                    state["lm_cpu"] = True
+                    remember_lm_on_cpu()
+                    planned = {}
             if not codes_fit(planned, secs) and not state["lm_cpu"] and not state["no_fa"]:
                 # first try the same card with flash attention off: older cards calculate that routine wrongly (the language model
                 # writes nonsense, the music model blurs), and "auto" in other programs switches it off for them
@@ -538,6 +571,9 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                     log("[acestep.cpp] planning on the processor failed: %s" % e)
                     planned = {}
             if codes_fit(planned, secs):
+                log("[acestep.cpp] plan: %s codes (%s different), bpm %s, key %s, caption: %s" % (
+                    count_codes(planned.get("audio_codes")), len(set(re.findall(r"\d+", str(planned.get("audio_codes"))))),
+                    planned.get("bpm"), planned.get("keyscale"), str(planned.get("caption"))[:200]))
                 item = dict(planned)
             else:
                 # no usable codes anywhere: what the user typed goes to the music model unchanged, which works without the planning step

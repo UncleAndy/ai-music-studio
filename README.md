@@ -33,9 +33,9 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.34: fast ACE-Step sounds like the genre
+### New in 1.0.35: fast ACE-Step on old Radeon cards
 
-- **Fast ACE-Step** switches flash attention off by itself on graphics cards that calculate it wrongly (older Radeons), and asks for a prominent bassline in techno, acid and other dance styles; it needs no setting.
+- **Fast ACE-Step** plans the song on the processor on cards without fast 16-bit maths (no more babble), switches flash attention off by itself on graphics cards that calculate it wrongly (older Radeons), and asks for a prominent bassline in techno, acid and other dance styles; it needs no setting.
 
 ### 1.0.26: Mastering with a 12-band equalizer and hardware-style units
 
