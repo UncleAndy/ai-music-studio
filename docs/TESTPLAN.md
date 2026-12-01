@@ -1264,3 +1264,12 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 91.7 | Song in die Library, Eigenschaften ansehen | Modell steht als „ACE-Step 1.5 XL Turbo (fast)“; abspielen geht | | | 1.0.20 |
 | 91.8 | Im Task-Manager nach dem Song | `ace-server.exe` läuft nicht mehr | | | 1.0.20 |
 | 91.9 | Auf Deutsch stellen, Settings → AI Engines ansehen | Texte übersetzt | | | 1.0.20 |
+
+## 92. Version 1.0.21: ACE-Step fast ohne Planungsschritt
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 92.1 | Update auf 1.0.21, Create: **XL Turbo, fast**, Prompt *techno rave track mit acid sounds*, Instrumental, 60 s, **Create** | Kein „list index out of range“; im Fortschritt nur „making the music“; die Grafikkarte rechnet; der Song kommt in etwa so schnell wie in ACE Step Studio an | | | 1.0.21 |
+| 92.2 | Den Song anhören | Von Anfang an Musik (kein Leerlauf), Techno mit Acid, keine Stimme | | | 1.0.21 |
+| 92.3 | Dieselbe Eingabe mit **3 Versionen** | Alle drei Versionen kommen an, auch wenn die Karte einmal ausfällt (dann ein Hinweis) | | | 1.0.21 |
+| 92.4 | Dasselbe mit **Turbo, fast** und einmal mit Gesang und eigenem Text | Es wird gesungen; der Text ist erkennbar | | | 1.0.21 |

@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.21
+
+### Fixed
+
+- **Fast ACE-Step: "list index out of range" after a minute on older graphics cards.** The planning step (a language model that writes lyrics, structure and audio codes) wrote nonsense on a Radeon R9 290, took more than a minute and gave no audio codes, so the song failed. The fast engine now skips that step: the music model makes the song directly from the style and lyrics you typed in Create, which is also much faster. If the planning step is switched on by hand (`AMS_ACECPP_LM=1`) and answers without codes, the typed text is used and a note says so.
+
 ## 1.0.20
 
 ### New

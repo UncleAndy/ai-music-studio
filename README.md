@@ -33,9 +33,9 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.20: fast ACE-Step on every graphics card
+### New in 1.0.20 and 1.0.21: fast ACE-Step on every graphics card
 
-- **Settings → AI Engines → ACE-Step fast:** ACE-Step 1.5 through Vulkan, also on old AMD and Intel cards (a 60 s song in well under a minute on a Radeon R9 290). New models in Create: **XL Turbo, fast** and **Turbo, fast**, with vocals, instrumentals and LoRA. A card that drops out mid-song no longer loses it: the engine restarts and tries again.
+- **Settings → AI Engines → ACE-Step fast:** ACE-Step 1.5 through Vulkan, also on old AMD and Intel cards (a 60 s song in well under a minute on a Radeon R9 290). New models in Create: **XL Turbo, fast** and **Turbo, fast**, with vocals, instrumentals and LoRA. A card that drops out mid-song no longer loses it: the engine restarts and tries again. (1.0.21: the slow planning step is skipped, which fixed a failure on older cards.)
 - Since 1.0.19: the **Engines folder** setting. Since 1.0.18: groundwork for Linux by **Andrei Velikoredchanin (UncleAndy)**.
 
 ### 1.0: the first stable version

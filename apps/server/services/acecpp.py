@@ -327,6 +327,10 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         adapters_dir, adapter = os.path.dirname(song["lora_path"]), os.path.basename(song["lora_path"])
         scale = float(song.get("lora_scale", 1.0))
     stage = on_stage or (lambda *_: None)
+    # The planning step (the language model writes lyrics, structure and audio codes) is off by default: it took
+    # more than a minute on an older Radeon and wrote nonsense there, while the music model alone makes the song from
+    # the style and the lyrics typed in Create in a fraction of the time. AMS_ACECPP_LM=1 turns it on.
+    use_lm = os.environ.get("AMS_ACECPP_LM", "") == "1"
     state: dict = {"srv": None, "lm": "", "dit": ""}
 
     def start() -> Server:
@@ -359,11 +363,23 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     def one_take(srv: Server, i: int, take: dict, prefix: str) -> float:
         body = build_request(dict(song, seed=take["seed"]), lm_model=state["lm"], synth_model=state["dit"],
                              adapter=adapter, adapter_scale=scale)
-        stage("render", prefix + "planning the song (lyrics and structure)")
-        _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
-        plan = json.loads(raw)
-        item = plan[0] if isinstance(plan, list) else plan
+        item = dict(body)
+        if use_lm:
+            stage("render", prefix + "planning the song (lyrics and structure)")
+            _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
+            plan = json.loads(raw)
+            planned = plan[0] if isinstance(plan, list) and plan else (plan if isinstance(plan, dict) else {})
+            if planned.get("audio_codes"):
+                item = dict(planned)
+            else:
+                # the language model answered without audio codes (on some older cards it writes nonsense): what
+                # the user typed goes to the music model unchanged, which works without the planning step
+                msg = "The planning step gave no usable result; the song was made without it."
+                log("[acestep.cpp] " + msg)
+                if on_warning:
+                    on_warning(msg)
         item.update(output_format="wav16", synth_model=state["dit"], seed=body["seed"])
+        item.pop("lm_model", None)
         if adapter:
             item.update(adapter=adapter, adapter_scale=scale)
         else:
@@ -381,7 +397,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     try:
         stage("load", "starting the fast ACE-Step engine")
         srv = start()
-        log("[acestep.cpp] %s | LM %s | DiT %s | %s s" % (VARIANTS[engine][1], state["lm"], state["dit"], song.get("seconds")))
+        log("[acestep.cpp] %s | DiT %s | %s | %s s" % (VARIANTS[engine][1], state["dit"], "with the planning step (LM %s)" % state["lm"] if use_lm else "music model only", song.get("seconds")))
         for i, take in enumerate(takes):
             prefix = ("Song %d of %d: " % (i + 1, len(takes))) if len(takes) > 1 else ""
             t0 = time.time()
