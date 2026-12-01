@@ -61,6 +61,17 @@ export function EnginesTab(): React.ReactElement {
     refresh()
   }
 
+  const [cppArgs, setCppArgs] = useState('')
+  const [cppLm, setCppLm] = useState(false)
+  useEffect(() => { if (status) { setCppArgs(status.acecppArgs ?? ''); setCppLm(!!status.acecppLm) } }, [status?.acecppArgs, status?.acecppLm])
+  const saveCpp = async () => {
+    setBusy(true)
+    const r = await window.api.engines.setAceCpp(cppArgs.trim(), cppLm)
+    setResult(r.ok ? null : (r.error ?? 'Could not save.'))
+    setBusy(false)
+    refresh()
+  }
+
   const install = async () => {
     setBusy(true); setResult(null); setLog([])
     const r = await window.api.engines.install([...picked], torch)
@@ -88,6 +99,24 @@ export function EnginesTab(): React.ReactElement {
             {!status.enginesDirIsDefault && <button className="btn" style={{ fontSize: 11 }} disabled={busy} onClick={() => chooseDir('')}>{tr('Default')}</button>}
           </div>
           <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr('Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.')}</span>
+        </div>
+      )}
+
+      {status?.installed.acecpp && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 12px', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{tr('ACE-Step fast: advanced')}</span>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 11, color: 'var(--text-secondary)' }}>
+            {tr('Extra switches')}
+            <input value={cppArgs} onChange={(e) => setCppArgs(e.target.value)} placeholder="--no-fa" style={{ flex: 1, fontSize: 11 }} disabled={busy} />
+          </label>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 11, color: 'var(--text-secondary)' }}>
+            <input type="checkbox" checked={cppLm} onChange={(e) => setCppLm(e.target.checked)} disabled={busy} />
+            {tr('Use the planning step (a language model writes structure and audio codes first: slower, can be better)')}
+          </label>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <button className="btn" style={{ fontSize: 11 }} disabled={busy} onClick={saveCpp}>{tr('Save and restart the engine')}</button>
+            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr('Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.')}</span>
+          </div>
         </div>
       )}
 

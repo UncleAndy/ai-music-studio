@@ -2397,5 +2397,10 @@
  "Choose…": "Wählen…",
  "Default": "Standard",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Hier werden die Engines installiert (jede braucht 1 bis 3 GB). Bereits installierte Engines bleiben im alten Ordner und werden nach der Änderung nicht mehr gefunden: installiere sie dann im neuen Ordner neu. Der Modelle-Ordner steht unter Einstellungen → Modelle.",
- "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Die schnelle ACE-Step-Engine ist nicht installiert. Installiere sie unter Einstellungen → AI Engines → ACE-Step fast."
+ "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Die schnelle ACE-Step-Engine ist nicht installiert. Installiere sie unter Einstellungen → AI Engines → ACE-Step fast.",
+ "ACE-Step fast: advanced": "ACE-Step fast: erweitert",
+ "Extra switches": "Zusatzschalter",
+ "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "Planungsschritt nutzen (ein Sprachmodell schreibt zuerst Struktur und Audio-Codes: langsamer, kann besser sein)",
+ "Save and restart the engine": "Speichern und Engine neu starten",
+ "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Erlaubte Schalter: --no-fa (ohne Flash Attention, probiere das, wenn Songs auf einer älteren Karte falsch klingen), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME."
 }

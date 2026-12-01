@@ -271,3 +271,27 @@ def test_an_out_of_memory_failure_is_explained_in_plain_words(tmp_path, monkeypa
     monkeypatch.setattr(acecpp.Server, "tail", lambda self, n=6: "ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory")
     with pytest.raises(RuntimeError, match="ran out of memory"):
         acecpp.generate({"caption": "x", "seconds": 30, "seed": 1}, str(tmp_path / "j.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
+
+
+def test_extra_switches_are_filtered():
+    assert acecpp.parse_extra_args("--no-fa") == ["--no-fa"]
+    assert acecpp.parse_extra_args("  --no-fa --clamp-fp16 ") == ["--no-fa", "--clamp-fp16"]
+    assert acecpp.parse_extra_args("--device Vulkan0 --no-fa") == ["--device", "Vulkan0", "--no-fa"]
+    assert acecpp.parse_extra_args("--rm-rf --port 99 --models x --no-fa") == ["--no-fa"]     # nothing outside the list
+    assert acecpp.parse_extra_args("--device ; evil") == [] and acecpp.parse_extra_args("") == []
+
+
+def test_the_switches_reach_the_program(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("AMS_ACECPP_ARGS", "--no-fa")
+    seen: list[list[str]] = []
+    real = subprocess_popen = acecpp.subprocess.Popen
+
+    def spy(cmd, *a, **k):
+        seen.append(list(cmd))
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(acecpp.subprocess, "Popen", spy)
+    acecpp.generate({"caption": "x", "seconds": 30, "seed": 8}, str(tmp_path / "k.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
+    assert "--no-fa" in seen[0] and "--vae-chunk" in seen[0]

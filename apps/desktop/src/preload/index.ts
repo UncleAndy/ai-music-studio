@@ -14,6 +14,7 @@ const api = {
     install: (groups: string[], torchVariant: string) => ipcRenderer.invoke('engines:install', groups, torchVariant),
     cancel: () => ipcRenderer.invoke('engines:cancel'),
     setDir: (dir: string | null) => ipcRenderer.invoke('engines:set-dir', dir),
+    setAceCpp: (args: string, lm: boolean) => ipcRenderer.invoke('engines:set-acecpp', args, lm),
     onLog: (cb: (line: string) => void) => {
       const h = (_: unknown, line: string) => cb(line)
       ipcRenderer.on('engines:log', h)

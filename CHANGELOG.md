@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.23
+
+### New
+
+- **Fast ACE-Step: advanced switches (Settings → AI Engines → *ACE-Step fast: advanced*).** On some older graphics cards the fast engine finishes but the music sounds wrong (blurry, not the style you asked for), probably because the card calculates the *flash attention* shaders incorrectly. A field *Extra switches* passes switches on to the engine program: type `--no-fa` to turn flash attention off. Also allowed: `--clamp-fp16`, `--no-batch-cfg`, `--keep-loaded` and `--device NAME`. A checkbox turns the *planning step* (a language model writes structure and audio codes before the music model) on again; it is off by default because it was slow and wrote nonsense on an older Radeon. *Save and restart the engine* applies both.
+
 ## 1.0.22
 
 ### Fixed

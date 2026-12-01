@@ -5,7 +5,7 @@ import https from 'https'
 import { dirname, join } from 'path'
 import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
-import { enginesDirSetting, enginesRoot, modelsDir } from './settings'
+import { enginesDirSetting, enginesRoot, modelsDir, readSettings } from './settings'
 import { hasAceCpp, installAceCpp } from './acecpp'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
 import { isAiInstrumentsPython, isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from './platform'
@@ -17,6 +17,8 @@ export interface EngineStatus {
   pythonBundled: boolean            // the app's own Python 3.11 (installed by the app) is there
   enginesDir: string                // where the engine environments are installed
   enginesDirIsDefault: boolean      // false: the owner chose it in Settings
+  acecppArgs: string                // extra switches of the fast ACE-Step engine
+  acecppLm: boolean                 // its planning step is on
   diskFreeGb: number | null         // free space on the drive of the app's data (engines and models go there)
   ramGb: number
   cpu: string
@@ -379,6 +381,8 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
     pythonBundled: existsSync(bundledPython()),
     enginesDir: enginesRoot(),
     enginesDirIsDefault: enginesDirSetting() === undefined,
+    acecppArgs: readSettings().acecppArgs ?? '',
+    acecppLm: readSettings().acecppLm === true,
     diskFreeGb: diskFreeGb(),
     ramGb: Math.round(totalmem() / 1e9),
     cpu: cpus()[0]?.model?.trim() ?? '',

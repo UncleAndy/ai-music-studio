@@ -1282,3 +1282,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 93.2 | Den Song anhören und in der Library ansehen | Von Anfang an Musik, Techno mit Acid, keine Stimme; Länge stimmt | | | 1.0.22 |
 | 93.3 | Settings → Hardware → *Show backend log file*, nach „VAE tiles of“ suchen | Dort steht „VAE tiles of 256 frames“ (4-GB-Karte); keine „FATAL“-Zeile | | | 1.0.22 |
 | 93.4 | Dasselbe mit **3 Versionen** | Alle drei Versionen kommen an; die Gesamtzeit passt zu etwa 2 Minuten pro Version | | | 1.0.22 |
+
+## 94. Version 1.0.23: ACE-Step fast, Zusatzschalter
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 94.1 | Update auf 1.0.23, **Settings → AI Engines**: Bereich *ACE-Step fast: advanced* ansehen | Feld *Extra switches*, Häkchen *Use the planning step*, Knopf *Save and restart the engine* | | | 1.0.23 |
+| 94.2 | In *Extra switches* `--no-fa` eintragen, **Save and restart the engine**; Create: **XL Turbo, fast**, *Techno rave track mit acid sounds*, Instrumental, 60 s | Das Backend startet neu; im Backend-Log steht „extra switches: --no-fa“; der Song klingt nach Techno (nicht nach Ballade). Dauer und Klang notieren (mit und ohne `--no-fa`) | | | 1.0.23 |
+| 94.3 | Dasselbe mit **Turbo, fast** (kleines Modell) | Klingt nach dem Prompt (nicht „nach nichts“) | | | 1.0.23 |
+| 94.4 | Häkchen *planning step* an, neuer Song | Entweder ein besserer Song oder der Hinweis „The planning step gave no usable result“; kein Absturz | | | 1.0.23 |
+| 94.5 | Unsinn ins Feld schreiben (z. B. `--foo`), speichern, Song erzeugen | Der Unsinn wird ignoriert, die Engine startet normal | | | 1.0.23 |

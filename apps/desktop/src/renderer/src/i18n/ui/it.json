@@ -2345,5 +2345,10 @@
  "Choose…": "Scegli…",
  "Default": "Predefinita",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Qui vengono installati i motori (ognuno occupa da 1 a 3 GB). I motori già installati restano nella vecchia cartella e dopo il cambio non vengono più trovati: reinstallali nella nuova. La cartella dei modelli si imposta in Impostazioni → Modelli.",
- "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Il motore veloce ACE-Step non è installato. Installalo in Impostazioni → AI Engines → ACE-Step fast."
+ "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Il motore veloce ACE-Step non è installato. Installalo in Impostazioni → AI Engines → ACE-Step fast.",
+ "ACE-Step fast: advanced": "ACE-Step fast: avanzate",
+ "Extra switches": "Opzioni aggiuntive",
+ "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "Usa il passaggio di pianificazione (un modello linguistico scrive prima struttura e codici audio: più lento, può essere migliore)",
+ "Save and restart the engine": "Salva e riavvia il motore",
+ "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Opzioni consentite: --no-fa (senza flash attention, provalo se i brani suonano male su una scheda vecchia), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NOME."
 }
