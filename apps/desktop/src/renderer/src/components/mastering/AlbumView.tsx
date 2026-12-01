@@ -27,7 +27,7 @@ async function songBuffer(path: string): Promise<AudioBuffer> {
   const original = await decodeFile(path)
   const ops = editsByPath.get(path)?.ops ?? []
   if (!ops.length) return original
-  const ch = applyEdits(chansOf(original), original.sampleRate, ops)
+  const ch = await applyEdits(chansOf(original), original.sampleRate, ops)
   const buf = new AudioBuffer({ numberOfChannels: 2, length: Math.max(1, ch[0].length), sampleRate: original.sampleRate })
   buf.copyToChannel(ch[0] as Float32Array<ArrayBuffer>, 0); buf.copyToChannel(ch[1] as Float32Array<ArrayBuffer>, 1)
   return buf

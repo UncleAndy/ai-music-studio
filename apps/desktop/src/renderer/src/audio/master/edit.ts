@@ -2,6 +2,7 @@
 // and trimming silence. The original file is never changed: the page keeps a list of these steps and applies them to
 // the decoded original (undo = drop the last step). Pure functions on Float32Arrays, so they can be tested.
 import { analyze } from './dsp'
+import { offloadAnalyze } from '../dsp/offload'
 
 export type FadeCurve = 'linear' | 'smooth' | 'log'
 
@@ -55,8 +56,11 @@ export function fadeShape(t: number, curve: FadeCurve): number {
   return t <= 0 ? 0 : Math.pow(10, (t - 1) * 3)                               // log: like a volume knob, −60 dB at the start
 }
 
-/** One step applied to the audio; returns new arrays (the input is not changed). */
-export function applyOp(ch: Chans, sr: number, op: EditOp): Chans {
+/** One step applied to the audio; returns new arrays (the input is not changed).
+ *
+ *  Asynchronous because normalising to a loudness has to measure the whole file first, and that measurement costs
+ *  about 1.7 s for a five minute song: done here on the interface thread it froze the window on every apply. */
+export async function applyOp(ch: Chans, sr: number, op: EditOp): Promise<Chans> {
   const n = ch[0].length
   switch (op.type) {
     case 'delete': {
@@ -115,7 +119,7 @@ export function applyOp(ch: Chans, sr: number, op: EditOp): Chans {
         for (const x of part) for (let i = 0; i < x.length; i++) { const v = Math.abs(x[i]); if (v > pk) pk = v }
         if (pk > 0) g = Math.pow(10, op.target / 20) / pk
       } else {
-        const l = analyze(part.length > 1 ? part : [part[0], part[0]], sr).integrated
+        const l = (await offloadAnalyze(part.length > 1 ? part : [part[0], part[0]], sr)).integrated
         if (Number.isFinite(l)) g = Math.pow(10, (op.target - l) / 20)
       }
       for (const x of part) for (let i = 0; i < x.length; i++) x[i] *= g
@@ -125,9 +129,9 @@ export function applyOp(ch: Chans, sr: number, op: EditOp): Chans {
 }
 
 /** All steps in order, on a copy of the original. */
-export function applyEdits(original: Chans, sr: number, ops: EditOp[]): Chans {
+export async function applyEdits(original: Chans, sr: number, ops: EditOp[]): Promise<Chans> {
   let ch = original
-  for (const op of ops) ch = applyOp(ch, sr, op)
+  for (const op of ops) ch = await applyOp(ch, sr, op)
   return ch === original ? original.map((x) => x.slice()) : ch
 }
 
