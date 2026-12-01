@@ -303,8 +303,43 @@ class Server:
 
 # ── generation (same shape as music_engines.generate_ace15) ───────────────────
 
-GPU_LOST_WORDS = ("device lost", "device_lost", "vk_error", "out of device memory", "out of memory", "stopped")
+GPU_LOST_WORDS = ("device lost", "device_lost", "vk_error", "out of device memory", "out of memory", "outofdevicememory",
+                  "failed to allocate", "alloc failed", "decode failed", "no audio part", "stopped")
+MEMORY_WORDS = ("out of device memory", "out of memory", "outofdevicememory", "failed to allocate", "alloc failed", "decode failed", "no audio part")
 TRIES_PER_TAKE = 3
+
+
+def gpu_vram_gb() -> float:
+    """Graphics memory of the best card in GB (0 = unknown)."""
+    try:
+        from services.capabilities import get_report
+        return max([float(g.get("vram_gb") or 0) for g in get_report()["machine"]["gpus"]] or [0.0])
+    except Exception:  # noqa: BLE001
+        return 0.0
+
+
+def vae_chunk_for(vram_gb: float) -> int:
+    """Latent frames per tile when the VAE turns the song into sound. The default of 1024 needed 3.9 GB on a 4 GB
+    card and failed; the memory grows with the tile, the speed hardly depends on it."""
+    if vram_gb <= 0:
+        return 512
+    if vram_gb <= 4.5:
+        return 256
+    if vram_gb <= 6.5:
+        return 384
+    if vram_gb <= 8.5:
+        return 512
+    return 1024
+
+
+def explain(tail: str) -> str:
+    """The cause in plain words, from the last lines of the engine program."""
+    t = tail.lower()
+    if "outofdevicememory" in t or "out of device memory" in t:
+        return "The graphics card ran out of memory while making the song."
+    if "device lost" in t:
+        return "The graphics card failed during the song (device lost)."
+    return ""
 
 
 def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=None, log=print, on_warning=None,
@@ -331,13 +366,13 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     # more than a minute on an older Radeon and wrote nonsense there, while the music model alone makes the song from
     # the style and the lyrics typed in Create in a fraction of the time. AMS_ACECPP_LM=1 turns it on.
     use_lm = os.environ.get("AMS_ACECPP_LM", "") == "1"
-    state: dict = {"srv": None, "lm": "", "dit": ""}
+    state: dict = {"srv": None, "lm": "", "dit": "", "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:
         old = state["srv"]
         if old is not None:
             old.stop()
-        srv = Server(folder, adapters_dir, log=log)
+        srv = Server(folder, adapters_dir, log=log, extra=["--vae-chunk", str(state["chunk"]), "--vae-overlap", "64"])
         state["srv"] = srv
         proc = srv.start()
         if on_proc:
@@ -397,6 +432,7 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     try:
         stage("load", "starting the fast ACE-Step engine")
         srv = start()
+        log("[acestep.cpp] VAE tiles of %d frames" % state["chunk"])
         log("[acestep.cpp] %s | DiT %s | %s | %s s" % (VARIANTS[engine][1], state["dit"], "with the planning step (LM %s)" % state["lm"] if use_lm else "music model only", song.get("seconds")))
         for i, take in enumerate(takes):
             prefix = ("Song %d of %d: " % (i + 1, len(takes))) if len(takes) > 1 else ""
@@ -407,11 +443,19 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                     break
                 except RuntimeError as e:
                     text = (str(e) + " " + srv.tail()).lower()
-                    if (cancelled and cancelled()) or str(e) == "Stopped." or attempt == TRIES_PER_TAKE \
-                            or not any(w in text for w in GPU_LOST_WORDS):
+                    retry = not ((cancelled and cancelled()) or str(e) == "Stopped." or attempt == TRIES_PER_TAKE
+                                 or not any(w in text for w in GPU_LOST_WORDS))
+                    if not retry:
+                        why = explain(srv.tail())
+                        if why and why not in str(e):
+                            raise RuntimeError(why + " (" + str(e) + ")") from None
                         raise
-                    msg = "The graphics card failed during song %d (%s); the engine was started again and the song is tried again." % (
-                        i + 1, "device lost" if "lost" in text else "out of memory")
+                    memory = any(w in text for w in MEMORY_WORDS)
+                    if memory and state["chunk"] > 128:
+                        state["chunk"] = max(128, state["chunk"] // 2)
+                    msg = "The graphics card failed during song %d (%s); the engine was started again%s and the song is tried again." % (
+                        i + 1, "out of memory" if memory else "device lost",
+                        " with smaller tiles for the last step" if memory else "")
                     log("[acestep.cpp] " + msg)
                     if on_warning:
                         on_warning(msg)

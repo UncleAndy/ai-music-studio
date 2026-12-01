@@ -61,7 +61,7 @@ FAKE = textwrap.dedent('''\
                 flag = os.environ.get("FAKE_CRASH_FILE")
                 if flag and os.path.exists(flag):
                     os.remove(flag)
-                    print("ggml_vulkan: device lost on Vulkan0", flush=True)
+                    print(os.environ.get("FAKE_CRASH_TEXT", "ggml_vulkan: device lost on Vulkan0"), flush=True)
                     os._exit(1)
                 b = b"BOUNDARY"
                 wav = b"RIFF....WAVEfake-audio-" + str(body.get("seed")).encode()
@@ -231,3 +231,43 @@ def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, 
     assert [c[0] for c in made] == ["/lm", "/synth"]
     assert made[1][1]["caption"] == "techno"                       # not the gibberish of the planning step
     assert any("planning step" in w for w in warnings)
+
+
+def test_vae_tile_size_follows_the_graphics_memory():
+    assert acecpp.vae_chunk_for(4) == 256 and acecpp.vae_chunk_for(6) == 384 and acecpp.vae_chunk_for(8) == 512
+    assert acecpp.vae_chunk_for(16) == 1024 and acecpp.vae_chunk_for(0) == 512
+
+
+def test_the_server_gets_the_tile_size_and_a_memory_error_makes_it_smaller(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    flag = tmp_path / "crash-once2"
+    flag.write_text("x")
+    log = tmp_path / "calls3.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("AMS_ACECPP_VAE_CHUNK", "256")
+    monkeypatch.setenv("FAKE_CRASH_FILE", str(flag))
+    monkeypatch.setenv("FAKE_CRASH_TEXT", "ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory")
+    seen_args: list[list[str]] = []
+    real = acecpp.Server.start
+
+    def spy(self, *a, **k):
+        seen_args.append(list(self.extra))
+        return real(self, *a, **k)
+    monkeypatch.setattr(acecpp.Server, "start", spy)
+    warnings = []
+    acecpp.generate({"caption": "x", "seconds": 30, "seed": 6}, str(tmp_path / "i.wav"), engine="ace-step-cpp-xl",
+                    log=lambda *_: None, on_warning=warnings.append)
+    assert seen_args[0][:2] == ["--vae-chunk", "256"] and seen_args[1][:2] == ["--vae-chunk", "128"]
+    assert any("smaller tiles" in w for w in warnings)
+
+
+def test_an_out_of_memory_failure_is_explained_in_plain_words(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setattr(acecpp, "TRIES_PER_TAKE", 1)
+    monkeypatch.setattr(acecpp.Server, "job", lambda self, *a, **k: (_ for _ in ()).throw(RuntimeError("The engine answer had no audio part.")))
+    monkeypatch.setattr(acecpp.Server, "tail", lambda self, n=6: "ggml_vulkan: vk::Device::allocateMemory: ErrorOutOfDeviceMemory")
+    with pytest.raises(RuntimeError, match="ran out of memory"):
+        acecpp.generate({"caption": "x", "seconds": 30, "seed": 1}, str(tmp_path / "j.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
