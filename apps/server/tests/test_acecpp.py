@@ -27,6 +27,8 @@ FAKE = textwrap.dedent('''\
     port = int(args[args.index("--port") + 1])
     seen = []
     jobs = {{}}
+    if os.environ.get("FAKE_FP16_OFF") and not ("--device" in args and args[args.index("--device") + 1] == "CPU"):
+        print("ggml_vulkan: 0 = AMD Radeon R9 200 Series (AMD proprietary driver) | uma: 0 | fp16: 0 | bf16: 0 | warp size: 64", flush=True)
     class H(BaseHTTPRequestHandler):
         def log_message(self, *a): pass
         def _send(self, code, ctype, body):
@@ -422,3 +424,19 @@ def test_flash_attention_is_switched_off_for_a_card_that_calculates_it_wrongly_a
     seen.clear()
     acecpp.generate({"caption": "techno", "seconds": 30, "seed": 5}, str(tmp_path / "s.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
     assert [c[0] for c in calls(log)] == ["/lm", "/synth"] and "--no-fa" in seen[0]
+
+
+def test_a_card_without_fast_16_bit_maths_plans_on_the_processor_from_the_start(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls_fp16.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("FAKE_FP16_OFF", "1")                       # the card writes plausible but wrong planning results
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    warnings = []
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "p.wav"), engine="ace-step-cpp-xl",
+                    log=lambda *_: None, on_warning=warnings.append)
+    assert [c[0] for c in calls(log)] == ["/lm", "/synth"]         # the one /lm call came from the processor server
+    assert calls(log)[0][2][-2:] == ["--device", "CPU"]
+    assert not any("flash" in w for w in warnings)

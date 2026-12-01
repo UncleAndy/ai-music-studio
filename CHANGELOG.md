@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.35
+
+### Fixed
+
+- **Fast ACE-Step: on old graphics cards the planning step now runs on the processor.** Cards without fast 16-bit maths (the engine log says `fp16: 0`, for example the Radeon R9 290) calculate the language model wrongly: it writes the right number of audio codes, but they carry no meaning, and the music model turns them into babble. The app now recognises such a card, plans the song on the processor (about a minute longer, correct result) and remembers it for this PC. The music model itself still runs on the card. The log now also shows a line `plan: ...` with the codes, tempo and style text that went to the music model.
+
 ## 1.0.34
 
 ### Fixed
