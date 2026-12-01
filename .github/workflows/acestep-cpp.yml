@@ -19,7 +19,7 @@ permissions:
 
 jobs:
   build-windows:
-    name: acestep.cpp (Windows x64: Vulkan + CPU)
+    name: "acestep.cpp (Windows x64, Vulkan and CPU)"
     runs-on: windows-latest
     steps:
       - name: Get the source
