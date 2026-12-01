@@ -33,10 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.19: choose the engines folder
+### New in 1.0.20: fast ACE-Step on every graphics card
 
-- **Settings → AI Engines → Engines folder:** the AI engines are no longer tied to the system drive. Pick a folder on a drive with space; the free-space check follows it. Existing installations stay as they are.
-- Since 1.0.18: groundwork for Linux by **Andrei Velikoredchanin (UncleAndy)** (plugin folders, plugin host, DiffRhythm graphics card check, Linux AppImage). Since 1.0.17: the genre **Acid / Rave**.
+- **Settings → AI Engines → ACE-Step fast:** ACE-Step 1.5 through Vulkan, also on old AMD and Intel cards (a 60 s song in well under a minute on a Radeon R9 290). New models in Create: **XL Turbo, fast** and **Turbo, fast**, with vocals, instrumentals and LoRA. A card that drops out mid-song no longer loses it: the engine restarts and tries again.
+- Since 1.0.19: the **Engines folder** setting. Since 1.0.18: groundwork for Linux by **Andrei Velikoredchanin (UncleAndy)**.
 
 ### 1.0: the first stable version
 

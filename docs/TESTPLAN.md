@@ -1250,3 +1250,17 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 90.4 | Eine kleine Engine dort installieren (z. B. *Fast vocal separation*) | Der Platz-Check meldet D, die Installation legt `venv-…` im neuen Ordner an, kein Hinweis auf Laufwerk C | ✅ | | 1.0.19 |
 | 90.5 | **Default** | Zurück auf den alten Pfad; die früher installierten Engines sind wieder *installed* | ✅ | | 1.0.19 |
 | 90.6 | Auf Deutsch stellen | Zeile und Erklärung sind übersetzt | ✅ | | 1.0.19 |
+
+## 91. Version 1.0.20: ACE-Step fast (Vulkan)
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 91.1 | **Settings → AI Engines**: Zeile **ACE-Step fast (AMD / Intel / NVIDIA …)** ankreuzen, *Install selected* | Das Programm (ca. 17 MB) und die Modelle (ca. 7 GB) laden mit Fortschritt in den Modelle-Ordner (`…\acestep-cpp`) bzw. das Programm in den Engines-Ordner; am Ende „installed“, kein Python nötig | | | 1.0.20 |
+| 91.2 | Create öffnen | Als Modell ist **ACE-Step 1.5 XL Turbo, fast** vorgewählt; oben „Engine ready“, kein roter Hinweis; Steps-Regler steht fest auf 8 | | | 1.0.20 |
+| 91.3 | Prompt: *Techno rave track with acid sounds*, **Instrumental** an, Länge 60 s, **Create** | Der Song ist da (kein Leerlauf am Anfang, keine Stimme), in der Größenordnung von unter einer Minute; Fortschritt zeigt „planning the song“ und „making the music“ | | | 1.0.20 |
+| 91.4 | Dasselbe mit **3 Versionen** und danach 2 Songs nacheinander | Alle Versionen kommen an; stürzt die Grafikkarte ab („device lost“), meldet die App einen Hinweis, startet die Engine neu und liefert die Version trotzdem | | | 1.0.20 |
+| 91.5 | Modell **ACE-Step 1.5 Turbo, fast** wählen und einen Song mit Gesang und eigenem Text erzeugen | Es wird gesungen, der Text ist erkennbar | | | 1.0.20 |
+| 91.6 | Eine LoRA wählen (XL-LoRA beim XL-Modell, sonst beim Turbo-Modell) | Die passende LoRA ist wählbar, die unpassende grau mit Grund; der Song klingt nach der LoRA | | | 1.0.20 |
+| 91.7 | Song in die Library, Eigenschaften ansehen | Modell steht als „ACE-Step 1.5 XL Turbo (fast)“; abspielen geht | | | 1.0.20 |
+| 91.8 | Im Task-Manager nach dem Song | `ace-server.exe` läuft nicht mehr | | | 1.0.20 |
+| 91.9 | Auf Deutsch stellen, Settings → AI Engines ansehen | Texte übersetzt | | | 1.0.20 |

@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.20
+
+### New
+
+- **Fast ACE-Step for AMD, Intel and NVIDIA graphics cards (Settings → AI Engines → *ACE-Step fast*).** ACE-Step 1.5 as a small program (acestep.cpp, MIT) instead of PyTorch, run through Vulkan: a 60 s song in well under a minute on a graphics card of any make, also old ones (tested on a Radeon R9 290). It adds two models to Create: **ACE-Step 1.5 XL Turbo, fast** (the larger 4B model in 4 bit, the best choice) and **ACE-Step 1.5 Turbo, fast** (the lighter 2B model). Both sing your lyrics, make instrumentals and take LoRA (plain LoRA folders; XL LoRAs for the XL model). It is about 7 GB (program and models in 4 bit, downloaded into the models folder), needs no Python, and once it is installed it is the model Create starts with. Windows only for now.
+- **A lost graphics card no longer loses the song.** Older cards sometimes drop out in the middle of a song ("device lost"). The engine is started again and the song is tried again (up to three tries); finished versions are kept and a note says what happened.
+
 ## 1.0.19
 
 ### New

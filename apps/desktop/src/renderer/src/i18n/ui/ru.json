@@ -2361,5 +2361,6 @@
  "Engines folder": "Папка движков",
  "Choose…": "Выбрать…",
  "Default": "По умолчанию",
- "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Сюда устанавливаются движки (каждый занимает от 1 до 3 ГБ). Уже установленные движки остаются в старой папке и после смены больше не находятся: установите их заново в новой. Папка моделей задаётся в Настройки → Модели."
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Сюда устанавливаются движки (каждый занимает от 1 до 3 ГБ). Уже установленные движки остаются в старой папке и после смены больше не находятся: установите их заново в новой. Папка моделей задаётся в Настройки → Модели.",
+ "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Быстрый движок ACE-Step не установлен. Установите его в Настройки → AI Engines → ACE-Step fast."
 }
