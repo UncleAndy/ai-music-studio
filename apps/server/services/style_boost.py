@@ -13,10 +13,10 @@ import re
 
 # (words that name the genre, tags that belong to it)
 GENRES: list[tuple[str, str]] = [
-    (r"\bacid\b|\b303\b|tb-?303", "squelchy TB-303 acid bassline, resonant filter sweeps"),
+    (r"\bacid\b|\b303\b|tb-?303", "prominent squelchy TB-303 acid bassline, deep sub bass, resonant filter sweeps"),
     (r"\btechno\b|\brave\b|\bhard ?style\b|\bindustrial techno\b",
-     "electronic dance music, driving four-on-the-floor kick drum, punchy 909 drums, offbeat open hi-hats, rolling analog bassline, "
-     "hypnotic synth sequences, dark club atmosphere, relentless repetitive groove"),
+     "electronic dance music, heavy rolling bassline with deep sub bass, driving four-on-the-floor kick drum, punchy 909 drums, "
+     "offbeat open hi-hats, hypnotic synth sequences, dark club atmosphere, relentless repetitive groove"),
     (r"\btech house\b|\bhouse\b|\bdeep house\b|\bgarage\b",
      "electronic dance music, four-on-the-floor kick, groovy bassline, shuffled hi-hats, warm chord stabs, club groove"),
     (r"\btrance\b|\bpsy ?trance\b|\bgoa\b",
