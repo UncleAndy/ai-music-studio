@@ -33,10 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.18: groundwork for Linux
+### New in 1.0.19: choose the engines folder
 
-- Thanks to **Andrei Velikoredchanin (UncleAndy)**: engines, plugin folders and the plugin host know the system they run on, DiffRhythm checks the graphics card first, and the release gets a **Linux AppImage**.
-- Since 1.0.17: the genre **Acid / Rave** (132 BPM) with built-in **909 drums**, acid bass and rave synth. Since 1.0.16: **Drum machine 808 / 909** and the free **JC-303** (Settings → Plugins → Free instruments).
+- **Settings → AI Engines → Engines folder:** the AI engines are no longer tied to the system drive. Pick a folder on a drive with space; the free-space check follows it. Existing installations stay as they are.
+- Since 1.0.18: groundwork for Linux by **Andrei Velikoredchanin (UncleAndy)** (plugin folders, plugin host, DiffRhythm graphics card check, Linux AppImage). Since 1.0.17: the genre **Acid / Rave**.
 
 ### 1.0: the first stable version
 

@@ -6,6 +6,7 @@ import { app } from 'electron'
 interface Settings {
   modelsDir?: string
   libraryDir?: string
+  enginesDir?: string
 }
 
 const file = (): string => join(app.getPath('userData'), 'settings.json')
@@ -51,4 +52,10 @@ export function backendModelEnv(): Record<string, string> {
     HF_HUB_DISABLE_SYMLINKS_WARNING: '1',
     AMS_LIBRARY_DIR: libraryDir()
   }
+}
+
+/** Folder of the engine environments (Python venvs, pip cache, the app's own Python). Without a setting it is
+ *  <userData>\\engines, where every earlier installation lives, so nothing moves by itself. */
+export function enginesDirSetting(): string | undefined {
+  return readSettings().enginesDir || undefined
 }

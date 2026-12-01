@@ -1239,3 +1239,14 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 89.10 | **AI Instruments** mit **Python 3.12** als Standard: installieren, Composer-Song erzeugen | Läuft ohne Fehler | ✅ | 1.0.18 |
 | 89.11 | Dasselbe mit **Python 3.11** (falls vorhanden) | Läuft ebenfalls | | | 1.0.18 |
 | 89.12 | Auf Deutsch stellen, Settings → Plugins ansehen | Texte übersetzt | ✅ | 1.0.18 |
+
+## 90. Version 1.0.19: Engines-Ordner
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 90.1 | **Settings → AI Engines** öffnen | Oben steht die Zeile **Engines folder** mit dem aktuellen Pfad (unter `…\AppData\Roaming\…\engines`) und dem freien Platz dieses Laufwerks; kein Button *Default* | | | 1.0.19 |
+| 90.2 | Alle bisher installierten Engines | Stehen weiter als *installed*; Create ist online (nichts hat sich verschoben) | | | 1.0.19 |
+| 90.3 | **Choose…** → einen leeren Ordner auf D wählen | Der Pfad ändert sich, freier Platz zeigt D, *Default* erscheint; das Backend startet neu | | | 1.0.19 |
+| 90.4 | Eine kleine Engine dort installieren (z. B. *Fast vocal separation*) | Der Platz-Check meldet D, die Installation legt `venv-…` im neuen Ordner an, kein Hinweis auf Laufwerk C | | | 1.0.19 |
+| 90.5 | **Default** | Zurück auf den alten Pfad; die früher installierten Engines sind wieder *installed* | | | 1.0.19 |
+| 90.6 | Auf Deutsch stellen | Zeile und Erklärung sind übersetzt | | | 1.0.19 |

@@ -2340,5 +2340,9 @@
  "Acid / Rave": "Acid / Rave",
  "Acid bass (303 style)": "Baixo acid (tipo 303)",
  "Rave synth (saw stack)": "Sintetizador rave (pilha de dentes de serra)",
- "Acid (303 sequence, slides and accents)": "Acid (sequência 303, slides e acentos)"
+ "Acid (303 sequence, slides and accents)": "Acid (sequência 303, slides e acentos)",
+ "Engines folder": "Pasta dos motores",
+ "Choose…": "Escolher…",
+ "Default": "Padrão",
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Aqui os motores são instalados (cada um ocupa 1 a 3 GB). Os motores já instalados ficam na pasta antiga e, depois da mudança, deixam de ser encontrados: instale-os de novo na nova. A pasta dos modelos é definida em Configurações → Modelos."
 }
