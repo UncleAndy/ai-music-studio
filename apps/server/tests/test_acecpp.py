@@ -122,6 +122,10 @@ def test_build_request():
     assert r["vocal_language"] == "de" and r["bpm"] == 132 and r["keyscale"] == "A minor" and r["timesignature"] == "4"
     assert r["output_format"] == "wav16" and r["lm_model"] == "lm.gguf" and r["synth_model"] == "dit.gguf"
     assert "adapter" not in r
+    assert r["use_cot_caption"] is False                      # the style text is kept as typed
+    t = acecpp.build_request({"caption": "techno, acid, 132 bpm, instrumental", "seconds": 60})
+    assert t["bpm"] == 132 and acecpp.build_request({"caption": "techno 999 bpm", "seconds": 60}).get("bpm") is None
+    assert acecpp.build_request({"caption": "techno 132 bpm", "bpm": 140, "seconds": 60})["bpm"] == 140      # the field wins
     s = acecpp.build_request({"caption": "x", "lyrics": "la la", "seconds": 30}, adapter="my-lora", adapter_scale=0.7)
     assert s["lyrics"] == "la la" and s["adapter"] == "my-lora" and s["adapter_scale"] == 0.7 and s["seed"] == -1
     assert "vocal_language" not in s

@@ -167,11 +167,20 @@ def build_request(song: dict, *, lm_model: str = "", synth_model: str = "", adap
         "seed": int(song["seed"]) if song.get("seed") is not None else -1,
         "output_format": "wav16",
         "task_type": "text2music",
+        # the language model keeps the style text exactly as typed: with the default (true) it rewrites it ("enriches" it)
+        # and the music model gets the rewritten text, which turned techno into something much softer
+        "use_cot_caption": False,
     }
     if lang and lang != "unknown":
         req["vocal_language"] = lang
-    if song.get("bpm"):
-        req["bpm"] = int(song["bpm"])
+    bpm = song.get("bpm")
+    if not bpm:
+        # "132 bpm" in the style text: the tempo is then known and the language model has less to guess
+        m = re.search(r"(?<![\d.])(\d{2,3})\s*bpm", req["caption"], re.I)
+        if m and 50 <= int(m.group(1)) <= 220:
+            bpm = int(m.group(1))
+    if bpm:
+        req["bpm"] = int(bpm)
     if song.get("key"):
         req["keyscale"] = str(song["key"])
     ts = str(song.get("time_signature") or "").strip()
