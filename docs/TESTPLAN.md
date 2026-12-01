@@ -1223,3 +1223,19 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 88.8 | Bass-Spur mit installierten Sound-Packs (Settings → Audio) | Bleibt der Acid-Synth, kein Klavier-/Bass-Sample | | | 1.0.17 |
 | 88.9 | Sprachen umstellen | Genre- und Instrumentnamen übersetzt | | | 1.0.17 |
 
+## 89. Version 1.0.18: Linux-Grundlage, Plugins, DiffRhythm
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 89.1 | Anwendung starten, **Settings → Plugins** | Die Seite öffnet ohne Fehler; die Plugin-Ordner (VST3) stehen in der Liste | | | 1.0.18 |
+| 89.2 | **Scan plugins** (Plugins suchen) | Die Suche läuft durch, bisherige Plugins (z. B. JC303, falls installiert) stehen wieder in der Liste, kein Absturz des Plugin-Hosts | | | 1.0.18 |
+| 89.3 | Ein VST-Instrument auf eine MIDI-Spur legen, abspielen | Klingt wie vorher | | | 1.0.18 |
+| 89.4 | **Settings → Plugins → Free instruments** (z. B. JC-303) ansehen, ggf. *Install* | Beschreibung und Download funktionieren wie bisher | | | 1.0.18 |
+| 89.5 | Create → Modell **DiffRhythm** mit Text erzeugen (nur mit NVIDIA-Karte; auf der AMD-/Intel-Karte: nur die Meldung ansehen) | NVIDIA: läuft. Ohne NVIDIA: klare Meldung, dass die Karte nicht reicht, kein Absturz | | | 1.0.18 |
+| 89.6 | App schließen, im Task-Manager nach `python` / `uvicorn` / `ams-plugin-host` schauen | Nach dem Schließen läuft kein Backend-Prozess mehr | | | 1.0.18 |
+| 89.7 | App neu starten, **Create** öffnen | „Online“, kein „Backend offline“ | | | 1.0.18 |
+| 89.8 | **Stem Splitter → fast vocal separation** installieren und **einen** Split machen | Installation vollständig, Split läuft durch | | | 1.0.18 |
+| 89.9 | **Seed-VC** installieren (Voice Changer / Settings → AI Engines) | Installation vollständig bis zum Ende, Status grün | | | 1.0.18 |
+| 89.10 | **AI Instruments** mit **Python 3.12** als Standard: installieren, Composer-Song erzeugen | Läuft ohne Fehler | | | 1.0.18 |
+| 89.11 | Dasselbe mit **Python 3.11** (falls vorhanden) | Läuft ebenfalls | | | 1.0.18 |
+| 89.12 | Auf Deutsch stellen, Settings → Plugins ansehen | Texte übersetzt | | | 1.0.18 |

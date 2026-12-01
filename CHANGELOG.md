@@ -3,6 +3,18 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.18
+
+### New
+
+- **Linux groundwork by Andrei Velikoredchanin (UncleAndy).** The AI engines, the plugin search and the plugin host now know the platform they run on: plugin folders (Settings → Plugins) follow the system, the plugin host reads Windows and Linux plugin files, free instruments are fetched for the right system, and closing the app ends the whole backend process group. On Windows nothing changes for you except the fixes below. The release also gets a Linux AppImage.
+- **DiffRhythm checks your graphics card first.** Without a supported NVIDIA card it now says so with a clear message instead of failing in the middle of a run. The hint for the missing eSpeak NG is written per system.
+
+### Fixed
+
+- The DiffRhythm eSpeak hint crashed with an internal error instead of showing the message.
+- Installer fixes for the fast vocal separation, Seed-VC and AI Instruments (Python 3.12 as the default, 3.11 still works).
+
 ## 1.0.17
 
 ### New
