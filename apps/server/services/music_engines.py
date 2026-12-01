@@ -543,6 +543,22 @@ def lyrics_to_lrc(lyrics: str, seconds: int) -> str:
     return "\n".join(out) + "\n"
 
 
+def _espeak_ng_found() -> bool:
+    """Is the eSpeak NG library there? Best effort: the phonemizer loads it by name, so a miss here only
+    means the user gets a hint before the real error message."""
+    try:
+        import ctypes
+        for library in ("libespeak-ng.so.1", "libespeak-ng.dll"):     # Linux first, then Windows
+            try:
+                ctypes.CDLL(library)
+                return True
+            except OSError:
+                continue
+        return bool(os.path.isdir("C:\\Program Files\\eSpeak NG"))
+    except Exception:  # noqa: BLE001 - a check must never stop the engine
+        return True
+
+
 def generate_diffrhythm(prompt: str, lyrics: str, seconds: int, wav_path: str, on_stage=None, on_step=None,
                         log=print, on_proc=None) -> float:
     """Run DiffRhythm's infer.py. Returns the length of the written song in seconds."""
@@ -573,6 +589,13 @@ def generate_diffrhythm(prompt: str, lyrics: str, seconds: int, wav_path: str, o
     elif os.name == "nt" and not env.get("PHONEMIZER_ESPEAK_LIBRARY"):
         raise RuntimeError("DiffRhythm needs eSpeak NG. Install it from https://github.com/espeak-ng/espeak-ng/releases "
                            "(the .msi), then try again.")
+    elif not _espeak_ng_found():
+        # not a hard stop: the phonemizer loads the library itself and reports it if it is missing. On
+        # Linux it comes from the package manager, which the user has to know — the Windows sentence
+        # about the .msi is of no use there.
+        log("DiffRhythm sings through eSpeak NG: if the phonemizer reports a missing library, install it with "
+                       "your package manager (Debian/Ubuntu: apt install espeak-ng, Fedora: dnf install espeak-ng, "
+                       "Arch: pacman -S espeak-ng).")
     cmd = [py, os.path.join("infer", "infer.py"), "--lrc-path", lrc_path, "--ref-prompt", prompt or "pop",
            "--audio-length", str(seconds), "--output-dir", out_dir, "--chunked"]
     if on_stage:

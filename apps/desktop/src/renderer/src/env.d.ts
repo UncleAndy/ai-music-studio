@@ -128,6 +128,7 @@ declare global {
         listRead: () => Promise<unknown>
         listWrite: (data: unknown) => Promise<void>
         freeDir?: () => Promise<string>
+        folders?: () => Promise<string[]>
         freeInstalled?: () => Promise<Record<string, boolean>>
         freeInstall?: (id: string) => Promise<{ ok: boolean; dir?: string; tag?: string; asset?: string; reason?: string; page?: string }>
         freePage?: (id: string) => Promise<void>

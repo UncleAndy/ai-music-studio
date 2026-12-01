@@ -8,6 +8,7 @@ import { cleanFailed, cleanPlugins } from '../lib/pluginList'
 interface Saved { plugins: PluginInfo[]; failed: FailedPlugin[]; off: string[]; folders: string[]; scannedAt: number }
 
 interface PluginsState extends Saved {
+  defaultFolders: string[]            // the usual places of THIS system (see plugin-folders.ts)
   available: boolean | null          // the plugin host is installed
   loaded: boolean
   scanning: { done: number; total: number; file: string } | null
@@ -41,15 +42,18 @@ const persist = (s: Saved): void => {
 }
 
 export const usePluginsStore = create<PluginsState>()((set, get) => ({
-  plugins: [], failed: [], off: [], folders: [], scannedAt: 0,
+  plugins: [], failed: [], off: [], folders: [], scannedAt: 0, defaultFolders: [],
   available: null, loaded: false, scanning: null, error: null,
 
   load: async () => {
     const available = await host.available()
+    // the folder list of the system the app runs on: Windows Program Files, or ~/.vst3, /usr/lib/vst3 …
+    let defaultFolders: string[] = DEFAULT_FOLDERS
+    try { defaultFolders = (await window.api?.plugins?.folders?.()) ?? DEFAULT_FOLDERS } catch { /* older preload */ }
     let saved: Partial<Saved> | null = null
     try { saved = (await window.api?.plugins?.listRead?.()) as Partial<Saved> | null } catch { saved = null }
     set({
-      available, loaded: true,
+      available, loaded: true, defaultFolders,
       plugins: cleanPlugins(saved?.plugins), failed: cleanFailed(saved?.failed), off: saved?.off ?? [],
       folders: saved?.folders ?? [], scannedAt: saved?.scannedAt ?? 0,
     })
@@ -66,7 +70,8 @@ export const usePluginsStore = create<PluginsState>()((set, get) => ({
       // the folder of the free instruments (Dexed, Surge XT) is always searched, also if it was taken out of the list
       let free = ''
       try { free = (await window.api?.plugins?.freeDir?.()) ?? '' } catch { /* not in the app */ }
-      const paths = [...new Set([...DEFAULT_FOLDERS, ...get().folders, ...(free ? [free] : [])])]
+      const usual = get().defaultFolders.length ? get().defaultFolders : DEFAULT_FOLDERS
+      const paths = [...new Set([...usual, ...get().folders, ...(free ? [free] : [])])]
       const before = get().plugins
       const raw = await host.call<{ plugins: unknown; failed: unknown }>('scan', { paths, known: [] }, 3600000)
       const r = { plugins: cleanPlugins(raw?.plugins), failed: cleanFailed(raw?.failed) }

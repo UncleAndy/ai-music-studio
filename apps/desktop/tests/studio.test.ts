@@ -47,6 +47,8 @@ import { isDrumSound, playMachineDrum, TIMBRES } from '../src/renderer/src/audio
 import { mmss, stopAction } from '../src/renderer/src/audio/transport'
 import { execSuffix, isAiInstrumentsPython, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from '../src/main/platform'
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'fs'
+import { pluginFolders } from '../src/main/plugin-folders'
+import { mkdirSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os'
 import { join } from 'path'
 
@@ -832,5 +834,19 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
   check('Acid / Rave: the chord stays on the root for long stretches', new Set(song.chords.map((c) => c.root)).size <= 2)
   check('Acid / Rave: the instruments are in the list', TIMBRES.some((t) => t.id === 'acid') && TIMBRES.some((t) => t.id === 'rave'))
 }
+// ── plugin folders per platform (Linux adaptation) ──
+{
+  const win = pluginFolders('win32', '/home/andy')
+  const lin = pluginFolders('linux', '/home/andy')
+  check('plugin folders: Windows keeps Program Files, the 32-bit entries included',
+    win.some((f) => f.includes('Common Files\\VST3')) && win.some((f) => f.includes('(x86)')))
+  check('plugin folders: Linux lists the places JUCE looks in itself',
+    lin.includes('/usr/lib/vst3') && lin.includes('/usr/local/lib/vst3') && lin.includes('/home/andy/.vst3'))
+  check('plugin folders: every Linux path is absolute (the host drops the others)',
+    lin.every((f) => f.startsWith('/')))
+  check('plugin folders: no path of the other system leaks in',
+    lin.every((f) => !f.includes('Program Files')) && win.every((f) => !f.startsWith('/')))
+}
+
 console.log(`${passed} passed, ${failed} failed`)
 if (failed) process.exit(1)
