@@ -143,14 +143,14 @@ function Curve({ p, onChange, disabled }: { p: GeqParams; onChange: (g: number[]
   )
 }
 
-export function GeqPanel({ slot, set, chips }: { slot: Extract<Slot, { type: 'geq' }>; set: (s: Slot) => void; chips?: React.ReactNode }): React.ReactElement {
+export function GeqPanel({ slot, set, chips, collapsed, onToggle }: { slot: Extract<Slot, { type: 'geq' }>; set: (s: Slot) => void; chips?: React.ReactNode; collapsed?: boolean; onToggle?: () => void }): React.ReactElement {
   const view = useContext(RackView)
   const before = view === 'before'
   const d = slotDefaults('geq', slot.id).p as GeqParams
   const p: GeqParams = before ? d : slot.p
   const put = (g: number[]): void => set({ ...slot, p: { ...slot.p, g } })
   return (
-    <Plate title={tr('EQUALIZER · 12 BANDS')} columns="1fr 230px"
+    <Plate collapsed={collapsed} onToggle={onToggle} title={tr('EQUALIZER · 12 BANDS')} columns="1fr 230px"
       chips={<>
         {PRESETS.map(([n, g]) => <span key={n} className={`hw-chip${p.g.every((v, i) => Math.abs(v - g[i]) < 0.05) ? ' on' : ''}`} onClick={() => { if (!before) put(g.slice()) }}>{tr(n)}</span>)}
         <span style={{ flex: 1 }} />{chips}

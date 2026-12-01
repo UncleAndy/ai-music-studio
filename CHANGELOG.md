@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.27
+
+### New
+
+- **Mastering: the hardware units fold up.** Like the modules before, the equalizer, the compressor, the multiband compressor and the Master unit can be **minimized**: a click on the title or the arrow (▾ / ▸) folds a unit up to its title bar, another click opens it again. A click on a module's tile folds its unit too. The other modules (stereo, dynamic EQ, saturation, VST) fold up the same way.
+
 ## 1.0.26
 
 ### New

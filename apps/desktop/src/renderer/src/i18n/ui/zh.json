@@ -2393,5 +2393,6 @@
  "MID": "中频",
  "HIGH": "高频",
  "Equalizer (12 bands)": "均衡器（12 频段）",
- "Equalizer (7 filters)": "均衡器（7 个滤波器）"
+ "Equalizer (7 filters)": "均衡器（7 个滤波器）",
+ "Minimize": "最小化"
 }
