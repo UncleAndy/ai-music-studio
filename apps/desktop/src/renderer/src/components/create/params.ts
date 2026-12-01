@@ -129,6 +129,7 @@ export const GENRES = [
   'grunge', 'trance', 'afro-cuban jazz', 'cape verdean', 'garage', 'acoustic rock', 'deep house',
   'lofi hip hop', 'synthwave', 'orchestral cinematic', 'drum and bass', 'bossa nova', 'techno',
   'indie folk', 'reggae', 'ambient', 'funk', 'k-pop', 'afro house', 'dream pop',
+  'rock', 'pop', 'edm', 'soul', 'jazz', 'metal', 'country', 'latin',
 ]
 
 export const LANGUAGES = [

@@ -3,6 +3,16 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.36
+
+### New
+
+- **More genre chips in Create:** rock, pop, edm, soul, jazz, metal, country and latin join the style suggestions under the prompt field. With the fast ACE-Step engine each of these genres (and edm, soul, jazz, country, latin, rock, pop) now also adds its typical features to your style text.
+
+### Fixed
+
+- **Fast ACE-Step: techno sounds more like techno and less like tech house.** The added features now ask for a dark warehouse techno with a pounding distorted kick, rumbling sub bass, metallic industrial percussion and a minimal, repetitive, hard sound.
+
 ## 1.0.35
 
 ### Fixed
