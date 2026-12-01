@@ -50,6 +50,16 @@ export function EnginesTab(): React.ReactElement {
   const toggle = (id: string) =>
     setPicked(p => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n })
 
+  const chooseDir = async (dir: string | null) => {
+    const next = dir ?? await window.api.dialog.pickFolder(tr('Engines folder'))
+    if (dir === null && !next) return
+    setBusy(true)
+    const r = await window.api.engines.setDir(dir === '' ? null : next)
+    setResult(r.ok ? null : (r.error ?? 'Could not change the folder.'))
+    setBusy(false)
+    refresh()
+  }
+
   const install = async () => {
     setBusy(true); setResult(null); setLog([])
     const r = await window.api.engines.install([...picked], torch)
@@ -67,6 +77,18 @@ export function EnginesTab(): React.ReactElement {
       <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--text-primary)', borderBottom: '1px solid var(--border)', paddingBottom: 10 }}>
         {tr('AI Engines')}
       </div>
+
+      {status?.enginesDir && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 4, padding: '8px 12px', border: '1px solid var(--border-subtle)', borderRadius: 8 }}>
+          <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+            <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-primary)' }}>{tr('Engines folder')}</span>
+            <span style={{ flex: 1, fontSize: 11, color: 'var(--text-secondary)', wordBreak: 'break-all' }}>{status.enginesDir}{status.diskFreeGb != null ? ` · ${status.diskFreeGb} GB ${tr('free')}` : ''}</span>
+            <button className="btn" style={{ fontSize: 11 }} disabled={busy} onClick={() => chooseDir(null)}>{tr('Choose…')}</button>
+            {!status.enginesDirIsDefault && <button className="btn" style={{ fontSize: 11 }} disabled={busy} onClick={() => chooseDir('')}>{tr('Default')}</button>}
+          </div>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr('Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.')}</span>
+        </div>
+      )}
 
       {status && !status.pythonFound && (
         <div style={{ color: 'var(--yellow)', fontSize: 12 }}>

@@ -2357,5 +2357,9 @@
  "Acid / Rave": "Эйсид / Рейв",
  "Acid bass (303 style)": "Эйсид-бас (в стиле 303)",
  "Rave synth (saw stack)": "Рейв-синтезатор (стек пилообразных волн)",
- "Acid (303 sequence, slides and accents)": "Эйсид (секвенция 303, слайды и акценты)"
+ "Acid (303 sequence, slides and accents)": "Эйсид (секвенция 303, слайды и акценты)",
+ "Engines folder": "Папка движков",
+ "Choose…": "Выбрать…",
+ "Default": "По умолчанию",
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Сюда устанавливаются движки (каждый занимает от 1 до 3 ГБ). Уже установленные движки остаются в старой папке и после смены больше не находятся: установите их заново в новой. Папка моделей задаётся в Настройки → Модели."
 }

@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.19
+
+### New
+
+- **Engines folder (Settings → AI Engines).** The AI engines (each 1 to 3 GB) were always installed on the system drive, even when the app and the models folder were on another drive, and the setup helper then said there was no space on C. You can now choose where the engines are installed, and the free-space check looks at that drive. Nothing moves by itself: without a choice the engines stay where they are, and engines that are already installed stay in their old folder (after a change you install them again in the new one). *Default* switches back. Thanks to the user who reported it (#199).
+
 ## 1.0.18
 
 ### New

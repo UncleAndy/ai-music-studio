@@ -2340,5 +2340,9 @@
  "Acid / Rave": "酸性 / 锐舞",
  "Acid bass (303 style)": "酸性贝斯（303 风格）",
  "Rave synth (saw stack)": "锐舞合成器（锯齿波叠加）",
- "Acid (303 sequence, slides and accents)": "酸性（303 音序，滑音与重音）"
+ "Acid (303 sequence, slides and accents)": "酸性（303 音序，滑音与重音）",
+ "Engines folder": "引擎文件夹",
+ "Choose…": "选择…",
+ "Default": "默认",
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "引擎安装在此处（每个占 1 至 3 GB）。已安装的引擎会留在旧文件夹中，更改后将不再被找到：请在新文件夹中重新安装。模型文件夹在 设置 → 模型 中设置。"
 }

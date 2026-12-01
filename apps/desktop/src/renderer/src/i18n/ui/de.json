@@ -2392,5 +2392,9 @@
  "Acid / Rave": "Acid / Rave",
  "Acid bass (303 style)": "Acid-Bass (303-Art)",
  "Rave synth (saw stack)": "Rave-Synth (Sägezahn-Stapel)",
- "Acid (303 sequence, slides and accents)": "Acid (303-Sequenz, Slides und Accents)"
+ "Acid (303 sequence, slides and accents)": "Acid (303-Sequenz, Slides und Accents)",
+ "Engines folder": "Engines-Ordner",
+ "Choose…": "Wählen…",
+ "Default": "Standard",
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Hier werden die Engines installiert (jede braucht 1 bis 3 GB). Bereits installierte Engines bleiben im alten Ordner und werden nach der Änderung nicht mehr gefunden: installiere sie dann im neuen Ordner neu. Der Modelle-Ordner steht unter Einstellungen → Modelle."
 }

@@ -2,10 +2,10 @@ import { spawn, execFile, ChildProcess } from 'child_process'
 import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statfsSync, writeFileSync } from 'fs'
 import { tmpdir, totalmem, cpus } from 'os'
 import https from 'https'
-import { join } from 'path'
+import { dirname, join } from 'path'
 import { app } from 'electron'
 import { is } from '@electron-toolkit/utils'
-import { modelsDir } from './settings'
+import { enginesDirSetting, modelsDir } from './settings'
 import { lowSpaceMessage, torchSpaceNeededGb } from './diskSpace'
 import { isAiInstrumentsPython, isWindows, pythonCandidates, pythonGuidance, pythonMinorFromVenv, pythonVersionFromOutput, sitePackagesPath, venvPythonPath } from './platform'
 
@@ -14,6 +14,8 @@ export interface EngineStatus {
   pythonVersion: string | null
   pythonOk: boolean                 // a Python 3.10 to 3.12 is there (the engines need one); else the app installs 3.11
   pythonBundled: boolean            // the app's own Python 3.11 (installed by the app) is there
+  enginesDir: string                // where the engine environments are installed
+  enginesDirIsDefault: boolean      // false: the owner chose it in Settings
   diskFreeGb: number | null         // free space on the drive of the app's data (engines and models go there)
   ramGb: number
   cpu: string
@@ -47,12 +49,17 @@ const GROUP_PROBE: Record<string, string[]> = {
   video: ['opencv-python-headless', 'opencv-python']
 }
 
+/** Where the engine environments live: the folder chosen in Settings → AI Engines, else <userData>/engines. */
+export function enginesRoot(): string {
+  return enginesDirSetting() ?? join(app.getPath('userData'), 'engines')
+}
+
 export function serverDir(): string {
   return is.dev ? join(app.getAppPath(), '../server') : join(process.resourcesPath, 'server')
 }
 
 export function venvDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv')
+  return join(enginesRoot(), 'venv')
 }
 
 export function venvPython(): string {
@@ -62,13 +69,13 @@ export function venvPython(): string {
 // pip's download cache for our installs: kept apart from the shared one in %LOCALAPPDATA%\pip so that
 // a multi-GB torch download does not pile up there, and emptied after a successful install.
 export function pipCacheDir(): string {
-  return join(app.getPath('userData'), 'engines', 'pip-cache')
+  return join(enginesRoot(), 'pip-cache')
 }
 
 // A second, separate environment for graphics cards of AMD and Intel (DirectX 12 via torch-directml).
 // torch-directml needs PyTorch 2.4.1, which must not replace the PyTorch of the main environment.
 export function dmlDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-dml')
+  return join(enginesRoot(), 'venv-dml')
 }
 
 export function dmlPython(): string {
@@ -82,7 +89,7 @@ export function hasDml(): boolean {
 // DiffRhythm: full songs in one go. It is not a pip package: its repository is cloned next to the models
 // and runs in its own environment (it pins PyTorch 2.6 and old library versions).
 export function drDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-dr')
+  return join(enginesRoot(), 'venv-dr')
 }
 
 export function drPython(): string {
@@ -96,7 +103,7 @@ export function drRepo(): string {
 // The built-in singer (SoulX-Singer, Apache 2.0): its own environment with the PyTorch and Transformers versions it
 // was made with, so it cannot disturb the other engines; the model (2.8 GB) and whisper-base live next to the models.
 export function singerDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-singer')
+  return join(enginesRoot(), 'venv-singer')
 }
 
 export function singerPython(): string {
@@ -137,7 +144,7 @@ export function hasDr(): boolean {
 // ACE-Step 1.5: songs with vocals that also run on a CPU (2B turbo model, 8 steps). Like DiffRhythm it is not a
 // pip package: the repository is cloned next to the models and installed into its own environment.
 export function ace15Dir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-ace15')
+  return join(enginesRoot(), 'venv-ace15')
 }
 
 export function ace15Python(): string {
@@ -159,7 +166,7 @@ export function hasAce15(): boolean {
 // Fast vocal / instrumental separation (MDX-Net ONNX models through audio-separator). Its own environment: it needs
 // NumPy 2 and ONNX Runtime, which must not change the main environment. On AMD / Intel it uses DirectML, on NVIDIA CUDA.
 export function sepDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-separator')
+  return join(enginesRoot(), 'venv-separator')
 }
 
 export function sepPython(): string {
@@ -177,7 +184,7 @@ export function hasSep(): boolean {
 // AI Instruments (MIDI-DDSP, Google Magenta): notes played like a real violin, flute, trumpet ... Its own environment,
 // because it runs on TensorFlow 2.15 (Python 3.9 to 3.11), which must not meet the PyTorch of the other engines.
 export function ddspDir(): string {
-  return join(app.getPath('userData'), 'engines', 'venv-ddsp')
+  return join(enginesRoot(), 'venv-ddsp')
 }
 
 export function ddspPython(): string {
@@ -209,15 +216,23 @@ const PY_VERSION = '3.11.9'
 /** The app's own Python 3.11 — Windows only: the installer is a Windows program. Everywhere else the
  *  interpreter of the distribution is used (Settings → AI Engines shows which one was found). */
 export function bundledPythonDir(): string {
-  return join(app.getPath('userData'), 'python311')
+  const own = enginesDirSetting()
+  return own ? join(own, 'python311') : join(app.getPath('userData'), 'python311')
 }
 export function bundledPython(): string {
   return join(bundledPythonDir(), 'python.exe')
 }
 
+/** the folder itself, or the nearest parent that exists (a folder not made yet still tells which drive it is on) */
+function existingParent(path: string): string {
+  let p = path
+  for (let i = 0; i < 32 && !existsSync(p); i++) { const up = dirname(p); if (up === p) break; p = up }
+  return p
+}
+
 /** free space (GB) on the drive of the given folder (or of the app's data) */
-export function diskFreeGb(path = app.getPath('userData')): number | null {
-  try { const s = statfsSync(path); return Math.round((s.bavail * s.bsize) / 1e9 * 10) / 10 } catch { return null }
+export function diskFreeGb(path = enginesRoot()): number | null {
+  try { const s = statfsSync(existingParent(path)); return Math.round((s.bavail * s.bsize) / 1e9 * 10) / 10 } catch { return null }
 }
 
 function download(url: string, dest: string, log: (l: string) => void, redirects = 5): Promise<void> {
@@ -365,6 +380,8 @@ export async function getStatus(serverReady: boolean): Promise<EngineStatus> {
     pythonVersion: py?.version ?? null,
     pythonOk: !!py && minor >= 10 && minor <= 12,
     pythonBundled: existsSync(bundledPython()),
+    enginesDir: enginesRoot(),
+    enginesDirIsDefault: enginesDirSetting() === undefined,
     diskFreeGb: diskFreeGb(),
     ramGb: Math.round(totalmem() / 1e9),
     cpu: cpus()[0]?.model?.trim() ?? '',
