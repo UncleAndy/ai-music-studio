@@ -48,9 +48,13 @@ FAKE = textwrap.dedent('''\
             n = int(self.headers.get("Content-Length", 0)); body = json.loads(self.rfile.read(n) or b"{{}}")
             u = urlparse(self.path)
             jid = str(len(jobs) + 1)
+            if os.environ.get("FAKE_LOG"):
+                open(os.environ["FAKE_LOG"], "a").write(json.dumps([u.path, body]) + "\\n")
             if u.path == "/lm":
                 seen.append(("lm", body))
-                item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes="1,2,3", bpm=120)
+                item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes="1,2,3", bpm=120, caption="PLANNED " + body["caption"])
+                if os.environ.get("FAKE_LM_EMPTY"):
+                    item = dict(body, caption="gibberish", audio_codes="")
                 jobs[jid] = {{"ctype": "application/json", "body": json.dumps([item]).encode()}}
             elif u.path == "/synth":
                 seen.append(("synth", body))
@@ -131,8 +135,13 @@ def test_audio_from_multipart():
         acecpp.audio_from_multipart("application/json", b"{}")
 
 
+def calls(path):
+    return [json.loads(l) for l in path.read_text().splitlines()] if path.exists() else []
+
+
 def test_generate_end_to_end(tmp_path, monkeypatch):
     d, m = make_install(tmp_path)
+    monkeypatch.setenv("AMS_ACECPP_LM", "1")
     monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
     monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
     stages, done, procs = [], [], []
@@ -187,3 +196,38 @@ def test_other_failures_are_not_retried(tmp_path, monkeypatch):
     monkeypatch.setattr(acecpp.Server, "job", lambda self, *a, **k: (_ for _ in ()).throw(RuntimeError("Engine error 400: bad request")))
     with pytest.raises(RuntimeError, match="400"):
         acecpp.generate({"caption": "x", "seconds": 30, "seed": 1}, str(tmp_path / "f.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
+
+
+def test_without_the_planning_step_only_the_music_model_runs(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    out = tmp_path / "g.wav"
+    acecpp.generate({"caption": "techno rave, acid", "instrumental": True, "seconds": 60, "seed": 3}, str(out),
+                    engine="ace-step-cpp-xl", log=lambda *_: None)
+    made = calls(log)
+    assert [c[0] for c in made] == ["/synth"]                      # no /lm call: that step wrote nonsense on an old Radeon
+    body = made[0][1]
+    assert body["caption"] == "techno rave, acid" and body["lyrics"] == "[Instrumental]" and body["duration"] == 60.0
+    assert body["synth_model"] == "acestep-v15-xl-turbo-Q4_K_M.gguf" and "lm_model" not in body and "audio_codes" not in body
+    assert out.read_bytes().endswith(b"fake-audio-3")
+
+
+def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls2.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("AMS_ACECPP_LM", "1")
+    monkeypatch.setenv("FAKE_LM_EMPTY", "1")
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    warnings = []
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "h.wav"), engine="ace-step-cpp-xl",
+                    log=lambda *_: None, on_warning=warnings.append)
+    made = calls(log)
+    assert [c[0] for c in made] == ["/lm", "/synth"]
+    assert made[1][1]["caption"] == "techno"                       # not the gibberish of the planning step
+    assert any("planning step" in w for w in warnings)
