@@ -1,0 +1,92 @@
+name: Build acestep.cpp (fast ACE-Step engine)
+
+# Builds the Windows program of the fast ACE-Step engine (Settings → AI Engines → "ACE-Step fast (Vulkan / CUDA)") from
+# the upstream source (https://github.com/ServeurpersoCom/acestep.cpp, MIT) at a fixed commit, and attaches it to a
+# pre-release of this repository: the app downloads it from there. It is run by hand, only when the commit below changes.
+# It is not the "latest" release, so the app's own update check never sees it.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'Commit of ServeurpersoCom/acestep.cpp to build'
+        required: false
+        default: '973517be024ff8b6bbd50e0adc9e308ab2ed71b3'
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: acestep.cpp (Windows x64: Vulkan + CPU)
+    runs-on: windows-latest
+    steps:
+      - name: Get the source
+        shell: bash
+        run: |
+          git clone https://github.com/ServeurpersoCom/acestep.cpp src
+          cd src
+          git checkout "${{ inputs.ref }}"
+          git submodule update --init --recursive
+          echo "SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+
+      - name: Install Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          version: 1.4.309.0
+          cache: true
+
+      - name: Configure and build
+        shell: pwsh
+        working-directory: src
+        run: |
+          cmake -S . -B build-msvc `
+            -DGGML_CPU_ALL_VARIANTS=ON `
+            -DGGML_VULKAN=ON `
+            -DGGML_BACKEND_DL=ON `
+            --log-level=ERROR
+          cmake --build build-msvc --config Release -j $env:NUMBER_OF_PROCESSORS -- /v:minimal /consoleloggerparameters:ErrorsOnly
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Package
+        shell: pwsh
+        working-directory: src
+        run: |
+          New-Item -ItemType Directory -Path ../dist | Out-Null
+          Copy-Item "build-msvc\Release\ace-server.exe" ../dist/
+          Copy-Item "build-msvc\Release\*.dll" ../dist/ -ErrorAction SilentlyContinue
+          Copy-Item LICENSE ../dist/LICENSE-acestep.cpp.txt
+          if (Test-Path ggml/LICENSE) { Copy-Item ggml/LICENSE ../dist/LICENSE-ggml.txt }
+          "acestep.cpp, commit $env:SHA, built from https://github.com/ServeurpersoCom/acestep.cpp (MIT)." | Set-Content ../dist/SOURCE.txt
+          Get-ChildItem ../dist | Select-Object Name, Length
+
+      - name: Smoke test (the server starts without models and answers /health)
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Path empty-models | Out-Null
+          $p = Start-Process -FilePath "dist\ace-server.exe" -ArgumentList "--models","empty-models","--port","18085" -WorkingDirectory "dist" -PassThru -RedirectStandardOutput out.txt -RedirectStandardError err.txt
+          $ok = $false
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            try { $r = Invoke-RestMethod -Uri "http://127.0.0.1:18085/health" -TimeoutSec 2; if ($r.status -eq "ok") { $ok = $true; break } } catch { }
+          }
+          Get-Content out.txt, err.txt -ErrorAction SilentlyContinue | Select-Object -Last 30
+          Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) { Write-Error "ace-server did not answer /health"; exit 1 }
+
+      - name: Zip
+        shell: pwsh
+        run: Compress-Archive -Path dist\* -DestinationPath acestep-windows-x64.zip
+
+      - name: Attach to a pre-release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          tag="acestep-cpp-${SHA:0:8}"
+          gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+            gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --latest=false \
+              --title "acestep.cpp ${SHA:0:8} (engine program for the fast ACE-Step option)" \
+              --notes "Windows build of acestep.cpp (commit $SHA, MIT) for AI Music Studio: Settings → AI Engines downloads it from here. Not an app version."
+          gh release upload "$tag" acestep-windows-x64.zip --repo "$GITHUB_REPOSITORY" --clobber
