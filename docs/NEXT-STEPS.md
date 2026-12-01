@@ -103,18 +103,24 @@ Built on 01.12.: engine "ACE-Step fast" (Settings → AI Engines), models `ace-s
 code in `apps/server/services/acecpp.py`, `apps/desktop/src/main/acecpp.ts` / `acecpp-files.ts`, program built by
 `.github/workflows/acestep-cpp.yml` (pre-release `acestep-cpp-973517be`, not the latest release). Releases 1.0.20 to 1.0.23.
 
-State after the owner's first tests on the Radeon R9 290 (4 GB, Vulkan, fp16: 0):
-- It runs. Turbo 2B: one 65 s take in 43 s (DiT 19.5 s, VAE 11.5 s with 256-frame tiles), same speed as ACE Step Studio (45 s).
-  XL Turbo: DiT 118 s, take about 3 min.
-- **Open: the quality.** Without the planning step (LM) the XL song sounded like a ballad instead of techno, the small model "like nothing".
-  The LM itself (1.7B Q8 on Vulkan) wrote gibberish and gave 0 codes. Suspicion: flash attention (fa=yes) is wrong on this old card.
-  1.0.23 has *Settings → AI Engines → ACE-Step fast: advanced* (extra switches `--no-fa`, planning step checkbox). Owner tests:
-  A) `--no-fa`, planning off; B) `--no-fa` + planning on; send the log (the `caption:` line shows if the LM is sane now). Test plan 94.
-- Further ideas if that does not help: other solver / shift / guidance in the request, a smaller LM (0.6B), run the LM on the CPU,
-  compare with the settings and engine log of ACE Step Studio (its Settings → Engine; owner was asked), ask for the exact prompt used there.
-- Known: the card drops out ("device lost") now and then (also in ACE Step Studio): the app restarts the engine and tries the take again (3 tries).
+State at the end of 01.12.2026 (owner's tests on the Radeon R9 290, 4 GB, Vulkan, fp16: 0):
+- Released: 1.0.24 (planning step = Create's "Let the model think", extra switches in Settings still there).
+- **Not released yet, waiting for the owner's OK** (commit 9b49922 on the work branch `main-anw8a7`, no PR): small 0.6B language model instead of the
+  1.7B (the 1.7B wrote gibberish and gave 0 codes on this card), planning step always on for the fast models (without the audio codes the
+  songs were blurry: XL sounded like a ballad instead of techno, the small model "like nothing"), "Let the model think" shown as always on for them,
+  the "advanced switches" field removed from Settings (owner: `--no-fa` must not be in the settings). The installer plan takes the 0.6B model; the
+  owner has to tick "ACE-Step fast" and press Install selected once more (it downloads only what is missing, about 0.7 GB). Until then the app skips the
+  planning step with a note. Release that as 1.0.25 (bump, changelog, README, test plan, PR) once the owner says go.
+- What ACE Step Studio does (its engine log, sent by the owner): flash_attention auto (like ours, so `--no-fa` is not the cause), LM `lm-0.6b-q8`,
+  text encoder Q8, DiT turbo q4 / xl-turbo q4 / xl-sft q4 / xl-sftturbo50 q4, standard VAE, always with the planning step. Its speed: 45 s for a
+  turbo take, 82 s for two, 348 to 420 s for the big models: ours is the same (turbo 43 s, XL ~3 min).
+- Last test (v1.0.23): "device lost" at step 1/8 of the XL model, twice. ACE Step Studio was open at the same time and shares the 4 GB card (its log shows
+  a device lost at the same time too). The owner tests again with ACE Step Studio closed; if XL still loses the device at step 1, make the small turbo model
+  the default for cards with 4 GB and keep XL as a choice.
+- Known: the card drops out now and then (also in ACE Step Studio): the app restarts the engine and tries the take again (3 tries).
+- Open: quality check of the new default (0.6B + planning) with "erstelle einen techno rave track mit acid sounds und ohne vocal" (Instrumental, 60 s);
+  the owner noted a small difference between his prompt in ACE Step Studio and ours; ideas after that: solver / shift, XL SFT-turbo mix model, LoRA test.
 - Linux/macOS builds of acestep.cpp are not offered yet (Windows only). CUDA build not made (Vulkan runs on NVIDIA too).
-- Owner's test prompt: "erstelle einen techno rave track mit acid sounds und ohne vocal" (Instrumental, 60 s).
 
 ## Linux (owner, 30.11.2026)
 

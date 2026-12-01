@@ -1292,3 +1292,13 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 94.3 | Dasselbe mit **Turbo, fast** (kleines Modell) | Klingt nach dem Prompt (nicht „nach nichts“) | | | 1.0.23 |
 | 94.4 | In Create **Let the model think** an, neuer Song | Entweder ein besserer Song oder der Hinweis „The planning step gave no usable result“; kein Absturz | | | 1.0.23 |
 | 94.5 | Unsinn ins Feld schreiben (z. B. `--foo`), speichern, Song erzeugen | Der Unsinn wird ignoriert, die Engine startet normal | | | 1.0.23 |
+
+## 95. Version 1.0.25: ACE-Step fast mit Planungsschritt (0,6B)
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 95.1 | Update auf 1.0.25; Create mit **XL Turbo, fast**, Song erzeugen, **vor** der Nachinstallation | Der Song kommt wie vorher; ein Hinweis nennt das fehlende kleine Sprachmodell und wo man es installiert | | | 1.0.25 |
+| 95.2 | **Settings → AI Engines**: *ACE-Step fast* ankreuzen, **Install selected** | Es lädt nur das kleine Sprachmodell (ca. 0,7 GB) nach; am Ende „installed“; das Feld mit den Zusatzschaltern gibt es nicht mehr | | | 1.0.25 |
+| 95.3 | Create: *techno, acid, 303 bassline, driving four on the floor kick, hypnotic, dark club, 132 bpm, instrumental*, Instrumental an, 60 s, XL Turbo, fast | Im Fortschritt erst „planning the song“, dann „making the music“; im Log eine sinnvolle `caption:`-Zeile (kein Kauderwelsch); der Song klingt nach Techno mit Acid | | | 1.0.25 |
+| 95.4 | Dasselbe mit **Turbo, fast** | Klingt ebenfalls nach dem Stil (nicht „nach nichts“) | | | 1.0.25 |
+| 95.5 | *Let the model think* bei einem schnellen Modell ansehen | Steht auf „an“ und lässt sich nicht ausschalten; bei anderen Modellen wie vorher | | | 1.0.25 |

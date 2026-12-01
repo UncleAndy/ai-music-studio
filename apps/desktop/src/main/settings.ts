@@ -7,7 +7,6 @@ interface Settings {
   modelsDir?: string
   libraryDir?: string
   enginesDir?: string
-  acecppArgs?: string        // extra switches for the fast ACE-Step engine, e.g. "--no-fa"
 }
 
 const file = (): string => join(app.getPath('userData'), 'settings.json')

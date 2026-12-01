@@ -2398,8 +2398,5 @@
  "Default": "Standard",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Hier werden die Engines installiert (jede braucht 1 bis 3 GB). Bereits installierte Engines bleiben im alten Ordner und werden nach der Änderung nicht mehr gefunden: installiere sie dann im neuen Ordner neu. Der Modelle-Ordner steht unter Einstellungen → Modelle.",
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Die schnelle ACE-Step-Engine ist nicht installiert. Installiere sie unter Einstellungen → AI Engines → ACE-Step fast.",
- "ACE-Step fast: advanced": "ACE-Step fast: erweitert",
- "Extra switches": "Zusatzschalter",
- "Save and restart the engine": "Speichern und Engine neu starten",
- "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Der Planungsschritt ist der Schalter „Let the model think“ in Create. Erlaubte Schalter: --no-fa (ohne Flash Attention, probiere das, wenn Songs auf einer älteren Karte falsch klingen), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME."
+ "Always on with the fast models: the small language model plans the song first, without it the songs do not match the style.": "Immer an bei den schnellen Modellen: das kleine Sprachmodell plant den Song zuerst, ohne das passen die Songs nicht zum Stil."
 }

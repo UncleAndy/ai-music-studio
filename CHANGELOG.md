@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.25
+
+### Changed
+
+- **Fast ACE-Step now plans the song first, with the small language model.** Songs made by the music model alone (1.0.21 to 1.0.24) were blurry and missed the style: a request for techno came out as synth-pop. The fast models now let a small language model (0.6B, about 0.7 GB) plan the song first, as ACE-Step Studio does, and hand the music model the audio codes. The bigger 1.7B model was replaced because it wrote nonsense on an older Radeon. **After the update: Settings → AI Engines, tick *ACE-Step fast* and press *Install selected* once more** (only the small model is downloaded). Until then the planning step is skipped with a note. In Create, *Let the model think* shows as always on for the fast models.
+- The *advanced* field with extra switches (1.0.23) is removed from the Settings again.
+
 ## 1.0.24
 
 ### Changed
