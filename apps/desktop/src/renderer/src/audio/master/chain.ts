@@ -243,6 +243,12 @@ export async function renderChain(buf: AudioBuffer, chain: Chain): Promise<Audio
   nodes.output.connect(ctx.destination)
   src.start()
   if (vst) pumpOffline(ctx, (buf.length + extra) / sr)
+  // The offline render steps through the song on the interface thread, so a whole song holds that thread for its
+  // whole length - measured at about 12.5 s for five minutes, with the window standing still and the processor
+  // idle otherwise. Suspending every second of rendered audio hands the thread back in between, so the window
+  // keeps drawing and the render carries on right after; the cost of the extra suspensions is negligible.
+  const seconds = (buf.length + extra) / sr
+  for (let t = 1; t < seconds - 1e-3; t += 1) void ctx.suspend(t).then(() => { void ctx.resume() })
   let rendered: AudioBuffer
   try { rendered = await ctx.startRendering() } finally { if (vst) await releaseVstOffline(ctx) }
   // remove the look-ahead delay so the result lines up with the original
