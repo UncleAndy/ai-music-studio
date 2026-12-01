@@ -33,7 +33,11 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.26: Mastering with a 12-band equalizer and hardware-style units
+### New in 1.0.33: fast ACE-Step works on older cards
+
+- **Fast ACE-Step** switches flash attention off by itself on graphics cards that calculate it wrongly (older Radeons), so the planning step no longer writes nonsense; it needs no setting.
+
+### 1.0.26: Mastering with a 12-band equalizer and hardware-style units
 
 - **Mastering:** a **12-band equalizer** with vertical faders (light ladder green, yellow, red) and a curve you shape with the mouse, and the **compressor, multiband compressor and Master** as hardware units with backlit knobs and an analog needle display.
 - Since 1.0.20: **fast ACE-Step** (Settings → AI Engines → ACE-Step fast) on AMD, Intel and NVIDIA cards through Vulkan; the small language model plans the song first (press *Install selected* once more after updating to 1.0.25).

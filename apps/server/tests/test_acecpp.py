@@ -49,11 +49,13 @@ FAKE = textwrap.dedent('''\
             u = urlparse(self.path)
             jid = str(len(jobs) + 1)
             if os.environ.get("FAKE_LOG"):
-                open(os.environ["FAKE_LOG"], "a").write(json.dumps([u.path, body]) + "\\n")
+                open(os.environ["FAKE_LOG"], "a").write(json.dumps([u.path, body, args]) + "\\n")
             if u.path == "/lm":
                 seen.append(("lm", body))
                 item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes=",".join(str(n) for n in range(int(body["duration"] * 5))), bpm=120, caption="PLANNED " + body["caption"])
                 cpu = "--device" in args and args[args.index("--device") + 1] == "CPU"
+                if os.environ.get("FAKE_LM_FA") and "--no-fa" not in args and not cpu:
+                    item = dict(body, caption="gibberish", audio_codes="")
                 if os.environ.get("FAKE_LM_SHORT") and not cpu:
                     item = dict(item, audio_codes=",".join(str(n) for n in range(21)))
                 if os.environ.get("FAKE_LM_EMPTY") == "always" or (os.environ.get("FAKE_LM_EMPTY") and not cpu):
@@ -261,7 +263,7 @@ def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, 
     acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "h.wav"), engine="ace-step-cpp-xl",
                     log=lambda *_: None, on_warning=warnings.append)
     made = calls(log)
-    assert [c[0] for c in made] == ["/lm", "/lm", "/synth"]          # graphics card, then the processor, then the typed prompt
+    assert [c[0] for c in made] == ["/lm", "/lm", "/lm", "/synth"]   # card, card without flash attention, processor, then the typed prompt
     assert made[1][1]["caption"] == "techno"                       # not the gibberish of the planning step
     assert any("planning step" in w for w in warnings)
 
@@ -342,7 +344,7 @@ def test_a_planning_step_without_codes_on_the_graphics_card_is_done_on_the_proce
     acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "n.wav"), engine="ace-step-cpp-xl",
                     more=[{"seed": 5, "out": str(tmp_path / "o.wav")}], log=lambda *_: None, on_warning=warnings.append)
     made = [c[0] for c in calls(log)]
-    assert made == ["/lm", "/lm", "/synth", "/lm", "/synth"]          # the second song goes straight to the processor
+    assert made == ["/lm", "/lm", "/lm", "/synth", "/lm", "/synth"]   # the second song goes straight to the processor
     assert [c[1]["caption"] for c in calls(log) if c[0] == "/synth"] == ["PLANNED techno", "PLANNED techno"]
     assert sum("on the processor" in w for w in warnings) == 1
 
@@ -388,6 +390,35 @@ def test_too_few_codes_are_treated_like_no_codes(tmp_path, monkeypatch):
     monkeypatch.setenv("FAKE_LOG", str(log))
     acecpp.generate({"caption": "techno", "seconds": 65, "seed": 4}, str(tmp_path / "q.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
     made = [c[0] for c in calls(log)]
-    assert made == ["/lm", "/lm", "/synth"]                       # graphics card, then the processor
+    assert made == ["/lm", "/lm", "/lm", "/synth"]                # card, card without flash attention, processor
     synth = [c[1] for c in calls(log) if c[0] == "/synth"][0]
     assert acecpp.count_codes(synth["audio_codes"]) >= 0.75 * 325   # the processor's plan has the full length
+
+
+def test_flash_attention_is_switched_off_for_a_card_that_calculates_it_wrongly_and_remembered(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls9.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("FAKE_LM_FA", "1")                         # nonsense with flash attention, fine without
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    seen: list[list[str]] = []
+    real = acecpp.subprocess.Popen
+
+    def spy(cmd, *a, **k):
+        seen.append(list(cmd))
+        return real(cmd, *a, **k)
+    monkeypatch.setattr(acecpp.subprocess, "Popen", spy)
+    warnings = []
+    assert not acecpp.no_fa_enabled()
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "r.wav"), engine="ace-step-cpp-xl",
+                    log=lambda *_: None, on_warning=warnings.append)
+    assert [c[0] for c in calls(log)] == ["/lm", "/lm", "/synth"]         # no processor needed: the card works without it
+    assert "--no-fa" not in seen[0] and "--no-fa" in seen[1] and "--no-fa" in seen[-1]
+    assert acecpp.no_fa_enabled() and any("flash attention" in w for w in warnings)
+    # the next song (a new start of the app) begins with flash attention off: one planning call, no detour
+    log.unlink()
+    seen.clear()
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 5}, str(tmp_path / "s.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
+    assert [c[0] for c in calls(log)] == ["/lm", "/synth"] and "--no-fa" in seen[0]
