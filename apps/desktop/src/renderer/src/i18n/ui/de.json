@@ -2396,5 +2396,6 @@
  "Engines folder": "Engines-Ordner",
  "Choose…": "Wählen…",
  "Default": "Standard",
- "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Hier werden die Engines installiert (jede braucht 1 bis 3 GB). Bereits installierte Engines bleiben im alten Ordner und werden nach der Änderung nicht mehr gefunden: installiere sie dann im neuen Ordner neu. Der Modelle-Ordner steht unter Einstellungen → Modelle."
+ "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Hier werden die Engines installiert (jede braucht 1 bis 3 GB). Bereits installierte Engines bleiben im alten Ordner und werden nach der Änderung nicht mehr gefunden: installiere sie dann im neuen Ordner neu. Der Modelle-Ordner steht unter Einstellungen → Modelle.",
+ "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Die schnelle ACE-Step-Engine ist nicht installiert. Installiere sie unter Einstellungen → AI Engines → ACE-Step fast."
 }
