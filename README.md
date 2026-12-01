@@ -33,10 +33,10 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.17: the genre Acid / Rave
+### New in 1.0.18: groundwork for Linux
 
-- **AI Instruments → Composer:** the new genre **Acid / Rave** (132 BPM) makes a whole track as MIDI with **909 drums**, an **acid bass line** with slides and accents, rave stabs and a rave lead, all with built-in sounds (also new: *Acid bass (303 style)* and *Rave synth*).
-- Since 1.0.16: built-in **Drum machine 808 and 909**, and the free **TB-303 synthesizer JC-303** with one click (Settings → Plugins → Free instruments). Since 1.0.15: the fix for "Backend offline" (versions 1.0.11 to 1.0.14).
+- Thanks to **Andrei Velikoredchanin (UncleAndy)**: engines, plugin folders and the plugin host know the system they run on, DiffRhythm checks the graphics card first, and the release gets a **Linux AppImage**.
+- Since 1.0.17: the genre **Acid / Rave** (132 BPM) with built-in **909 drums**, acid bass and rave synth. Since 1.0.16: **Drum machine 808 / 909** and the free **JC-303** (Settings → Plugins → Free instruments).
 
 ### 1.0: the first stable version
 
