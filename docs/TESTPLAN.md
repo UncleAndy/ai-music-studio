@@ -1319,3 +1319,4 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 96.10 | Ein **altes Projekt** oder eine eigene Voreinstellung mit dem früheren 7-Filter-EQ öffnen | Es öffnet sich wie vorher (Equalizer 7 filters), nichts ist verloren | | | 1.0.26 |
 | 96.11 | Export als WAV | Der Export klingt wie die Wiedergabe (auch mit dem 12-Band-EQ) | | | 1.0.26 |
 | 96.12 | Auf Deutsch stellen | Titel, Voreinstellungen und Hinweise unter den Reglern sind übersetzt | | | 1.0.26 |
+| 96.13 | Auf den Titel oder den Pfeil (▾) eines Geräts klicken (EQ, Compressor, Multiband, Master, ein Stereo-/VST-Modul) | Das Gerät klappt auf die Titelleiste zusammen (▸), ein weiterer Klick öffnet es wieder; auch ein Klick auf die Kachel klappt es zu | | | 1.0.27 |

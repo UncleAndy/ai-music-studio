@@ -2393,5 +2393,6 @@
  "MID": "MEDIOS",
  "HIGH": "AGUDOS",
  "Equalizer (12 bands)": "Ecualizador (12 bandas)",
- "Equalizer (7 filters)": "Ecualizador (7 filtros)"
+ "Equalizer (7 filters)": "Ecualizador (7 filtros)",
+ "Minimize": "Minimizar"
 }

@@ -273,6 +273,9 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
 }): React.ReactElement {
   const before = view === 'before'
   const [sel, setSel] = useState<string>('')
+  const [folded, setFolded] = useState<Record<string, boolean>>({})        // minimized units (only their title bar shows)
+  const fold = (id: string): { collapsed: boolean; onToggle: () => void } => ({ collapsed: !!folded[id], onToggle: () => setFolded((f) => ({ ...f, [id]: !f[id] })) })
+  const pick = (id: string): void => { if (id === sel && !folded[id]) setFolded((f) => ({ ...f, [id]: true })); else { setSel(id); setFolded((f) => ({ ...f, [id]: false })) } }
   const [presetName, setPresetName] = useState('')
   const presets = useMasteringStore((s) => s.presets)
   const savePreset = useMasteringStore((s) => s.savePreset)
@@ -370,11 +373,11 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
       {/* the equalizer: always open, the biggest part of the page */}
       {hero >= 0 && (() => {
         const s = chain.slots[hero]
-        if (s.type === 'geq') return <GeqPanel slot={s} set={(n) => setSlot(hero, n)} chips={menuOf(hero)} />
+        if (s.type === 'geq') return <GeqPanel slot={s} set={(n) => setSlot(hero, n)} chips={menuOf(hero)} {...fold(s.id)} />
         return (
           <div style={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}><b style={{ fontSize: 12, flex: 1 }}>{tr(SLOT_LABEL[s.type])}</b>{menuOf(hero)}</div>
-            <SlotBody slot={s} set={(n) => setSlot(hero, n)} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: folded[s.id] ? 0 : 8 }}><b style={{ fontSize: 12, flex: 1, cursor: 'pointer' }} title={folded[s.id] ? tr('Open') : tr('Minimize')} onClick={fold(s.id).onToggle}>{folded[s.id] ? '▸' : '▾'} {tr(SLOT_LABEL[s.type])}</b>{menuOf(hero)}</div>
+            {!folded[s.id] && <SlotBody slot={s} set={(n) => setSlot(hero, n)} />}
           </div>
         )
       })()}
@@ -382,7 +385,7 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
       {/* the other modules as tiles: a click opens the module below */}
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 8 }}>
         {chain.slots.map((s, i) => i === hero ? null : (
-          <div key={s.id} onClick={() => setSel(s.id)} style={{ ...tile, ...(selId === s.id ? tileOn : null), opacity: s.on && !before ? 1 : 0.6 }}>
+          <div key={s.id} onClick={() => pick(s.id)} style={{ ...tile, ...(selId === s.id && !folded[s.id] ? tileOn : null), opacity: s.on && !before ? 1 : 0.6 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
               <span className={`hw-led${s.on && !before ? ' on' : ''}`} style={{ margin: 0, cursor: 'pointer' }} title={s.on ? tr('On: click to bypass') : tr('Bypassed: click to switch on')}
                 onClick={(e) => { e.stopPropagation(); if (!before) setSlot(i, { ...s, on: !s.on } as Slot) }} />
@@ -391,7 +394,7 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
             <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{summary(s)}</div>
           </div>
         ))}
-        <div onClick={() => setSel('master')} style={{ ...tile, ...(selId === 'master' ? tileOn : null), opacity: chain.limiter.on && !before ? 1 : 0.6 }}>
+        <div onClick={() => pick('master')} style={{ ...tile, ...(selId === 'master' && !folded.master ? tileOn : null), opacity: chain.limiter.on && !before ? 1 : 0.6 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <span className={`hw-led${chain.limiter.on && !before ? ' on' : ''}`} style={{ margin: 0, cursor: 'pointer' }}
               onClick={(e) => { e.stopPropagation(); if (!before) onChange({ ...chain, limiter: { ...chain.limiter, on: !chain.limiter.on } }) }} />
@@ -403,15 +406,15 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
 
       {/* the open module */}
       {selId === 'master' ? (
-        <MasterPlate chain={chain} onChange={onChange} target={target} onTarget={onTarget} onReachTarget={onReachTarget} reaching={reaching} />
+        <MasterPlate chain={chain} onChange={onChange} target={target} onTarget={onTarget} onReachTarget={onReachTarget} reaching={reaching} {...fold('master')} />
       ) : selIdx >= 0 && (() => {
         const s = chain.slots[selIdx]
-        if (s.type === 'comp') return <CompPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} />
-        if (s.type === 'multiband') return <MultibandPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} />
+        if (s.type === 'comp') return <CompPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} {...fold(s.id)} />
+        if (s.type === 'multiband') return <MultibandPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} {...fold(s.id)} />
         return (
           <div style={card}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}><b style={{ fontSize: 12, flex: 1 }}>{selIdx + 1}. {s.type === 'vst' ? s.p.vst?.name ?? tr('VST plugin') : tr(SLOT_LABEL[s.type])}</b>{menuOf(selIdx)}</div>
-            <SlotBody slot={s} set={(n) => setSlot(selIdx, n)} />
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: folded[s.id] ? 0 : 8 }}><b style={{ fontSize: 12, flex: 1, cursor: 'pointer' }} title={folded[s.id] ? tr('Open') : tr('Minimize')} onClick={fold(s.id).onToggle}>{folded[s.id] ? '▸' : '▾'} {selIdx + 1}. {s.type === 'vst' ? s.p.vst?.name ?? tr('VST plugin') : tr(SLOT_LABEL[s.type])}</b>{menuOf(selIdx)}</div>
+            {!folded[s.id] && <SlotBody slot={s} set={(n) => setSlot(selIdx, n)} />}
           </div>
         )
       })()}
