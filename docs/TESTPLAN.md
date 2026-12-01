@@ -1382,3 +1382,10 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 104.1 | Create: unter dem Stil-Feld auf „Neue Vorschläge“ klicken | Unter den Vorschlägen kommen rock, pop, edm, soul, jazz, metal, country, latin vor | | | 1.0.36 |
 | 104.2 | XL Turbo schnell, *techno, acid, 132 bpm*, Instrumental | Dunkler, härterer Techno (kein Tech House) | | | 1.0.36 |
 | 104.3 | Je ein Track mit *jazz*, *country*, *edm* | Klingt nach dem Genre | | | 1.0.36 |
+
+## 105. Version 1.0.37: ACE-Step fast, keine erfundenen Vocals
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 105.1 | Update auf 1.0.37; Create: XL Turbo schnell, Stil *techno, acid, 132 bpm*, **Instrumental NICHT angehakt**, keine Lyrics | Im Log kein „[robotic voice]“, keine Gesangszeilen; reiner Techno-Track | | | 1.0.37 |
+| 105.2 | Stil *pop song*, keine Lyrics | Wie bisher: Das Modell erfindet Lyrics und singt | | | 1.0.37 |

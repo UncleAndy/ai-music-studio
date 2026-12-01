@@ -1346,6 +1346,12 @@ async def generate_music(req: GenerateMusicRequest):
             raise HTTPException(400, "A cappella needs a model that can sing: choose ACE-Step, ACE-Step 1.5 or DiffRhythm.")
         req.instrumental = False
         req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), ACAPELLA_NEGATIVE) if p)
+    if (not req.instrumental and not req.acapella and not req.lyrics.strip() and not req.singer_voice
+            and req.engine in ("ace-step-cpp", "ace-step-cpp-xl")):
+        from services.style_boost import implies_instrumental
+        if implies_instrumental(req.prompt):
+            # no lyrics and a style that is made without singing: the planning step would invent lyrics (babbling "robotic voice")
+            req.instrumental = True
     if req.instrumental and not req.acapella and req.engine in SINGING_ENGINES:
         req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), INSTRUMENTAL_NEGATIVE) if p)
     pre: list[str] = []

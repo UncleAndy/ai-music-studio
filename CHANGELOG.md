@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.37
+
+### Fixed
+
+- **Fast ACE-Step: no more invented vocals in instrumental styles.** When no lyrics were written and "Instrumental" was not ticked, the planning step invented lyrics (the log showed "[robotic voice] Bass" repeated for a techno prompt), and the music model sang them as babble. Now a song for the fast engine is made instrumental by itself when the style says so ("instrumental", "no vocals", "ohne Gesang" and the same in other languages) or names a genre that is normally made without singing (techno, acid, rave, trance, dubstep, drum and bass, ambient, synthwave, lo-fi) and does not ask for a voice. Write lyrics or ask for vocals, and nothing changes.
+
 ## 1.0.36
 
 ### New
