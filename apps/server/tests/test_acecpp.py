@@ -53,7 +53,8 @@ FAKE = textwrap.dedent('''\
             if u.path == "/lm":
                 seen.append(("lm", body))
                 item = dict(body, lyrics=body.get("lyrics") or "[Verse] la la", duration=body["duration"], audio_codes="1,2,3", bpm=120, caption="PLANNED " + body["caption"])
-                if os.environ.get("FAKE_LM_EMPTY"):
+                cpu = "--device" in args and args[args.index("--device") + 1] == "CPU"
+                if os.environ.get("FAKE_LM_EMPTY") == "always" or (os.environ.get("FAKE_LM_EMPTY") and not cpu):
                     item = dict(body, caption="gibberish", audio_codes="")
                 jobs[jid] = {{"ctype": "application/json", "body": json.dumps([item]).encode()}}
             elif u.path == "/synth":
@@ -252,13 +253,13 @@ def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, 
     monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
     monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
     monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
-    monkeypatch.setenv("FAKE_LM_EMPTY", "1")
+    monkeypatch.setenv("FAKE_LM_EMPTY", "always")
     monkeypatch.setenv("FAKE_LOG", str(log))
     warnings = []
     acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "h.wav"), engine="ace-step-cpp-xl",
                     log=lambda *_: None, on_warning=warnings.append)
     made = calls(log)
-    assert [c[0] for c in made] == ["/lm", "/synth"]
+    assert [c[0] for c in made] == ["/lm", "/lm", "/synth"]          # graphics card, then the processor, then the typed prompt
     assert made[1][1]["caption"] == "techno"                       # not the gibberish of the planning step
     assert any("planning step" in w for w in warnings)
 
@@ -325,3 +326,42 @@ def test_the_switches_reach_the_program(tmp_path, monkeypatch):
     monkeypatch.setattr(acecpp.subprocess, "Popen", spy)
     acecpp.generate({"caption": "x", "seconds": 30, "seed": 8}, str(tmp_path / "k.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
     assert "--no-fa" in seen[0] and "--vae-chunk" in seen[0]
+
+
+def test_a_planning_step_without_codes_on_the_graphics_card_is_done_on_the_processor(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls6.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("FAKE_LM_EMPTY", "1")                      # only the graphics-card server writes nonsense
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    warnings = []
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4}, str(tmp_path / "n.wav"), engine="ace-step-cpp-xl",
+                    more=[{"seed": 5, "out": str(tmp_path / "o.wav")}], log=lambda *_: None, on_warning=warnings.append)
+    made = [c[0] for c in calls(log)]
+    assert made == ["/lm", "/lm", "/synth", "/lm", "/synth"]          # the second song goes straight to the processor
+    assert [c[1]["caption"] for c in calls(log) if c[0] == "/synth"] == ["PLANNED techno", "PLANNED techno"]
+    assert sum("on the processor" in w for w in warnings) == 1
+
+
+def test_a_lora_the_vulkan_program_cannot_merge_is_dropped(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    flag = tmp_path / "crash-lora"
+    flag.write_text("x")
+    log = tmp_path / "calls7.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("AMS_ACECPP_LM", "0")
+    monkeypatch.setenv("FAKE_CRASH_FILE", str(flag))
+    monkeypatch.setenv("FAKE_CRASH_TEXT", "Missing CPY op for types: q4_K f32")
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    warnings = []
+    lora = tmp_path / "loras" / "edm"
+    lora.mkdir(parents=True)
+    out = tmp_path / "p.wav"
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 6, "lora_path": str(lora), "lora_scale": 0.75}, str(out),
+                    engine="ace-step-cpp-xl", log=lambda *_: None, on_warning=warnings.append)
+    synths = [c[1] for c in calls(log) if c[0] == "/synth"]
+    assert "adapter" in synths[0] and "adapter" not in synths[-1]       # the retry has no LoRA
+    assert out.read_bytes().endswith(b"fake-audio-6") and any("LoRA cannot be used" in w for w in warnings)

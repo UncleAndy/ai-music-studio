@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.30
+
+### Fixed
+
+- **Fast ACE-Step: the planning step falls back to the processor.** On some older graphics cards the language model calculates wrongly and writes nonsense ("다가op shapeaoke …") with no audio codes; the song then comes out as plain synth-pop. Now, when the graphics card gives no usable planning result, the planning step is done once on the processor (a second program started for this step, slower, but without these errors) and the music model still runs on the graphics card. The next songs go straight to the processor for the planning. A note says what happened.
+- **A LoRA no longer ends the engine.** The Vulkan engine cannot merge a LoRA into the 4-bit model yet (`Missing CPY op for types: q4_K f32`) and stopped with "the engine program does not answer". The engine is now started again and the song is made without the LoRA, with a note.
+
 ## 1.0.29
 
 ### Fixed
