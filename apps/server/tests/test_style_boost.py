@@ -28,3 +28,10 @@ def test_only_the_fast_engines_get_the_boost():
     other = mg._compose_prompt(mg.GenerateMusicRequest(engine="ace-step-1.5", **base))
     assert "four-on-the-floor" in fast and fast.endswith("instrumental") and "no vocals" not in fast
     assert "four-on-the-floor" not in other
+
+
+def test_a_style_without_singing_and_without_lyrics_is_made_instrumental():
+    from services.style_boost import implies_instrumental as imp
+    assert imp("erstelle einen techno rave track mit acid sounds und ohne vocal")
+    assert imp("techno, acid, 132 bpm") and imp("ambient pads") and imp("chill beat, instrumental")
+    assert not imp("techno with female vocals") and not imp("sad piano ballad") and not imp("pop song")

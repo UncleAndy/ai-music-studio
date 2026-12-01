@@ -63,3 +63,21 @@ def boost_style(prompt: str, max_extra_tags: int = 14) -> str:
     if not extra:
         return text
     return text.rstrip(", ") + ", " + ", ".join(extra[:max_extra_tags])
+
+
+_NO_VOCALS = re.compile(
+    r"\b(instrumental|no vocals?|without (vocals?|singing|lyrics|a voice)|no singing|no lyrics|vocal-?less|"
+    r"ohne (gesang|vocals?|stimme|text|sänger)|kein gesang|sin (voz|letra)|sans (voix|paroles|chant)|senza (voce|testo))\b", re.I)
+_VOCAL_WANTED = re.compile(r"\b(vocals?|voice|sing(s|er|ers|ing)?|choir|rap(ping)?|lyrics|male|female|gesang|stimme)\b", re.I)
+_INSTRUMENTAL_GENRES = re.compile(
+    r"\b(techno|acid|rave|hard ?style|trance|psy ?trance|dubstep|drum and bass|dnb|ambient|drone|synth ?wave|lo-?fi)\b", re.I)
+
+
+def implies_instrumental(prompt: str) -> bool:
+    """The style text asks for no vocals ("ohne vocal", "instrumental"), or names a genre that is normally made without
+    singing (techno, trance, ambient ...) and does not ask for a voice. Used only when no lyrics were written: the language
+    model would otherwise invent lyrics ("robotic voice: Bass") and the song gets babbling vocals."""
+    text = prompt or ""
+    if _NO_VOCALS.search(text):
+        return True
+    return bool(_INSTRUMENTAL_GENRES.search(text)) and not _VOCAL_WANTED.search(text)
