@@ -25,6 +25,7 @@ export interface MusicParams {
   loraLayers: Record<LayerKey, number>
   think: boolean
   steps: number
+  fastPlan: boolean   // the planning step of the fast engine (on by default)
   fastSteps: number   // steps of the fast ACE-Step engine (its Turbo models are made for 8)
   songs: number
   variations: number
@@ -96,6 +97,7 @@ export const DEFAULT_PARAMS: MusicParams = {
   think: false,
   steps: 40,
   fastSteps: 8,
+  fastPlan: true,
   songs: 1,
   variations: 1,
   queue: 1,
@@ -127,11 +129,13 @@ export const DEFAULT_PARAMS: MusicParams = {
   fadeOut: 0,
 }
 
+// always shown under the style field
+export const FIXED_GENRES = ['techno', 'rock', 'pop', 'edm', 'soul', 'jazz', 'metal', 'country', 'latin']
+
 export const GENRES = [
   'grunge', 'trance', 'afro-cuban jazz', 'cape verdean', 'garage', 'acoustic rock', 'deep house',
-  'lofi hip hop', 'synthwave', 'orchestral cinematic', 'drum and bass', 'bossa nova', 'techno',
+  'lofi hip hop', 'synthwave', 'orchestral cinematic', 'drum and bass', 'bossa nova',
   'indie folk', 'reggae', 'ambient', 'funk', 'k-pop', 'afro house', 'dream pop',
-  'rock', 'pop', 'edm', 'soul', 'jazz', 'metal', 'country', 'latin',
 ]
 
 export const LANGUAGES = [
@@ -209,7 +213,7 @@ export function toRequest(p: MusicParams): Record<string, unknown> {
     timbre_reference: p.timbreReference || null,
     loras: Object.entries(p.selectedLoras).map(([id, strength]) => ({ id, strength })),
     lora_layers: p.loraLayers,
-    think: p.think,
+    think: (p.engine === 'ace-step-cpp' || p.engine === 'ace-step-cpp-xl') ? p.fastPlan : p.think,
     steps: (p.engine === 'ace-step-cpp' || p.engine === 'ace-step-cpp-xl') ? p.fastSteps : p.steps,
     songs: p.songs,
     variations: p.variations,

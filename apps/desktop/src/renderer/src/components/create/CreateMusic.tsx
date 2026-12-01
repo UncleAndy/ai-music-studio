@@ -16,7 +16,7 @@ import { seedAnalysis } from '../../beatmatch/store'
 import { useMusicJob } from '../../stores/musicJob.store'
 import { tr, trf } from '../../i18n/tr'
 import {
-  DEFAULT_PARAMS, GENRES, KEYS, LANGUAGES, LAYERS, TIME_SIGNATURES, paramsFromSettings, toRequest,
+  DEFAULT_PARAMS, FIXED_GENRES, GENRES, KEYS, LANGUAGES, LAYERS, TIME_SIGNATURES, paramsFromSettings, toRequest,
   type MusicParams
 } from './params'
 
@@ -435,7 +435,7 @@ export function CreateMusic(): React.ReactElement {
       const j = Math.floor((s / 233280) * (i + 1));
       [a[i], a[j]] = [a[j], a[i]]
     }
-    return a.slice(0, 6)
+    return [...FIXED_GENRES, ...a.slice(0, 3)]
   }, [chipSeed])
 
   // every song lands on bar 1 (so that several songs start together) and is beat matched like any new audio
@@ -626,8 +626,8 @@ export function CreateMusic(): React.ReactElement {
               title={tr("A description of the music: genre, mood, instruments, tempo.")}
               placeholder={tr("e.g. deep house, warm bass, dreamy pads, 122 bpm")}
               style={{ ...full, ...lcdText, resize: 'vertical', minHeight: 46 }} />
-            <div style={{ display: 'flex', gap: 6, alignItems: 'center', overflow: 'hidden' }}>
-              {chips.slice(0, 5).map((g) => (
+            <div style={{ display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+              {chips.map((g) => (
                 <button key={g} className="btn btn-ghost" style={{ fontSize: 11, padding: '2px 9px', whiteSpace: 'nowrap', flexShrink: 0 }}
                   onClick={() => set('prompt', p.prompt.trim() ? `${p.prompt.trim()}, ${g}` : g)}>{g}</button>
               ))}
@@ -682,7 +682,7 @@ export function CreateMusic(): React.ReactElement {
             <span style={{ display: 'flex', gap: 6 }}>
               {studio && <IconBtn title={tr('Complete the metadata')} onClick={aiMetadata} disabled={aiBusy !== null}>{aiBusy === 'meta' ? '…' : '✨'}</IconBtn>}
               <IconBtn title={tr("Reset to engine defaults")} onClick={() => setP((s) => ({
-                ...s, think: DEFAULT_PARAMS.think, steps: DEFAULT_PARAMS.steps, fastSteps: DEFAULT_PARAMS.fastSteps, songs: 1, variations: 1, queue: 1, randomizeSeed: true, seed: ''
+                ...s, think: DEFAULT_PARAMS.think, steps: DEFAULT_PARAMS.steps, fastSteps: DEFAULT_PARAMS.fastSteps, fastPlan: DEFAULT_PARAMS.fastPlan, songs: 1, variations: 1, queue: 1, randomizeSeed: true, seed: ''
               }))}>↺</IconBtn>
             </span>
           </header>
@@ -843,8 +843,8 @@ export function CreateMusic(): React.ReactElement {
                     </Field>
 
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Stage 1 · Language model")}</div>
-                    <Toggle name={tr("Let the model think")} help={hp("Let the model think")} checked={p.think || fast} onChange={(v) => { if (!fast) set('think', v) }}
-                      hintText={fast ? tr("Always on with the fast models: the small language model plans the song first, without it the songs do not match the style.") : tr("The language model plans the song first: metadata, lyrics when there are none, the structure.")} />
+                    <Toggle name={tr("Let the model think")} help={hp("Let the model think")} checked={fast ? p.fastPlan : p.think} onChange={(v) => set(fast ? 'fastPlan' : 'think', v)}
+                      hintText={fast ? tr("The small language model plans the song first (on an old card about a minute longer). Switch it off to let the music model work from your style text alone: faster, and worth a try if the planned songs miss the style.") : tr("The language model plans the song first: metadata, lyrics when there are none, the structure.")} />
                     <Toggle name={tr("Rewrite the style")} help={hp("Rewrite the style")} checked={p.rewriteStyle} onChange={(v) => set('rewriteStyle', v)}
                       hintText={tr("The model enriches the caption while it plans; off keeps your words.")} />
                     <SliderRow name={tr("Temperature")} help={hp("Temperature")} value={p.temperature} min={0} max={2} step={0.01} onChange={(v) => set('temperature', v)} />

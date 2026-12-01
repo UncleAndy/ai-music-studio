@@ -442,3 +442,16 @@ def test_a_card_without_fast_16_bit_maths_plans_on_the_processor_from_the_start(
     assert [c[0] for c in calls(log)] == ["/lm", "/synth"]         # the one /lm call came from the processor server
     assert calls(log)[0][2][-2:] == ["--device", "CPU"]
     assert not any("flash" in w for w in warnings)
+
+
+def test_the_planning_step_can_be_switched_off_in_create(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path)
+    log = tmp_path / "calls_noplan.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    warnings = []
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 4, "plan": False}, str(tmp_path / "q.wav"),
+                    engine="ace-step-cpp-xl", log=lambda *_: None, on_warning=warnings.append)
+    assert [c[0] for c in calls(log)] == ["/synth"] and not warnings

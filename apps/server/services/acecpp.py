@@ -465,8 +465,8 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
     # language model: without the audio codes the music model makes blurry songs that miss the style (an XL song asked
     # for techno sounded like a ballad). The 1.7B model wrote nonsense on an older Radeon, so the step is skipped (with a
     # note) when only a bigger model is installed. AMS_ACECPP_LM=0 switches it off.
-    use_lm = bool(lm and "0.6b" in lm.lower()) and os.environ.get("AMS_ACECPP_LM", "") != "0"
-    if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and on_warning:
+    use_lm = bool(lm and "0.6b" in lm.lower()) and os.environ.get("AMS_ACECPP_LM", "") != "0" and song.get("plan", True) is not False
+    if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and song.get("plan", True) is not False and on_warning:
         on_warning("The planning step needs the small language model (0.6B): open Settings → AI Engines, tick ACE-Step fast "
                    "and press Install selected once more. The song was made without it and may sound less like your style.")
     state: dict = {"srv": None, "lm": "", "dit": "", "adapter": adapter, "lm_cpu": lm_on_cpu_remembered(), "no_fa": no_fa_enabled(), "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
