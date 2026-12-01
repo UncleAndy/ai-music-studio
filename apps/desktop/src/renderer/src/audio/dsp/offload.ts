@@ -8,14 +8,16 @@
 import * as kernels from './kernels'
 import { analyze } from '../master/dsp'
 import type { Analysis } from '../master/dsp'
+import { measureBalance, measureSong } from '../master/assistant'
+import type { Balance } from '../master/assistant'
 
-export type Kernel = keyof typeof kernels | 'analyze'
+export type Kernel = keyof typeof kernels | 'analyze' | 'measureBalance' | 'measureSong'
 
 /** below this the round trip costs more than the loop itself (about 1 M samples = 20 s of one channel at 48 kHz) */
 export const OFFLOAD_SAMPLES = 1_000_000
 
 // what the worker can run: the pure kernels and the whole-file analysis of audio/master/dsp.ts
-const table = { ...kernels, analyze }
+const table = { ...kernels, analyze, measureBalance, measureSong }
 
 let worker: Worker | null = null
 let started = false
@@ -87,6 +89,21 @@ export function offloadMixInto(L: Float32Array, R: Float32Array, l: Float32Array
 export async function offloadAnalyze(channels: Float32Array[], sr: number): Promise<Analysis> {
   const copies = channels.map((c) => c.slice())
   return (await offload('analyze', [copies, sr], copies.map((c) => c.buffer))) as Analysis
+}
+
+/**
+ * The tone balance of the whole song (audio/master/assistant.ts). Measured on the interface thread it costs about
+ * 1.7 s for five minutes - which is the freeze the assistant showed on every apply and on Analyse.
+ */
+export async function offloadMeasureBalance(channels: Float32Array[], sr: number): Promise<Balance> {
+  const copies = channels.map((c) => c.slice())
+  return (await offload('measureBalance', [copies, sr], copies.map((c) => c.buffer))) as Balance
+}
+
+/** the balance, the bass width and the silence at the edges in one round trip (one copy instead of three) */
+export async function offloadMeasureSong(channels: Float32Array[], sr: number): Promise<{ song: Balance; width: number; edges: { start: number; end: number } }> {
+  const copies = channels.map((c) => c.slice())
+  return (await offload('measureSong', [copies, sr], copies.map((c) => c.buffer))) as { song: Balance; width: number; edges: { start: number; end: number } }
 }
 
 export function offloadMixTracks(parts: Array<{ l: Float32Array; r: Float32Array; gl: number; gr: number }>, len: number): Promise<[Float32Array, Float32Array]> {

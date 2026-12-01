@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { offloadMeasureBalance, offloadMeasureSong } from '../../audio/dsp/offload'
 import { offloadAnalyze } from '../../audio/dsp/offload'
 import i18n from '../../i18n'
 import { tr } from '../../i18n/tr'
 import { masterPlayer } from '../../audio/master/player'
-import { BANDS, PROFILES, bandLabel, bassWidth, measureBalance, profileLabel, silenceAtEdges, suggest, type Balance, type Suggestion } from '../../audio/master/assistant'
+import { BANDS, PROFILES, bandLabel, profileLabel, suggest, type Balance, type Suggestion } from '../../audio/master/assistant'
 import { analyze, type Analysis } from '../../audio/master/dsp'
 import type { Chain } from '../../audio/master/chain'
 import type { EditOp } from '../../audio/master/edit'
@@ -37,8 +38,15 @@ export function MasterAssistant({ buffer, after, before, chain, onApply, onEdit,
   // once something is applied, the bars show the master: its balance is measured each time "after" is new
   useEffect(() => {
     if (!applied || !after) { if (!applied) setBalAfter(null); return }
-    const t = setTimeout(() => setBalAfter(measureBalance([after.getChannelData(0), after.getChannelData(1)], after.sampleRate)), 50)
-    return () => clearTimeout(t)
+    let gone = false
+    const t = setTimeout(() => {
+      void (async () => {
+        // ~1.7 s of a whole-song measurement, which used to run right here on the interface thread on every apply
+        const b = await offloadMeasureBalance([after.getChannelData(0), after.getChannelData(1)], after.sampleRate)
+        if (!gone) setBalAfter(b)
+      })()
+    }, 50)
+    return () => { gone = true; clearTimeout(t) }
   }, [after, applied])
   const [genre, setGenre] = useState<string>(() => localStorage.getItem('ams-master-genre') ?? 'techno')
   const [refPath, setRefPath] = useState<string | null>(null)
@@ -57,14 +65,15 @@ export function MasterAssistant({ buffer, after, before, chain, onApply, onEdit,
       const src = onMaster && after ? after : buffer
       const ch = [src.getChannelData(0), src.getChannelData(1)]
       const a = src === buffer && before ? before : await offloadAnalyze(ch, src.sampleRate)
-      const song = measureBalance(ch, buffer.sampleRate)
+      const m = await offloadMeasureSong(ch, buffer.sampleRate)
+      const song = m.song
       let ref: Balance | null = null
       if (refPath) {
         setBusy('Measuring the reference…'); await later()
         const rb = await decodeRef(refPath)
-        ref = measureBalance([rb.getChannelData(0), rb.getChannelData(rb.numberOfChannels > 1 ? 1 : 0)], rb.sampleRate)
+        ref = await offloadMeasureBalance([rb.getChannelData(0), rb.getChannelData(rb.numberOfChannels > 1 ? 1 : 0)], rb.sampleRate)
       }
-      let sug = suggest(a, song, bassWidth(ch, src.sampleRate), profile, ref, silenceAtEdges(ch, src.sampleRate), lang)
+      let sug = suggest(a, song, m.width, profile, ref, m.edges, lang)
       if (src !== buffer) sug = sug.filter((x) => x.area !== 'edit' && x.area !== 'note' && x.id !== 'squashed')   // the master is limited: only tone and stereo
       setRound(src !== buffer ? 'master' : 'original')
       setApplied(null); setBalAfter(null)

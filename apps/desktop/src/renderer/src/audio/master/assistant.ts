@@ -233,6 +233,11 @@ export function suggest(a: Analysis, bal: Balance, width: number, profile: Profi
 }
 
 /** Seconds of near-silence at the start and the end. */
+/** The three whole-file measurements the assistant needs, in one call (the audio worker uses this). */
+export function measureSong(ch: Float32Array[], sr: number): { song: Balance; width: number; edges: { start: number; end: number } } {
+  return { song: measureBalance(ch, sr), width: bassWidth(ch, sr), edges: silenceAtEdges(ch, sr) }
+}
+
 export function silenceAtEdges(ch: Float32Array[], sr: number, thresholdDb = -60): { start: number; end: number } {
   const thr = Math.pow(10, thresholdDb / 20), n = ch[0].length
   const loud = (i: number): boolean => ch.some((x) => Math.abs(x[i]) > thr)

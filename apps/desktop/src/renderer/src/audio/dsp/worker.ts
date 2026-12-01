@@ -2,13 +2,14 @@
 // nothing of Electron, the stores or the audio graph can leak in here.
 import * as kernels from './kernels'
 import { analyze } from '../master/dsp'
+import { measureBalance, measureSong } from '../master/assistant'
 
 type Req = { id: number; kind: string; args: unknown[] }
 
 const ctx = self as unknown as Worker
 
 // the pure kernels plus the whole-file analysis, which is what actually froze the window
-const table = { ...kernels, analyze }
+const table = { ...kernels, analyze, measureBalance, measureSong }
 
 ctx.onmessage = (e: MessageEvent<Req>): void => {
   const { id, kind, args } = e.data
