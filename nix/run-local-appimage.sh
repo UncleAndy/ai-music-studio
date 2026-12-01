@@ -10,12 +10,20 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-appimage="${1:-$(ls -t "$repo"/dist/AIMusicStudio-*.AppImage 2>/dev/null | head -1 || true)}"
+
+# An .AppImage argument picks the image; every other argument is handed to the app, so flags such as --v=1 or
+# --ozone-platform=wayland can be tried without another wrapper. (Taking "$1" as the image made the first flag
+# look like a file name.)
+appimage=""
+app_args=()
+for a in "$@"; do
+  if [[ "$a" == *.AppImage ]]; then appimage="$a"; else app_args+=("$a"); fi
+done
+[[ -n "$appimage" ]] || appimage="$(ls -t "$repo"/dist/AIMusicStudio-*.AppImage 2>/dev/null | head -1 || true)"
 
 if [[ -z "${appimage}" || ! -f "$appimage" ]]; then
   echo "No AppImage given and none found in $repo/dist." >&2
-  echo "Build one first:  (cd apps/desktop && node ../../node_modules/electron-vite/bin/electron-vite.js build)" >&2
-  echo "                  node node_modules/electron-builder/cli.js --linux AppImage --publish never --projectDir apps/desktop" >&2
+  echo "Build one first:  (cd apps/desktop && pnpm build:linux)" >&2
   exit 1
 fi
 
@@ -24,5 +32,5 @@ echo "Wrapping $appimage"
 nix build --impure --out-link "$repo/result" \
   --expr "((builtins.getFlake \"$repo\").packages.x86_64-linux.ai-music-studio-appimage).override { localAppImage = $appimage; }"
 
-echo "Starting $repo/result/bin/ai-music-studio"
-exec "$repo/result/bin/ai-music-studio"
+echo "Starting $repo/result/bin/ai-music-studio ${app_args[*]:-}"
+exec "$repo/result/bin/ai-music-studio" ${app_args[@]+"${app_args[@]}"}
