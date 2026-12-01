@@ -843,8 +843,8 @@ export function CreateMusic(): React.ReactElement {
                     </Field>
 
                     <div style={{ ...label, borderTop: '1px solid var(--border-subtle)', paddingTop: 12 }}>{tr("Stage 1 · Language model")}</div>
-                    <Toggle name={tr("Let the model think")} help={hp("Let the model think")} checked={p.think} onChange={(v) => set('think', v)}
-                      hintText={tr("The language model plans the song first: metadata, lyrics when there are none, the structure.")} />
+                    <Toggle name={tr("Let the model think")} help={hp("Let the model think")} checked={p.think || fast} onChange={(v) => { if (!fast) set('think', v) }}
+                      hintText={fast ? tr("Always on with the fast models: the small language model plans the song first, without it the songs do not match the style.") : tr("The language model plans the song first: metadata, lyrics when there are none, the structure.")} />
                     <Toggle name={tr("Rewrite the style")} help={hp("Rewrite the style")} checked={p.rewriteStyle} onChange={(v) => set('rewriteStyle', v)}
                       hintText={tr("The model enriches the caption while it plans; off keeps your words.")} />
                     <SliderRow name={tr("Temperature")} help={hp("Temperature")} value={p.temperature} min={0} max={2} step={0.01} onChange={(v) => set('temperature', v)} />

@@ -2346,8 +2346,5 @@
  "Default": "默认",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "引擎安装在此处（每个占 1 至 3 GB）。已安装的引擎会留在旧文件夹中，更改后将不再被找到：请在新文件夹中重新安装。模型文件夹在 设置 → 模型 中设置。",
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "未安装快速 ACE-Step 引擎。请在 设置 → AI Engines → ACE-Step fast 中安装。",
- "ACE-Step fast: advanced": "ACE-Step fast：高级",
- "Extra switches": "附加参数",
- "Save and restart the engine": "保存并重启引擎",
- "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "规划步骤即 Create 中的“Let the model think”开关。允许的参数：--no-fa（不使用 flash attention，旧显卡上歌曲听起来不对时请尝试）、--clamp-fp16、--no-batch-cfg、--keep-loaded、--device 名称。"
+ "Always on with the fast models: the small language model plans the song first, without it the songs do not match the style.": "快速模型始终开启：小型语言模型先规划歌曲，否则歌曲与风格不符。"
 }

@@ -37,7 +37,7 @@ FAKE = textwrap.dedent('''\
             if u.path == "/health": return self._send(200, "application/json", b'{{"status":"ok"}}')
             if u.path == "/props":
                 return self._send(200, "application/json", json.dumps({{"models": {{
-                    "lm": ["acestep-5Hz-lm-1.7B-Q8_0.gguf"], "embedding": ["Qwen3-Embedding-0.6B-Q8_0.gguf"],
+                    "lm": ["acestep-5Hz-lm-0.6B-Q8_0.gguf"], "embedding": ["Qwen3-Embedding-0.6B-Q8_0.gguf"],
                     "dit": ["acestep-v15-xl-turbo-Q4_K_M.gguf"], "vae": ["vae-BF16.gguf"]}}}}).encode())
             if u.path == "/job":
                 j = jobs[q["id"][0]]
@@ -75,7 +75,7 @@ FAKE = textwrap.dedent('''\
 ''')
 
 
-def make_install(tmp_path, dit="acestep-v15-xl-turbo-Q4_K_M.gguf"):
+def make_install(tmp_path, dit="acestep-v15-xl-turbo-Q4_K_M.gguf", lm="acestep-5Hz-lm-0.6B-Q8_0.gguf"):
     d = tmp_path / "bin"
     m = tmp_path / "models"
     d.mkdir()
@@ -83,7 +83,7 @@ def make_install(tmp_path, dit="acestep-v15-xl-turbo-Q4_K_M.gguf"):
     exe = d / "ace-server"
     exe.write_text(FAKE.format(python=sys.executable))
     exe.chmod(exe.stat().st_mode | stat.S_IEXEC)
-    for n in (dit, "acestep-5Hz-lm-1.7B-Q8_0.gguf", "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"):
+    for n in (dit, lm, "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"):
         (m / n).write_bytes(b"x")
     return d, m
 
@@ -94,8 +94,8 @@ def test_file_picking():
              "acestep-5Hz-lm-1.7B-Q8_0.gguf", "Qwen3-Embedding-0.6B-Q8_0.gguf", "vae-BF16.gguf"]
     assert acecpp.pick_dit(names, "ace-step-cpp") == "acestep-v15-turbo-Q4_K_M.gguf"      # smallest first, not shift3
     assert acecpp.pick_dit(names, "ace-step-cpp-xl") == "acestep-v15-xl-turbo-Q4_K_M.gguf"
-    assert acecpp.pick_lm(names) == "acestep-5Hz-lm-1.7B-Q8_0.gguf"
-    assert acecpp.pick_lm(["acestep-5Hz-lm-4B-Q8_0.gguf", "acestep-5Hz-lm-0.6B-Q8_0.gguf"]) == "acestep-5Hz-lm-0.6B-Q8_0.gguf"
+    assert acecpp.pick_lm(names) == "acestep-5Hz-lm-0.6B-Q8_0.gguf"          # the small one first
+    assert acecpp.pick_lm(["acestep-5Hz-lm-4B-Q8_0.gguf", "acestep-5Hz-lm-1.7B-Q8_0.gguf"]) == "acestep-5Hz-lm-1.7B-Q8_0.gguf"
     assert acecpp.pick_dit(["acestep-v15-turbo-Q8_0.gguf"], "ace-step-cpp-xl") is None
     assert acecpp.pick_embedding(names).startswith("Qwen3")
     assert acecpp.pick_vae(names) == "vae-BF16.gguf"
@@ -204,7 +204,7 @@ def test_without_the_planning_step_only_the_music_model_runs(tmp_path, monkeypat
     monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
     monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
     monkeypatch.setenv("FAKE_LOG", str(log))
-    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    monkeypatch.setenv("AMS_ACECPP_LM", "0")
     out = tmp_path / "g.wav"
     acecpp.generate({"caption": "techno rave, acid", "instrumental": True, "seconds": 60, "seed": 3}, str(out),
                     engine="ace-step-cpp-xl", log=lambda *_: None)
@@ -216,17 +216,30 @@ def test_without_the_planning_step_only_the_music_model_runs(tmp_path, monkeypat
     assert out.read_bytes().endswith(b"fake-audio-3")
 
 
-def test_create_switch_let_the_model_think_turns_the_planning_step_on(tmp_path, monkeypatch):
+def test_the_planning_step_runs_by_default_with_the_small_language_model(tmp_path, monkeypatch):
     d, m = make_install(tmp_path)
     log = tmp_path / "calls4.jsonl"
     monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
     monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
     monkeypatch.setenv("FAKE_LOG", str(log))
     monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
-    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 2, "think": True}, str(tmp_path / "l.wav"),
-                    engine="ace-step-cpp-xl", log=lambda *_: None)
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 2}, str(tmp_path / "l.wav"), engine="ace-step-cpp-xl", log=lambda *_: None)
     assert [c[0] for c in calls(log)] == ["/lm", "/synth"]
-    assert calls(log)[1][1]["caption"] == "PLANNED techno"
+    assert calls(log)[0][1]["lm_model"] == "acestep-5Hz-lm-0.6B-Q8_0.gguf"
+    assert calls(log)[1][1]["caption"] == "PLANNED techno" and calls(log)[1][1]["audio_codes"] == "1,2,3"
+
+
+def test_with_only_a_bigger_language_model_the_step_is_skipped_with_a_note(tmp_path, monkeypatch):
+    d, m = make_install(tmp_path, lm="acestep-5Hz-lm-1.7B-Q8_0.gguf")
+    log = tmp_path / "calls5.jsonl"
+    monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
+    monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
+    monkeypatch.setenv("FAKE_LOG", str(log))
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
+    warnings = []
+    acecpp.generate({"caption": "techno", "seconds": 30, "seed": 2}, str(tmp_path / "m.wav"), engine="ace-step-cpp-xl",
+                    log=lambda *_: None, on_warning=warnings.append)
+    assert [c[0] for c in calls(log)] == ["/synth"] and any("0.6B" in w for w in warnings)
 
 
 def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, monkeypatch):
@@ -234,7 +247,7 @@ def test_a_planning_step_without_codes_falls_back_to_the_typed_prompt(tmp_path, 
     log = tmp_path / "calls2.jsonl"
     monkeypatch.setenv("AMS_ACECPP_DIR", str(d))
     monkeypatch.setenv("AMS_ACECPP_MODELS", str(m))
-    monkeypatch.setenv("AMS_ACECPP_LM", "1")
+    monkeypatch.delenv("AMS_ACECPP_LM", raising=False)
     monkeypatch.setenv("FAKE_LM_EMPTY", "1")
     monkeypatch.setenv("FAKE_LOG", str(log))
     warnings = []

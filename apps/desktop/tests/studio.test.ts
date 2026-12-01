@@ -854,11 +854,11 @@ check('plugins: null and nameless entries are left out', cleanPlugins([null, { i
     'acestep-5Hz-lm-4B-Q8_0.gguf', 'acestep-v15-turbo-Q4_K_M.gguf', 'acestep-v15-turbo-Q8_0.gguf', 'acestep-v15-turbo-shift3-Q4_K_M.gguf',
     'acestep-v15-xl-turbo-Q4_K_M.gguf', 'acestep-v15-xl-turbo-Q8_0.gguf', 'acestep-v15-xl-sft-Q4_K_M.gguf']
   const plan = planModels(repo)
-  check('fast ACE-Step: the plan takes VAE, encoder, the 1.7B language model, XL turbo and turbo in 4 bit',
-    plan.files.join(',') === 'vae-BF16.gguf,Qwen3-Embedding-0.6B-Q8_0.gguf,acestep-5Hz-lm-1.7B-Q8_0.gguf,acestep-v15-xl-turbo-Q4_K_M.gguf,acestep-v15-turbo-Q4_K_M.gguf' && plan.missing.length === 0)
+  check('fast ACE-Step: the plan takes VAE, encoder, the small 0.6B language model, XL turbo and turbo in 4 bit',
+    plan.files.join(',') === 'vae-BF16.gguf,Qwen3-Embedding-0.6B-Q8_0.gguf,acestep-5Hz-lm-0.6B-Q8_0.gguf,acestep-v15-xl-turbo-Q4_K_M.gguf,acestep-v15-turbo-Q4_K_M.gguf' && plan.missing.length === 0)
   check('fast ACE-Step: no SFT model and no shift variant in the plan', plan.files.every((f) => !/sft|shift/i.test(f)))
-  check('fast ACE-Step: without the 1.7B model the 0.6B one is used',
-    planModels(repo.filter((f) => !/1\.7B/.test(f))).files.includes('acestep-5Hz-lm-0.6B-Q8_0.gguf'))
+  check('fast ACE-Step: without the 0.6B model the 1.7B one is used',
+    planModels(repo.filter((f) => !/0\.6B-Q8_0\.gguf$/.test(f) || /Embedding/.test(f))).files.includes('acestep-5Hz-lm-1.7B-Q8_0.gguf'))
   check('fast ACE-Step: a missing XL file is a note, a missing VAE stops the install',
     planModels(repo.filter((f) => !/xl-turbo/.test(f))).missing.length === 0 && planModels(repo.filter((f) => !/xl-turbo/.test(f))).notes.length === 1 &&
     planModels(repo.filter((f) => !/^vae/.test(f))).missing.includes('VAE'))

@@ -16,14 +16,14 @@ function find(listing: string[], re: RegExp): string | undefined {
   return listing.find((f) => re.test(f))
 }
 
-/** From the file list of the repository: VAE, text encoder, a language model and the two turbo DiT models in 4 bit. */
+/** From the file list of the repository: VAE, text encoder, the small (0.6B) language model and the two turbo DiT models in 4 bit. */
 export function planModels(listing: string[]): ModelPlan {
   const files: string[] = []
   const missing: string[] = []
   const notes: string[] = []
   const vae = find(listing, /^vae-BF16\.gguf$/i)
   const emb = find(listing, /^Qwen3-Embedding-0\.6B-Q8_0\.gguf$/i)
-  const lm = find(listing, /^acestep-5Hz-lm-1\.7B-Q8_0\.gguf$/i) ?? find(listing, /^acestep-5Hz-lm-0\.6B-Q8_0\.gguf$/i)
+  const lm = find(listing, /^acestep-5Hz-lm-0\.6B-Q8_0\.gguf$/i) ?? find(listing, /^acestep-5Hz-lm-1\.7B-Q8_0\.gguf$/i)
   const turbo = find(listing, /^acestep-v15-turbo-Q4_K_M\.gguf$/i)
   const xl = find(listing, /^acestep-v15-xl-turbo-Q4_K_M\.gguf$/i)
   if (vae) files.push(vae); else missing.push('VAE')

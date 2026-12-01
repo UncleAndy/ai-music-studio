@@ -33,7 +33,7 @@ VARIANTS = {
 CPP_ENGINES = tuple(VARIANTS)
 
 QUANT_ORDER = ["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0", "BF16"]   # smaller first: what the app installs is what is used
-LM_ORDER = ["1.7B", "0.6B", "4B"]
+LM_ORDER = ["0.6B", "1.7B", "4B"]     # the small one first: the 1.7B wrote nonsense on an older Radeon, the 0.6B is what ACE-Step Studio uses
 
 
 ALLOWED_SWITCHES = {"--no-fa": 0, "--clamp-fp16": 0, "--no-batch-cfg": 0, "--keep-loaded": 0, "--device": 1}
@@ -389,10 +389,14 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         adapters_dir, adapter = os.path.dirname(song["lora_path"]), os.path.basename(song["lora_path"])
         scale = float(song.get("lora_scale", 1.0))
     stage = on_stage or (lambda *_: None)
-    # The planning step (the language model writes lyrics, structure and audio codes) is Create's switch "Let the model
-    # think", off by default: it took more than a minute on an older Radeon and wrote nonsense there, while the music
-    # model alone makes the song from the style and the lyrics typed in Create in a fraction of the time.
-    use_lm = bool(song.get("think")) or os.environ.get("AMS_ACECPP_LM", "") == "1"
+    # The planning step (the language model writes lyrics, structure and audio codes) always runs with the small 0.6B
+    # language model: without the audio codes the music model makes blurry songs that miss the style (an XL song asked
+    # for techno sounded like a ballad). The 1.7B model wrote nonsense on an older Radeon, so the step is skipped (with a
+    # note) when only a bigger model is installed. AMS_ACECPP_LM=0 switches it off.
+    use_lm = bool(lm and "0.6b" in lm.lower()) and os.environ.get("AMS_ACECPP_LM", "") != "0"
+    if not use_lm and os.environ.get("AMS_ACECPP_LM", "") != "0" and on_warning:
+        on_warning("The planning step needs the small language model (0.6B): open Settings → AI Engines, tick ACE-Step fast "
+                   "and press Install selected once more. The song was made without it and may sound less like your style.")
     state: dict = {"srv": None, "lm": "", "dit": "", "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:

@@ -2363,8 +2363,5 @@
  "Default": "По умолчанию",
  "Where the engines are installed (each takes 1 to 3 GB). Already installed engines stay in their old folder and are not found there any more after you change it: install them again in the new one. The models folder is set in Settings → Models.": "Сюда устанавливаются движки (каждый занимает от 1 до 3 ГБ). Уже установленные движки остаются в старой папке и после смены больше не находятся: установите их заново в новой. Папка моделей задаётся в Настройки → Модели.",
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Быстрый движок ACE-Step не установлен. Установите его в Настройки → AI Engines → ACE-Step fast.",
- "ACE-Step fast: advanced": "ACE-Step fast: расширенные",
- "Extra switches": "Доп. параметры",
- "Save and restart the engine": "Сохранить и перезапустить движок",
- "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Этап планирования — это переключатель «Let the model think» в Create. Разрешённые параметры: --no-fa (без flash attention, попробуйте, если песни звучат неправильно на старой карте), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device ИМЯ."
+ "Always on with the fast models: the small language model plans the song first, without it the songs do not match the style.": "Всегда включено для быстрых моделей: сначала маленькая языковая модель планирует песню, без этого песни не соответствуют стилю."
 }
