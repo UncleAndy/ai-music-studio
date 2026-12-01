@@ -3,6 +3,14 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.26
+
+### New
+
+- **Mastering: new look and a 12-band equalizer.** The equalizer is now a **12-band graphic equalizer**: twelve vertical faders from 30 Hz to 18 kHz, each with a light ladder that is **green near zero, yellow further out and red at the maximum**. Above the faders the **curve can be shaped with the mouse** (drag a point or any place on the line; the faders follow and the other way round, Shift moves a single band, a double-click resets a band), over the live spectrum of the song. Starting curves: Flat, Warm, Bright, Techno, Vocal. The mastering assistant and the album tone matching work on the new equalizer as well. Songs and presets made with the older 7-filter equalizer open as before.
+- **Compressor, multiband compressor and Master as hardware units.** Big **backlit knobs** with a scale and a glowing ring, a plain-language hint under every knob, rack ears and, in the middle, the **analog needle display** that swings with the gain reduction. The compressor has the starting points Glue / Punch / Gentle / Loud. The multiband compressor shows its three bands in their own colours with a light for the reduction and the two split frequencies as handles you drag. The **Master** unit holds Louder, Ceiling and Release of the limiter, a level display (short-term loudness, true peak, limiter reduction) and the loudness goal with *Reach … LUFS*. The colours follow the look you have chosen for the app.
+- The chain is shown as the equalizer on top and **tiles** for the other modules: a click on a tile opens that module's unit.
+
 ## 1.0.25
 
 ### Changed

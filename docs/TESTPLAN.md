@@ -1302,3 +1302,20 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 95.3 | Create: *techno, acid, 303 bassline, driving four on the floor kick, hypnotic, dark club, 132 bpm, instrumental*, Instrumental an, 60 s, XL Turbo, fast | Im Fortschritt erst „planning the song“, dann „making the music“; im Log eine sinnvolle `caption:`-Zeile (kein Kauderwelsch); der Song klingt nach Techno mit Acid | | | 1.0.25 |
 | 95.4 | Dasselbe mit **Turbo, fast** | Klingt ebenfalls nach dem Stil (nicht „nach nichts“) | | | 1.0.25 |
 | 95.5 | *Let the model think* bei einem schnellen Modell ansehen | Steht auf „an“ und lässt sich nicht ausschalten; bei anderen Modellen wie vorher | | | 1.0.25 |
+
+## 96. Version 1.0.26: Mastering, 12-Band-EQ und Hardware-Module
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 96.1 | **Mastering**, einen Song öffnen (oder *Example song*) | Oben steht der **Equalizer (12 bands)** als große Frontplatte, darunter Kacheln für Compressor, Multiband, Stereo, Master; Compressor ist geöffnet | | | 1.0.26 |
+| 96.2 | EQ: einen Fader nach oben ziehen (bis +11) | Die Leuchtleiter wird grün, ab etwa +5 gelb, am Maximum rot; die Kurve darüber folgt sofort; beim Abspielen hört man die Änderung | | | 1.0.26 |
+| 96.3 | Auf der Kurve einen Punkt oder eine Stelle der Linie ziehen | Der Punkt folgt der Maus, die Nachbarn ein Stück mit (Umschalt: nur ein Band); die Fader folgen; Doppelklick setzt das Band auf 0 | | | 1.0.26 |
+| 96.4 | Voreinstellungen **Flat / Warm / Bright / Techno / Vocal**, **Output** und **Width (Q)** | Die Kurve ändert sich passend; Output ändert die Gesamtlautstärke des EQ | | | 1.0.26 |
+| 96.5 | **Before / After** umschalten | In „Before“ zeigt der EQ die Nulllinie und alle Regler ihre Ausgangswerte (nur lesbar); „After“ zeigt die Einstellungen, bewegte Regler sind markiert | | | 1.0.26 |
+| 96.6 | Kachel **Compressor (glue)** öffnen, Song abspielen | Beleuchtete Drehregler; das Zeigerinstrument in der Mitte schlägt mit der Absenkung aus; Glue / Punch / Gentle / Loud setzen passende Werte | | | 1.0.26 |
+| 96.7 | **Multiband compressor** einschalten und öffnen | Drei Bänder in eigenen Farben mit Lichtleiste; Zeiger zeigt die größte Absenkung; die zwei weißen Griffe verschieben die Trennfrequenzen | | | 1.0.26 |
+| 96.8 | Kachel **Master · loudness** öffnen, Ziel wählen, **REACH … LUFS** | Louder, Ceiling, Release lassen sich drehen; die Pegelanzeige läuft beim Abspielen; „Reach“ stellt Louder so ein, dass das Ziel erreicht wird | | | 1.0.26 |
+| 96.9 | **Analyse & Vorschläge** des Assistenten anwenden | Die Tonvorschläge (Bass, Präsenz, Höhen) verändern die Fader des 12-Band-EQ in die passende Richtung | | | 1.0.26 |
+| 96.10 | Ein **altes Projekt** oder eine eigene Voreinstellung mit dem früheren 7-Filter-EQ öffnen | Es öffnet sich wie vorher (Equalizer 7 filters), nichts ist verloren | | | 1.0.26 |
+| 96.11 | Export als WAV | Der Export klingt wie die Wiedergabe (auch mit dem 12-Band-EQ) | | | 1.0.26 |
+| 96.12 | Auf Deutsch stellen | Titel, Voreinstellungen und Hinweise unter den Reglern sind übersetzt | | | 1.0.26 |

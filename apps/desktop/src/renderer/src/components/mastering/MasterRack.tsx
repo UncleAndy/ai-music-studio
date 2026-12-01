@@ -7,18 +7,23 @@ import React, { useState } from 'react'
 import { SLOT_LABEL, TARGETS, defaultChain, slotDefaults, type BandParams, type Chain, type Slot, type SlotType } from '../../audio/master/chain'
 import { useMasteringStore } from '../../stores/mastering.store'
 import { EqCurve } from './EqCurve'
+import { CompPlate } from './hw/CompPlate'
+import { GeqPanel } from './hw/GeqPanel'
+import { MasterPlate } from './hw/MasterPlate'
+import { MultibandPlate } from './hw/MultibandPlate'
+import { RackView } from './hw/rackView'
 import { tr, trf } from '../../i18n/tr'
 
 // The processing chain: slots that can be switched off, moved and removed, each with its controls; the limiter with
 // the "Louder" control and the loudness target at the end; presets.
 
 const card: React.CSSProperties = { background: 'var(--bg-tertiary)', borderRadius: 8, padding: 10 }
+const tile: React.CSSProperties = { background: 'var(--bg-tertiary)', border: '1px solid var(--border-subtle)', boxSizing: 'border-box', borderRadius: 8, padding: '9px 11px', cursor: 'pointer' }
+const tileOn: React.CSSProperties = { border: '1px solid var(--accent)', boxShadow: '0 0 0 1px var(--accent)' }
 const small: React.CSSProperties = { fontSize: 10, padding: '1px 7px' }
 const grp: React.CSSProperties = { display: 'flex', flexWrap: 'wrap', gap: 2, padding: 6, borderRadius: 6, background: 'rgba(255,255,255,0.03)' }
 
-// "Before" (the original) shows every control at its starting value, read-only; "After" shows the settings and
-// marks each control that was moved (purple name, dot)
-export const RackView = React.createContext<'before' | 'after'>('after')
+export { RackView }
 
 const KA0 = -135, KA1 = 135                       // the knob turns from -135° to +135°
 const polar = (r: number, deg: number): [number, number] => {
@@ -224,6 +229,7 @@ function SlotBody({ slot, set }: { slot: Slot; set: (s: Slot) => void }): React.
     )
   }
   if (slot.type === 'vst') return <VstSlotBody slot={slot} />
+  if (slot.type === 'geq') return <></>             // has its own panel (GeqPanel)
   const p = slot.p
   const u = (k: keyof typeof p, v: number): void => set({ ...slot, p: { ...p, [k]: v } })
   return (
@@ -241,17 +247,20 @@ const BUILT_IN: Record<string, () => Chain> = {
   'Gentle streaming': () => {
     const c = defaultChain()
     return { ...c, slots: c.slots.map((s) => (s.type === 'comp' ? { ...s, p: { ...s.p, thresholdDb: -16, ratio: 1.8, attackMs: 30, releaseMs: 250, makeupDb: 1 } }
+      : s.type === 'geq' ? { ...s, p: { ...s.p, g: s.p.g.map((v, i) => (i === 0 ? -3 : i === 9 ? 1 : i === 10 ? 1 : v)) } }
       : s.type === 'eq' ? { ...s, p: { ...s.p, lowCut: 25, highG: 1 } } : s)) as Slot[], louderDb: 4 }
   },
   'Loud club': () => {
     const c = defaultChain()
     return { ...c, slots: c.slots.map((s) => (s.type === 'multiband' ? { ...s, on: true, p: { ...s.p, bands: s.p.bands.map((b) => ({ ...b, thresholdDb: -22, ratio: 3 })) as typeof s.p.bands } }
       : s.type === 'comp' ? { ...s, p: { ...s.p, thresholdDb: -20, ratio: 3, attackMs: 10, makeupDb: 2 } }
+      : s.type === 'geq' ? { ...s, p: { ...s.p, g: s.p.g.map((v, i) => (i === 0 ? -4 : i === 1 ? 2 : i === 2 ? 1 : i === 8 ? 1 : v)) } }
       : s.type === 'eq' ? { ...s, p: { ...s.p, lowCut: 30, lowG: 1.5 } } : s)) as Slot[], limiter: { on: true, ceilingDb: -0.3, releaseMs: 60 }, louderDb: 9 }
   },
   'Voice / podcast': () => {
     const c = defaultChain()
-    return { ...c, slots: c.slots.map((s) => (s.type === 'eq' ? { ...s, p: { ...s.p, lowCut: 80, p3F: 3500, p3G: 2 } }
+    return { ...c, slots: c.slots.map((s) => (s.type === 'geq' ? { ...s, p: { ...s.p, g: s.p.g.map((v, i) => (i === 0 ? -10 : i === 1 ? -6 : i === 7 ? 2 : v)) } }
+      : s.type === 'eq' ? { ...s, p: { ...s.p, lowCut: 80, p3F: 3500, p3G: 2 } }
       : s.type === 'comp' ? { ...s, p: { ...s.p, thresholdDb: -24, ratio: 3, makeupDb: 4 } }
       : s.type === 'stereo' ? { ...s, p: { ...s.p, width: 0.8 } } : s)) as Slot[], louderDb: 3 }
   },
@@ -263,7 +272,7 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
   view?: 'before' | 'after'
 }): React.ReactElement {
   const before = view === 'before'
-  const [open, setOpen] = useState<Record<string, boolean>>({})
+  const [sel, setSel] = useState<string>('')
   const [presetName, setPresetName] = useState('')
   const presets = useMasteringStore((s) => s.presets)
   const savePreset = useMasteringStore((s) => s.savePreset)
@@ -278,7 +287,7 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
   const add = (type: SlotType): void => {
     const id = `${type}${Date.now().toString(36)}`
     onChange({ ...chain, slots: [...chain.slots, slotDefaults(type, id)] })
-    setOpen((o) => ({ ...o, [id]: true }))
+    setSel(id)
   }
   const plugins = usePluginsStore((st) => st.plugins.filter((p) => !isInstrumentLike(p) && !st.off.includes(p.id)))
   const pluginsLoaded = usePluginsStore((st) => st.loaded)
@@ -289,9 +298,37 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
     const id = `vst${Date.now().toString(36)}`
     const vst: VstRef = { pluginId: p.id, name: p.name, vendor: p.vendor, format: p.format, xml: p.xml, arch: p.arch }
     onChange({ ...chain, slots: [...chain.slots, { id, type: 'vst', on: true, p: { vst } }] })
-    setOpen((o) => ({ ...o, [id]: true }))
+    setSel(id)
   }
   const t = TARGETS.find((x) => x.id === target) ?? TARGETS[0]
+  const hero = chain.slots.findIndex((x) => x.type === 'geq' || x.type === 'eq')       // the equalizer is always open
+  const firstOther = chain.slots.findIndex((x, i) => i !== hero)
+  const selId = sel === 'master' || chain.slots.some((x, i) => i !== hero && x.id === sel) ? sel : (firstOther >= 0 ? chain.slots[firstOther].id : 'master')
+  const selIdx = chain.slots.findIndex((x) => x.id === selId)
+  const summary = (s: Slot): string => {
+    switch (s.type) {
+      case 'comp': return `${s.p.thresholdDb} dB · ${s.p.ratio}:1`
+      case 'multiband': return `${Math.round(s.p.xo1)} / ${Math.round(s.p.xo2)} Hz`
+      case 'stereo': return `${tr('width')} ${Math.round(s.p.width * 100)} %${s.p.monoBelow ? ` · ${tr('mono below')} ${Math.round(s.p.monoBelow)} Hz` : ''}`
+      case 'dyneq': return `${Math.round(s.p.freq)} Hz`
+      case 'saturation': return `${tr('drive')} ${s.p.driveDb} dB`
+      case 'vst': return s.p.vst?.vendor ?? ''
+      default: return ''
+    }
+  }
+  // power, earlier / later in the chain, reset and remove of one module
+  const menuOf = (i: number): React.ReactElement => {
+    const s = chain.slots[i]
+    return (
+      <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+        <button className="hw-btn" disabled={before} style={{ padding: '3px 9px', color: s.on && !before ? '#22c55e' : undefined }} title={s.on ? tr('On: click to bypass') : tr('Bypassed: click to switch on')} onClick={() => setSlot(i, { ...s, on: !s.on } as Slot)}>⏻</button>
+        <button className="hw-btn" style={{ padding: '3px 9px' }} disabled={i === 0} title={tr('Earlier in the chain')} onClick={() => move(i, -1)}>↑</button>
+        <button className="hw-btn" style={{ padding: '3px 9px' }} disabled={i === chain.slots.length - 1} title={tr('Later in the chain')} onClick={() => move(i, 1)}>↓</button>
+        {s.type !== 'vst' && <button className="hw-btn" style={{ padding: '3px 9px' }} title={tr('Reset')} onClick={() => setSlot(i, { ...slotDefaults(s.type, s.id), on: s.on } as Slot)}>↺</button>}
+        <button className="hw-btn" style={{ padding: '3px 9px' }} title={tr('Remove')} onClick={() => onChange({ ...chain, slots: chain.slots.filter((_, j) => j !== i) })}>×</button>
+      </span>
+    )
+  }
 
   return (
     <RackView.Provider value={view}>
@@ -330,47 +367,54 @@ export function MasterRack({ chain, onChange, target, onTarget, onReachTarget, r
         </select>
       </div>
 
-      {chain.slots.map((s, i) => (
-        <div key={s.id} style={{ ...card, opacity: s.on && !before ? 1 : 0.6 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button className="btn btn-ghost" disabled={before} style={{ ...small, color: s.on && !before ? 'var(--green)' : 'var(--text-muted)' }} title={s.on ? tr('On: click to bypass') : tr('Bypassed: click to switch on')}
-              onClick={() => setSlot(i, { ...s, on: !s.on } as Slot)}>⏻</button>
-            <span style={{ fontSize: 12, fontWeight: 600, cursor: 'pointer', flex: 1 }} onClick={() => setOpen((o) => ({ ...o, [s.id]: !o[s.id] }))}>
-              {open[s.id] ? '▾' : '▸'} {i + 1}. {s.type === 'vst' ? s.p.vst?.name ?? tr('VST plugin') : tr(SLOT_LABEL[s.type])}
-            </span>
-            <button className="btn btn-ghost" style={small} disabled={i === 0} title={tr('Earlier in the chain')} onClick={() => move(i, -1)}>↑</button>
-            <button className="btn btn-ghost" style={small} disabled={i === chain.slots.length - 1} title={tr('Later in the chain')} onClick={() => move(i, 1)}>↓</button>
-            {s.type !== 'vst' && <button className="btn btn-ghost" style={small} title={tr('Reset')} onClick={() => setSlot(i, { ...slotDefaults(s.type, s.id), on: s.on } as Slot)}>↺</button>}
-            <button className="btn btn-ghost" style={small} title={tr('Remove')} onClick={() => onChange({ ...chain, slots: chain.slots.filter((_, j) => j !== i) })}>×</button>
+      {/* the equalizer: always open, the biggest part of the page */}
+      {hero >= 0 && (() => {
+        const s = chain.slots[hero]
+        if (s.type === 'geq') return <GeqPanel slot={s} set={(n) => setSlot(hero, n)} chips={menuOf(hero)} />
+        return (
+          <div style={card}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}><b style={{ fontSize: 12, flex: 1 }}>{tr(SLOT_LABEL[s.type])}</b>{menuOf(hero)}</div>
+            <SlotBody slot={s} set={(n) => setSlot(hero, n)} />
           </div>
-          {open[s.id] && <div style={{ marginTop: 8 }}><SlotBody slot={s} set={(n) => setSlot(i, n)} /></div>}
-        </div>
-      ))}
+        )
+      })()}
 
-      <div style={{ ...card, border: '1px solid var(--accent-dim)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 6 }}>
-          <button className="btn btn-ghost" disabled={before} style={{ ...small, color: chain.limiter.on && !before ? 'var(--green)' : 'var(--text-muted)' }}
-            onClick={() => onChange({ ...chain, limiter: { ...chain.limiter, on: !chain.limiter.on } })}>⏻</button>
-          <span style={{ fontSize: 12, fontWeight: 600, flex: 1 }}>{tr('Loudness: limiter / maximizer (true peak, 4x oversampled)')}</span>
-        </div>
-        <div style={knobs}>
-        <Knob name={tr('Louder')} refv={0} value={chain.louderDb} min={-12} max={24} step={0.1} unit="dB" onChange={(v) => onChange({ ...chain, louderDb: v })}
-          title={tr('Drives the song into the limiter: louder, without going over the ceiling')} />
-        <Knob name={tr('Ceiling')} refv={-1} value={chain.limiter.ceilingDb} min={-3} max={0} step={0.1} unit="dBTP" onChange={(v) => onChange({ ...chain, limiter: { ...chain.limiter, ceilingDb: v } })}
-          title={tr('The highest peak allowed (true peak). −1 dBTP is safe for MP3 and AAC.')} />
-        <Knob name={tr('Release')} refv={120} value={chain.limiter.releaseMs} min={10} max={500} step={5} unit="ms" onChange={(v) => onChange({ ...chain, limiter: { ...chain.limiter, releaseMs: v } })} />
-        </div>
-        <div style={{ display: 'flex', gap: 6, alignItems: 'center', marginTop: 8, flexWrap: 'wrap' }}>
-          <span style={{ fontSize: 11, color: 'var(--text-secondary)' }}>{tr('Target')}</span>
-          <select value={target} onChange={(e) => onTarget(e.target.value)} style={{ fontSize: 11 }}>
-            {TARGETS.map((x) => <option key={x.id} value={x.id}>{tr(x.label)}</option>)}
-          </select>
-          <button className="btn btn-primary" style={{ fontSize: 11 }} disabled={reaching} onClick={onReachTarget}
-            title={trf('Sets "Louder" (and the ceiling to {c} dBTP) so the song reaches {l} LUFS', { c: t.ceiling, l: t.lufs })}>
-            {reaching ? tr('Measuring…') : trf('Reach {l} LUFS', { l: t.lufs })}
-          </button>
+      {/* the other modules as tiles: a click opens the module below */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', gap: 8 }}>
+        {chain.slots.map((s, i) => i === hero ? null : (
+          <div key={s.id} onClick={() => setSel(s.id)} style={{ ...tile, ...(selId === s.id ? tileOn : null), opacity: s.on && !before ? 1 : 0.6 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+              <span className={`hw-led${s.on && !before ? ' on' : ''}`} style={{ margin: 0, cursor: 'pointer' }} title={s.on ? tr('On: click to bypass') : tr('Bypassed: click to switch on')}
+                onClick={(e) => { e.stopPropagation(); if (!before) setSlot(i, { ...s, on: !s.on } as Slot) }} />
+              <b style={{ fontSize: 12 }}>{i + 1}. {s.type === 'vst' ? s.p.vst?.name ?? tr('VST plugin') : tr(SLOT_LABEL[s.type])}</b>
+            </div>
+            <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{summary(s)}</div>
+          </div>
+        ))}
+        <div onClick={() => setSel('master')} style={{ ...tile, ...(selId === 'master' ? tileOn : null), opacity: chain.limiter.on && !before ? 1 : 0.6 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <span className={`hw-led${chain.limiter.on && !before ? ' on' : ''}`} style={{ margin: 0, cursor: 'pointer' }}
+              onClick={(e) => { e.stopPropagation(); if (!before) onChange({ ...chain, limiter: { ...chain.limiter, on: !chain.limiter.on } }) }} />
+            <b style={{ fontSize: 12 }}>{tr('Master · loudness')}</b>
+          </div>
+          <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 3 }}>{chain.louderDb >= 0 ? '+' : ''}{chain.louderDb.toFixed(1)} dB · {chain.limiter.ceilingDb.toFixed(1)} dBTP · {t.lufs} LUFS</div>
         </div>
       </div>
+
+      {/* the open module */}
+      {selId === 'master' ? (
+        <MasterPlate chain={chain} onChange={onChange} target={target} onTarget={onTarget} onReachTarget={onReachTarget} reaching={reaching} />
+      ) : selIdx >= 0 && (() => {
+        const s = chain.slots[selIdx]
+        if (s.type === 'comp') return <CompPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} />
+        if (s.type === 'multiband') return <MultibandPlate slot={s} set={(n) => setSlot(selIdx, n)} menu={menuOf(selIdx)} />
+        return (
+          <div style={card}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 6, marginBottom: 8 }}><b style={{ fontSize: 12, flex: 1 }}>{selIdx + 1}. {s.type === 'vst' ? s.p.vst?.name ?? tr('VST plugin') : tr(SLOT_LABEL[s.type])}</b>{menuOf(selIdx)}</div>
+            <SlotBody slot={s} set={(n) => setSlot(selIdx, n)} />
+          </div>
+        )
+      })()}
     </div>
     </RackView.Provider>
   )

@@ -5,7 +5,7 @@ import { loadWorklets } from './worklets'
 import { makeVstInsert, prepareMasterVst, prepareVstOfflineList, pumpOffline, releaseVstOffline, vstDelaySeconds } from '../vst/host'
 import type { InsertFx, VstRef } from '../../types'
 
-export type SlotType = 'eq' | 'comp' | 'multiband' | 'stereo' | 'dyneq' | 'saturation' | 'vst'
+export type SlotType = 'geq' | 'eq' | 'comp' | 'multiband' | 'stereo' | 'dyneq' | 'saturation' | 'vst'
 
 export interface EqParams {
   lowCut: number                                   // Hz, 0 = off
@@ -16,6 +16,10 @@ export interface EqParams {
   highF: number; highG: number                     // high shelf
   highCut: number                                  // Hz, 0 = off
 }
+/** The 12-band equalizer: twelve bell filters at fixed frequencies, one fader (gain in dB) each. */
+export const GEQ_FREQS = [30, 60, 120, 250, 500, 1000, 2000, 3500, 6000, 10000, 14000, 18000]
+export interface GeqParams { g: number[]; q: number; outDb: number }
+export const GEQ_RANGE = 12                       // every fader goes from -12 to +12 dB
 export interface CompParams { thresholdDb: number; ratio: number; attackMs: number; releaseMs: number; kneeDb: number; makeupDb: number }
 export interface BandParams { thresholdDb: number; ratio: number; attackMs: number; releaseMs: number; levelDb: number }
 export interface MultibandParams { xo1: number; xo2: number; bands: [BandParams, BandParams, BandParams] }
@@ -24,6 +28,7 @@ export interface DynEqParams { freq: number; q: number; thresholdDb: number; rat
 export interface SaturationParams { driveDb: number; mix: number; exciteFreq: number; excite: number; outDb: number }
 
 export type Slot =
+  | { id: string; type: 'geq'; on: boolean; p: GeqParams }
   | { id: string; type: 'eq'; on: boolean; p: EqParams }
   | { id: string; type: 'comp'; on: boolean; p: CompParams }
   | { id: string; type: 'multiband'; on: boolean; p: MultibandParams }
@@ -39,12 +44,13 @@ export interface Chain {
 }
 
 export const SLOT_LABEL: Record<SlotType, string> = {
-  eq: 'Equalizer', comp: 'Compressor (glue)', multiband: 'Multiband compressor', stereo: 'Stereo / mono bass',
+  geq: 'Equalizer (12 bands)', eq: 'Equalizer (7 filters)', comp: 'Compressor (glue)', multiband: 'Multiband compressor', stereo: 'Stereo / mono bass',
   dyneq: 'Dynamic EQ', saturation: 'Saturation / exciter', vst: 'VST plugin',
 }
 
 export function slotDefaults(type: SlotType, id: string): Slot {
   switch (type) {
+    case 'geq': return { id, type, on: true, p: { g: GEQ_FREQS.map(() => 0), q: 1.6, outDb: 0 } }
     case 'eq': return { id, type, on: true, p: { lowCut: 0, lowF: 100, lowG: 0, p1F: 250, p1G: 0, p1Q: 1, p2F: 1000, p2G: 0, p2Q: 1, p3F: 4000, p3G: 0, p3Q: 1, highF: 10000, highG: 0, highCut: 0 } }
     case 'comp': return { id, type, on: true, p: { thresholdDb: -18, ratio: 2, attackMs: 30, releaseMs: 200, kneeDb: 6, makeupDb: 0 } }
     case 'multiband': {
@@ -60,7 +66,7 @@ export function slotDefaults(type: SlotType, id: string): Slot {
 
 export function defaultChain(): Chain {
   return {
-    slots: [slotDefaults('eq', 'eq1'), slotDefaults('comp', 'comp1'), slotDefaults('multiband', 'mb1'), slotDefaults('stereo', 'st1')]
+    slots: [slotDefaults('geq', 'eq1'), slotDefaults('comp', 'comp1'), slotDefaults('multiband', 'mb1'), slotDefaults('stereo', 'st1')]
       .map((s) => (s.type === 'multiband' ? { ...s, on: false } : s)) as Slot[],
     limiter: { on: true, ceilingDb: -1, releaseMs: 120 },
     louderDb: 0,
@@ -123,7 +129,19 @@ export async function buildChain(ctx: BaseAudioContext, chain: Chain): Promise<C
     const setOn = (on: boolean, live = false): void => { glide(wet.gain, on ? 1 : 0, live); glide(dry.gain, on ? 0 : 1, live) }
     setOn(slot.on)
     let head: AudioNode = inG, tail: AudioNode = inG
-    if (slot.type === 'eq') {
+    if (slot.type === 'geq') {
+      const f = GEQ_FREQS.map(() => { const b = ctx.createBiquadFilter(); b.type = 'peaking'; nodes.push(b); return b })
+      const outG = ctx.createGain(); nodes.push(outG)
+      for (let i = 0; i < f.length - 1; i++) f[i].connect(f[i + 1])
+      f[f.length - 1].connect(outG)
+      head = f[0]; tail = outG
+      const set = (p: GeqParams, live = false): void => {
+        f.forEach((b, i) => { glide(b.frequency, GEQ_FREQS[i], live); glide(b.Q, p.q, live); glide(b.gain, Math.max(-GEQ_RANGE, Math.min(GEQ_RANGE, p.g[i] ?? 0)), live) })
+        glide(outG.gain, Math.pow(10, (p.outDb ?? 0) / 20), live)
+      }
+      set(slot.p)
+      updaters.push((c) => { const s = find(c); if (s?.type === 'geq') { set(s.p, true); setOn(s.on, true) } })
+    } else if (slot.type === 'eq') {
       const mk = (type: BiquadFilterType): BiquadFilterNode => { const b = ctx.createBiquadFilter(); b.type = type; nodes.push(b); return b }
       const f = [mk('highpass'), mk('lowshelf'), mk('peaking'), mk('peaking'), mk('peaking'), mk('highshelf'), mk('lowpass')]
       for (let i = 0; i < f.length - 1; i++) f[i].connect(f[i + 1])

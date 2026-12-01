@@ -51,6 +51,13 @@ export function planTone(tones: Tone[], amount = 0.5, max = 3): Array<{ low: num
 export function adjustChain(chain: Chain, dLouder: number, dLow = 0, dHigh = 0): Chain {
   const r = (v: number): number => Math.round(v * 10) / 10
   const slots = chain.slots.map((s) => {
+    if (s.type === 'geq' && (dLow || dHigh)) {
+      // 12-band equalizer: the lows go to the 60 Hz fader (and half to 120 Hz), the highs to 10 kHz and 14 kHz
+      const g = s.p.g.slice()
+      const put = (i: number, d: number): void => { g[i] = r(Math.max(-12, Math.min(12, (g[i] ?? 0) + d))) }
+      put(1, dLow * 0.7); put(2, dLow * 0.5); put(9, dHigh * 0.5); put(10, dHigh * 0.7)
+      return { ...s, on: true, p: { ...s.p, g } }
+    }
     if (s.type !== 'eq' || (!dLow && !dHigh)) return s
     const p = s.p as Extract<Slot, { type: 'eq' }>['p']
     return { ...s, on: true, p: { ...p, lowG: r(Math.max(-12, Math.min(12, p.lowG + dLow))), highG: r(Math.max(-12, Math.min(12, p.highG + dHigh))) } }
