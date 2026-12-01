@@ -2365,7 +2365,6 @@
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "Быстрый движок ACE-Step не установлен. Установите его в Настройки → AI Engines → ACE-Step fast.",
  "ACE-Step fast: advanced": "ACE-Step fast: расширенные",
  "Extra switches": "Доп. параметры",
- "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "Использовать этап планирования (языковая модель сначала пишет структуру и аудиокоды: медленнее, может быть лучше)",
  "Save and restart the engine": "Сохранить и перезапустить движок",
- "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Разрешённые параметры: --no-fa (без flash attention, попробуйте, если песни звучат неправильно на старой карте), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device ИМЯ."
+ "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "Этап планирования — это переключатель «Let the model think» в Create. Разрешённые параметры: --no-fa (без flash attention, попробуйте, если песни звучат неправильно на старой карте), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device ИМЯ."
 }

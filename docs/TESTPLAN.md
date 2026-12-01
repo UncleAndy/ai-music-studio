@@ -1287,8 +1287,8 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 
 | Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
 |---|---|---|---|---|---|
-| 94.1 | Update auf 1.0.23, **Settings → AI Engines**: Bereich *ACE-Step fast: advanced* ansehen | Feld *Extra switches*, Häkchen *Use the planning step*, Knopf *Save and restart the engine* | | | 1.0.23 |
+| 94.1 | Update auf 1.0.24, **Settings → AI Engines**: Bereich *ACE-Step fast: advanced* ansehen | Feld *Extra switches* und Knopf *Save and restart the engine* (der Planungsschritt ist Create's „Let the model think“) | | | 1.0.23 |
 | 94.2 | In *Extra switches* `--no-fa` eintragen, **Save and restart the engine**; Create: **XL Turbo, fast**, *Techno rave track mit acid sounds*, Instrumental, 60 s | Das Backend startet neu; im Backend-Log steht „extra switches: --no-fa“; der Song klingt nach Techno (nicht nach Ballade). Dauer und Klang notieren (mit und ohne `--no-fa`) | | | 1.0.23 |
 | 94.3 | Dasselbe mit **Turbo, fast** (kleines Modell) | Klingt nach dem Prompt (nicht „nach nichts“) | | | 1.0.23 |
-| 94.4 | Häkchen *planning step* an, neuer Song | Entweder ein besserer Song oder der Hinweis „The planning step gave no usable result“; kein Absturz | | | 1.0.23 |
+| 94.4 | In Create **Let the model think** an, neuer Song | Entweder ein besserer Song oder der Hinweis „The planning step gave no usable result“; kein Absturz | | | 1.0.23 |
 | 94.5 | Unsinn ins Feld schreiben (z. B. `--foo`), speichern, Song erzeugen | Der Unsinn wird ignoriert, die Engine startet normal | | | 1.0.23 |

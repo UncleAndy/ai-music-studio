@@ -389,10 +389,10 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
         adapters_dir, adapter = os.path.dirname(song["lora_path"]), os.path.basename(song["lora_path"])
         scale = float(song.get("lora_scale", 1.0))
     stage = on_stage or (lambda *_: None)
-    # The planning step (the language model writes lyrics, structure and audio codes) is off by default: it took
-    # more than a minute on an older Radeon and wrote nonsense there, while the music model alone makes the song from
-    # the style and the lyrics typed in Create in a fraction of the time. AMS_ACECPP_LM=1 turns it on.
-    use_lm = os.environ.get("AMS_ACECPP_LM", "") == "1"
+    # The planning step (the language model writes lyrics, structure and audio codes) is Create's switch "Let the model
+    # think", off by default: it took more than a minute on an older Radeon and wrote nonsense there, while the music
+    # model alone makes the song from the style and the lyrics typed in Create in a fraction of the time.
+    use_lm = bool(song.get("think")) or os.environ.get("AMS_ACECPP_LM", "") == "1"
     state: dict = {"srv": None, "lm": "", "dit": "", "chunk": int(os.environ.get("AMS_ACECPP_VAE_CHUNK") or vae_chunk_for(gpu_vram_gb()))}
 
     def start() -> Server:

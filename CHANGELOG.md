@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.24
+
+### Changed
+
+- **Fast ACE-Step: the planning step is now Create's switch "Let the model think".** 1.0.23 had a second checkbox for it in Settings, which was a duplicate: it is removed. With the switch off (the default) only the music model runs, with it on the language model plans the song first (slower; on an older Radeon it wrote nonsense, so try it together with `--no-fa`). The extra switches (Settings → AI Engines → *ACE-Step fast: advanced*) stay.
+
 ## 1.0.23
 
 ### New

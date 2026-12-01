@@ -2348,7 +2348,6 @@
  "The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.": "未安装快速 ACE-Step 引擎。请在 设置 → AI Engines → ACE-Step fast 中安装。",
  "ACE-Step fast: advanced": "ACE-Step fast：高级",
  "Extra switches": "附加参数",
- "Use the planning step (a language model writes structure and audio codes first: slower, can be better)": "使用规划步骤（语言模型先写出结构和音频编码：更慢，可能更好）",
  "Save and restart the engine": "保存并重启引擎",
- "Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "允许的参数：--no-fa（不使用 flash attention，旧显卡上歌曲听起来不对时请尝试）、--clamp-fp16、--no-batch-cfg、--keep-loaded、--device 名称。"
+ "The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.": "规划步骤即 Create 中的“Let the model think”开关。允许的参数：--no-fa（不使用 flash attention，旧显卡上歌曲听起来不对时请尝试）、--clamp-fp16、--no-batch-cfg、--keep-loaded、--device 名称。"
 }

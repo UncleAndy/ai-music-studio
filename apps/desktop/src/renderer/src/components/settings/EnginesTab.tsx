@@ -62,11 +62,10 @@ export function EnginesTab(): React.ReactElement {
   }
 
   const [cppArgs, setCppArgs] = useState('')
-  const [cppLm, setCppLm] = useState(false)
-  useEffect(() => { if (status) { setCppArgs(status.acecppArgs ?? ''); setCppLm(!!status.acecppLm) } }, [status?.acecppArgs, status?.acecppLm])
+  useEffect(() => { if (status) setCppArgs(status.acecppArgs ?? '') }, [status?.acecppArgs])
   const saveCpp = async () => {
     setBusy(true)
-    const r = await window.api.engines.setAceCpp(cppArgs.trim(), cppLm)
+    const r = await window.api.engines.setAceCpp(cppArgs.trim())
     setResult(r.ok ? null : (r.error ?? 'Could not save.'))
     setBusy(false)
     refresh()
@@ -109,13 +108,9 @@ export function EnginesTab(): React.ReactElement {
             {tr('Extra switches')}
             <input value={cppArgs} onChange={(e) => setCppArgs(e.target.value)} placeholder="--no-fa" style={{ flex: 1, fontSize: 11 }} disabled={busy} />
           </label>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 11, color: 'var(--text-secondary)' }}>
-            <input type="checkbox" checked={cppLm} onChange={(e) => setCppLm(e.target.checked)} disabled={busy} />
-            {tr('Use the planning step (a language model writes structure and audio codes first: slower, can be better)')}
-          </label>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
             <button className="btn" style={{ fontSize: 11 }} disabled={busy} onClick={saveCpp}>{tr('Save and restart the engine')}</button>
-            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr('Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.')}</span>
+            <span style={{ fontSize: 10, color: 'var(--text-muted)' }}>{tr('The planning step is Create’s switch “Let the model think”. Allowed switches: --no-fa (no flash attention, try this if songs sound wrong on an older card), --clamp-fp16, --no-batch-cfg, --keep-loaded, --device NAME.')}</span>
           </div>
         </div>
       )}
