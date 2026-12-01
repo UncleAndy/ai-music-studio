@@ -109,6 +109,17 @@ Built on 01.12.: engine "ACE-Step fast" (Settings → AI Engines), models `ace-s
 code in `apps/server/services/acecpp.py`, `apps/desktop/src/main/acecpp.ts` / `acecpp-files.ts`, program built by
 `.github/workflows/acestep-cpp.yml` (pre-release `acestep-cpp-973517be`, not the latest release). Releases 1.0.20 to 1.0.23.
 
+**Update, evening of 01.12.2026 (releases 1.0.33 to 1.0.39, read this first):**
+- Found: on the Radeon R9 290 (`fp16: 0` in the engine log) the planning language model on the card writes codes of the right number but without meaning
+  (babble). Since 1.0.35 the app plans on the processor on such cards (marker `.planning-on-cpu` in the models folder; flash attention off marker
+  `.no-flash-attention`). Since 1.0.37 a song without lyrics is made instrumental when the style says so or names techno/trance/ambient (no invented lyrics).
+- 1.0.38: Steps slider (8 to 50) works for the fast models. 1.0.39: "Let the model think" switches the planning off for the fast models (Create), genre chips
+  always include techno, rock, pop, edm, soul, jazz, metal, country, latin.
+- Owner's last result (v1.0.38, XL Turbo, planning on, `techno, acid, 132 bpm`): "better, with a beat, but sounds like early 90s, not really techno".
+- **Next steps:** (1) ask which variant sounded best: planning off, 32 steps, or a modern prompt without "acid" (e.g. `modern peak-time techno, Berlin warehouse, dark, 132 bpm`);
+  (2) if the prompt without acid is better, take the 909 tag out of the techno features in `services/style_boost.py` and put "modern, 2020s production" first,
+  keep the 303 only for "acid"; (3) test plan sections 101 to 107 are open; (4) the hardware-day tests (NVIDIA) and the Linux watch go on.
+
 State at the end of 01.12.2026 (owner's tests on the Radeon R9 290, 4 GB, Vulkan, fp16: 0):
 - Released: 1.0.24 (planning step = Create's "Let the model think", extra switches in Settings still there).
 - **Not released yet, waiting for the owner's OK** (commit 9b49922 on the work branch `main-anw8a7`, no PR): small 0.6B language model instead of the
