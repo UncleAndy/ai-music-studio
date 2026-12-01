@@ -221,6 +221,9 @@ def build_request(song: dict, *, lm_model: str = "", synth_model: str = "", adap
     ts = str(song.get("time_signature") or "").strip()
     if ts:
         req["timesignature"] = ts
+    steps = int(song.get("steps") or 0)
+    if 8 < steps <= 100:
+        req["inference_steps"] = steps           # the Turbo models are made for 8 (the default, 0 = automatic)
     if lm_model:
         req["lm_model"] = lm_model
     if synth_model:
@@ -582,6 +585,8 @@ def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=Non
                 if on_warning:
                     on_warning(msg)
         item.update(output_format="wav16", synth_model=state["dit"], seed=body["seed"])
+        if body.get("inference_steps"):
+            item["inference_steps"] = body["inference_steps"]
         item.pop("lm_model", None)
         if state["adapter"]:
             item.update(adapter=state["adapter"], adapter_scale=scale)

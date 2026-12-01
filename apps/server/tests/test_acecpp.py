@@ -136,6 +136,8 @@ def test_build_request():
     s = acecpp.build_request({"caption": "x", "lyrics": "la la", "seconds": 30}, adapter="my-lora", adapter_scale=0.7)
     assert s["lyrics"] == "la la" and s["adapter"] == "my-lora" and s["adapter_scale"] == 0.7 and s["seed"] == -1
     assert "vocal_language" not in s
+    assert "inference_steps" not in acecpp.build_request({"caption": "x", "seconds": 30, "steps": 8})   # 8 = what the Turbo models do
+    assert acecpp.build_request({"caption": "x", "seconds": 30, "steps": 32})["inference_steps"] == 32
 
 
 def test_audio_from_multipart():
