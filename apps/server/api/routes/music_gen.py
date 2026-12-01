@@ -1167,7 +1167,7 @@ def _run_ace15_job(job_id: str, req: GenerateMusicRequest) -> None:
                     "instrumental": req.instrumental, "seconds": min(600, duration + (0 if req.preview else ACE15_TAIL)),
                     "bpm": req.bpm, "key": req.key,
                     "time_signature": (req.time_signature or "").split("/")[0], "language": req.language,
-                    "seed": seeds[0], "steps": 8, **(lora or {})}
+                    "seed": seeds[0], "steps": req.steps if req.engine in ("ace-step-cpp", "ace-step-cpp-xl") else 8, **(lora or {})}
 
             def done(i: int, secs: float) -> None:
                 wav = wavs[i]

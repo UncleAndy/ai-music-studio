@@ -682,7 +682,7 @@ export function CreateMusic(): React.ReactElement {
             <span style={{ display: 'flex', gap: 6 }}>
               {studio && <IconBtn title={tr('Complete the metadata')} onClick={aiMetadata} disabled={aiBusy !== null}>{aiBusy === 'meta' ? '…' : '✨'}</IconBtn>}
               <IconBtn title={tr("Reset to engine defaults")} onClick={() => setP((s) => ({
-                ...s, think: DEFAULT_PARAMS.think, steps: DEFAULT_PARAMS.steps, songs: 1, variations: 1, queue: 1, randomizeSeed: true, seed: ''
+                ...s, think: DEFAULT_PARAMS.think, steps: DEFAULT_PARAMS.steps, fastSteps: DEFAULT_PARAMS.fastSteps, songs: 1, variations: 1, queue: 1, randomizeSeed: true, seed: ''
               }))}>↺</IconBtn>
             </span>
           </header>
@@ -748,11 +748,11 @@ export function CreateMusic(): React.ReactElement {
                 )}
               </>
             )}
-            {/* the Turbo engine always renders with 8 steps: the slider would do nothing there */}
-            <RackRow k={tr("Steps")} help={hp("Steps")} title={(p.engine === 'ace-step-1.5' || fast) ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
-              <input type="range" min={4} max={100} step={1} value={(p.engine === 'ace-step-1.5' || fast) ? 8 : p.steps} disabled={p.engine === 'ace-step-1.5' || fast}
-                onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: (p.engine === 'ace-step-1.5' || fast) ? 0.45 : 1 }} />
-              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{(p.engine === 'ace-step-1.5' || fast) ? 8 : p.steps}</span>
+            {/* the Turbo engine always renders with 8 steps: the slider would do nothing there; the fast engine can try more */}
+            <RackRow k={tr("Steps")} help={hp("Steps")} title={p.engine === 'ace-step-1.5' ? tr("The Turbo model always renders with 8 steps.") : fast ? tr("The Turbo models are made for 8 steps. More steps take longer (8 steps is about 30 seconds of the song on a fast card) and can sound cleaner or not.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
+              <input type="range" min={fast ? 8 : 4} max={fast ? 50 : 100} step={1} value={p.engine === 'ace-step-1.5' ? 8 : fast ? p.fastSteps : p.steps} disabled={p.engine === 'ace-step-1.5'}
+                onChange={(e) => set(fast ? 'fastSteps' : 'steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: p.engine === 'ace-step-1.5' ? 0.45 : 1 }} />
+              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.engine === 'ace-step-1.5' ? 8 : fast ? p.fastSteps : p.steps}</span>
             </RackRow>
             <RackRow k={tr("Takes")} help={hp("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
               <LabeledStepper label={tr('Songs')} value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} />

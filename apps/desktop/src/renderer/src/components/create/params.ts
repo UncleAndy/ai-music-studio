@@ -25,6 +25,7 @@ export interface MusicParams {
   loraLayers: Record<LayerKey, number>
   think: boolean
   steps: number
+  fastSteps: number   // steps of the fast ACE-Step engine (its Turbo models are made for 8)
   songs: number
   variations: number
   queue: number
@@ -94,6 +95,7 @@ export const DEFAULT_PARAMS: MusicParams = {
   loraLayers: { self_attention: 1, cross_attention: 1, mlp: 1, condition: 1, time: 1, input: 1 },
   think: false,
   steps: 40,
+  fastSteps: 8,
   songs: 1,
   variations: 1,
   queue: 1,
@@ -208,7 +210,7 @@ export function toRequest(p: MusicParams): Record<string, unknown> {
     loras: Object.entries(p.selectedLoras).map(([id, strength]) => ({ id, strength })),
     lora_layers: p.loraLayers,
     think: p.think,
-    steps: p.steps,
+    steps: (p.engine === 'ace-step-cpp' || p.engine === 'ace-step-cpp-xl') ? p.fastSteps : p.steps,
     songs: p.songs,
     variations: p.variations,
     queue: p.queue,

@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.38
+
+### New
+
+- **Fast ACE-Step: the Steps slider works.** The Turbo models are made for 8 steps (the default), but you can now try 8 to 50 steps in Create, for example 32, which takes about four times as long for the music itself (on a card that makes 8 steps in 30 seconds, about 2 minutes). Other engines are unchanged.
+
 ## 1.0.37
 
 ### Fixed

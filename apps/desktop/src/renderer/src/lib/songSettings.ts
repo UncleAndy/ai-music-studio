@@ -11,7 +11,7 @@ export function settingLines(s: Record<string, unknown>): Array<[string, string]
   const engine = str('engine')
   if (engine) out.push(['Model', ENGINE_NAME[engine] ?? engine])
   // the Turbo engine always renders with 8 steps: the slider value would be misleading there
-  if (typeof s.steps === 'number' && engine !== 'ace-step-1.5' && !engine.startsWith('ace-step-cpp')) out.push(['Steps', String(s.steps)])
+  if (typeof s.steps === 'number' && engine !== 'ace-step-1.5') out.push(['Steps', String(s.steps)])
   if (str('duration')) out.push(['Length', `${str('duration')} s`])
   if (str('bpm')) out.push(['Tempo', `${str('bpm')} BPM`])
   if (str('key')) out.push(['Key', str('key')])

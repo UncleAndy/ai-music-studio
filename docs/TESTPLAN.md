@@ -1389,3 +1389,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 |---|---|---|---|---|---|
 | 105.1 | Update auf 1.0.37; Create: XL Turbo schnell, Stil *techno, acid, 132 bpm*, **Instrumental NICHT angehakt**, keine Lyrics | Im Log kein „[robotic voice]“, keine Gesangszeilen; reiner Techno-Track | | | 1.0.37 |
 | 105.2 | Stil *pop song*, keine Lyrics | Wie bisher: Das Modell erfindet Lyrics und singt | | | 1.0.37 |
+
+## 106. Version 1.0.38: ACE-Step fast, Schritte
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 106.1 | Create: XL Turbo schnell; Regler **Schritte** auf 32 stellen, *techno, acid, 132 bpm* | Im Log „steps=32“; die Musik braucht etwa 4× so lange wie mit 8 | | | 1.0.38 |
+| 106.2 | Klingt der Track mit 32 besser/mehr nach Techno als mit 8? | Notieren | | | 1.0.38 |
+| 106.3 | Engine ACE-Step 1.5 wählen | Regler bleibt auf 8 gesperrt | | | 1.0.38 |
