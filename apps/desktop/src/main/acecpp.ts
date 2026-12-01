@@ -1,0 +1,97 @@
+// The fast ACE-Step engine (Settings → AI Engines → "ACE-Step fast"): the acestep.cpp program (Vulkan, so AMD / Intel
+// graphics cards work, also old ones; NVIDIA through Vulkan too) plus GGUF model files. Windows only for now.
+import { createWriteStream, existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from 'fs'
+import { join } from 'path'
+import { spawn } from 'child_process'
+import { Readable } from 'stream'
+import { pipeline } from 'stream/promises'
+import { app } from 'electron'
+import { enginesRoot, modelsDir } from './settings'
+import { isWindows } from './platform'
+import { BUILD_ASSET, BUILD_REPO, MODEL_REPO, modelUrl, pickBuild, planModels, type Release } from './acecpp-files'
+
+export const acecppDir = (): string => join(enginesRoot(), 'acestep-cpp')
+export const acecppModels = (): string => join(modelsDir(), 'acestep-cpp')
+
+const exeName = (): string => (isWindows() ? 'ace-server.exe' : 'ace-server')
+
+/** the program and what it needs to make a song: VAE, text encoder, a language model and a DiT model */
+export function hasAceCpp(): boolean {
+  if (!existsSync(join(acecppDir(), exeName()))) return false
+  let names: string[] = []
+  try { names = readdirSync(acecppModels()) } catch { return false }
+  const has = (re: RegExp): boolean => names.some((n) => re.test(n))
+  return has(/^vae-/i) && has(/^Qwen3-Embedding/i) && has(/^acestep-5Hz-lm-/i) && has(/^acestep-v15-(xl-)?turbo-Q/i)
+}
+
+const UA = { 'User-Agent': 'AI-Music-Studio' }
+
+async function getJson<T>(url: string): Promise<T> {
+  const r = await fetch(url, { headers: { ...UA, Accept: 'application/json' } })
+  if (!r.ok) throw new Error(`${new URL(url).host} answered ${r.status}`)
+  return await r.json() as T
+}
+
+/** download with a progress line every 5 %, to <dest>.part and renamed at the end; an existing file of the right size stays */
+async function fetchFile(url: string, dest: string, log: (l: string) => void, expected?: number): Promise<void> {
+  if (existsSync(dest) && (!expected || statSync(dest).size === expected)) { log(`${dest.split(/[\\/]/).pop()} is already there.`); return }
+  const res = await fetch(url, { headers: UA, redirect: 'follow' })
+  if (!res.ok || !res.body) throw new Error(`download failed (${res.status})`)
+  const total = Number(res.headers.get('content-length') || expected || 0)
+  const name = dest.split(/[\\/]/).pop()
+  let got = 0
+  let last = -1
+  const body = Readable.fromWeb(res.body as never)
+  body.on('data', (c: Buffer) => {
+    got += c.length
+    const pct = total ? Math.floor((got / total) * 100) : 0
+    if (pct !== last && pct % 5 === 0) { last = pct; log(`Downloading ${name}: ${pct}%|`) }
+  })
+  const part = dest + '.part'
+  await pipeline(body, createWriteStream(part))
+  renameSync(part, dest)
+}
+
+async function unzip(zip: string, dest: string): Promise<void> {
+  await new Promise<void>((res, rej) => {
+    const p = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      `Expand-Archive -LiteralPath '${zip.replace(/'/g, "''")}' -DestinationPath '${dest.replace(/'/g, "''")}' -Force`], { windowsHide: true })
+    p.on('error', rej)
+    p.on('exit', (c) => (c === 0 ? res() : rej(new Error(`unpacking failed (${c})`))))
+  })
+}
+
+export async function installAceCpp(log: (l: string) => void): Promise<{ ok: boolean; error?: string }> {
+  if (!isWindows()) return { ok: false, error: 'The fast ACE-Step engine is available for Windows only so far (a Linux build will follow).' }
+  try {
+    // 1. the program
+    if (!existsSync(join(acecppDir(), exeName()))) {
+      log('Looking up the engine program ...')
+      const releases = await getJson<Release[]>(`https://api.github.com/repos/${BUILD_REPO}/releases?per_page=40`)
+      const build = pickBuild(releases)
+      if (!build) return { ok: false, error: `No engine program was found yet (${BUILD_ASSET} on a release of ${BUILD_REPO} tagged acestep-cpp-...). Try again later.` }
+      log(`Engine program ${build.tag} (${Math.round(build.asset.size / 1e6)} MB)`)
+      mkdirSync(acecppDir(), { recursive: true })
+      const zip = join(app.getPath('temp'), `ams-acecpp-${Date.now()}.zip`)
+      try {
+        await fetchFile(build.asset.browser_download_url, zip, log, build.asset.size)
+        log('Unpacking ...')
+        await unzip(zip, acecppDir())
+      } finally { rmSync(zip, { force: true }); rmSync(zip + '.part', { force: true }) }
+      if (!existsSync(join(acecppDir(), exeName()))) return { ok: false, error: 'The engine program was unpacked, but ace-server is not in it.' }
+    }
+    // 2. the models: the exact file names come from the repository listing (nothing is guessed)
+    log('Looking up the model files ...')
+    const info = await getJson<{ siblings?: Array<{ rfilename: string }> }>(`https://huggingface.co/api/models/${MODEL_REPO}`)
+    const plan = planModels((info.siblings ?? []).map((s) => s.rfilename))
+    if (plan.missing.length) return { ok: false, error: `The model repository has no: ${plan.missing.join(', ')}. The names may have changed; please report this.` }
+    for (const n of plan.notes) log(n)
+    mkdirSync(acecppModels(), { recursive: true })
+    for (const f of plan.files) await fetchFile(modelUrl(f), join(acecppModels(), f), log)
+    if (!hasAceCpp()) return { ok: false, error: 'The engine was installed, but a part is missing (see the log).' }
+    log('The fast ACE-Step engine is installed. Choose "ACE-Step 1.5 XL Turbo, fast" in Create.')
+    return { ok: true }
+  } catch (e) {
+    return { ok: false, error: `Installing the fast ACE-Step engine failed: ${(e as Error).message}` }
+  }
+}

@@ -77,6 +77,19 @@ ENGINES: list[EngineInfo] = [
                "MIT (code); see the model card for the weights", True, 600, 12, 4,
                "slow on a CPU (minutes per song), but it works with 16 GB RAM", True, "ACE-Step/Ace-Step1.5",
                "Install it in Settings → AI Engines → ACE-Step 1.5."),
+    EngineInfo("ace-step-cpp-xl", "ACE-Step 1.5 XL Turbo, fast (AMD / Intel / NVIDIA, vocals)", "built-in",
+               "The larger ACE-Step 1.5 XL turbo model (4B) in a compact 4-bit form, run by acestep.cpp instead of "
+               "PyTorch: a 60 s song in well under a minute on a graphics card, also on older AMD and Intel cards "
+               "(Vulkan) and on NVIDIA (CUDA). Songs with vocals from your lyrics, 10 s to 10 min; LoRA made for XL.",
+               "MIT (acestep.cpp); see the model card for the weights", True, 600, 8, 4,
+               "much slower without a graphics card", False, "Serveurperso/ACE-Step-1.5-GGUF",
+               "Install it in Settings → AI Engines → ACE-Step fast (Vulkan / CUDA)."),
+    EngineInfo("ace-step-cpp", "ACE-Step 1.5 Turbo, fast (AMD / Intel / NVIDIA, vocals)", "built-in",
+               "The 2B ACE-Step 1.5 turbo model in a compact 4-bit form, run by acestep.cpp instead of PyTorch: fast on "
+               "a graphics card of any make (Vulkan or CUDA), lighter than the XL model. Songs with vocals from your lyrics.",
+               "MIT (acestep.cpp); see the model card for the weights", True, 600, 8, 3,
+               "much slower without a graphics card", False, "Serveurperso/ACE-Step-1.5-GGUF",
+               "Install it in Settings → AI Engines → ACE-Step fast (Vulkan / CUDA)."),
 ]
 
 
@@ -107,6 +120,13 @@ def rate(e: EngineInfo, m: Machine) -> dict:
                 why = (why + " Not installed yet: Settings → AI Engines → DiffRhythm.").strip()
     if e.id == "ace-step-1.5" and ace15_python() is None and status != "unavailable":
         why = (why + " Not installed yet: Settings → AI Engines → ACE-Step 1.5.").strip()
+    if e.id in ("ace-step-cpp", "ace-step-cpp-xl"):
+        from services import acecpp
+        if acecpp.installed(e.id):
+            status, why = "ready", ("Runs on your graphics card (Vulkan or CUDA); on a PC without one it falls back to the "
+                                    "processor, which is slow.")
+        elif status != "unavailable":
+            status, why = "slow", "Not installed yet: Settings → AI Engines → ACE-Step fast (Vulkan / CUDA)."
     gpu_note = ""
     if e.id == "musicgen-small" and dml_python() is not None and status != "unavailable":
         status, why = "ready", "Runs on your graphics card through DirectML: about 2.5 minutes per 15 s clip (measured on an AMD Radeon R9 290)."
@@ -122,6 +142,10 @@ def rate(e: EngineInfo, m: Machine) -> dict:
 
 def recommend(m: Machine) -> str:
     """The engine that gives a track in reasonable time on this computer."""
+    from services import acecpp
+    for cpp in ("ace-step-cpp-xl", "ace-step-cpp"):       # installed: fast on every graphics card, so first choice
+        if acecpp.installed(cpp):
+            return cpp
     if m.cuda and m.vram_gb >= 8 and m.ram_gb * 1.05 >= 16:
         return "ace-step"
     if m.cuda and m.vram_gb >= 8:

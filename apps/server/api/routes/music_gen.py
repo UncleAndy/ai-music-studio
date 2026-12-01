@@ -1047,15 +1047,18 @@ def _stage_peft(entry: dict, f: Path, rank: int, targets: list[str], warnings: l
     return str(stage)
 
 
-def ace15_adapter(entry: dict, warnings: list[str] | None = None, prepare: bool = False) -> tuple[str | None, str]:
+def ace15_adapter(entry: dict, warnings: list[str] | None = None, prepare: bool = False, xl: bool = False) -> tuple[str | None, str]:
     """Where ACE-Step 1.5 can load this LoRA from, or why it cannot: a folder with adapter_config.json (PEFT) or a
     LoKr .safetensors (with "lokr_config" in its metadata). LoRAs for the XL model (4B) do not fit the 2B turbo model,
     LoRAs of ACE-Step v1 (one .safetensors without a config) do not either."""
     p = Path(entry["path"])
     name = entry.get("name", p.name)
-    if re.search(r"(^|[^a-z])xl([^a-z]|$)|xlsft|xl-sft|xl_sft", name.lower()):
+    is_xl = bool(re.search(r"(^|[^a-z])xl([^a-z]|$)|xlsft|xl-sft|xl_sft", name.lower()))
+    if is_xl and not xl:
         return None, (f"The LoRA '{name}' was made for the larger ACE-Step 1.5 XL model; it does not fit the 2B turbo "
                       "model used here, so it was left out.")
+    if xl and not is_xl:
+        return None, (f"The LoRA '{name}' was made for the 2B turbo model; it does not fit the XL model, so it was left out.")
     if p.is_dir():
         if (p / "adapter_config.json").exists():
             return str(p), ""
@@ -1085,6 +1088,7 @@ def _ace15_lora(req: "GenerateMusicRequest", warnings: list[str]) -> dict | None
     """The LoRA to use with ACE-Step 1.5 (one per song: the strongest that fits)."""
     if not req.loras:
         return None
+    acecpp_engine = req.engine in ("ace-step-cpp", "ace-step-cpp-xl")
     known = {l["id"]: l for l in _scan_loras()}
     usable = []
     for u in sorted(req.loras, key=lambda u: -u.strength):
@@ -1092,7 +1096,9 @@ def _ace15_lora(req: "GenerateMusicRequest", warnings: list[str]) -> dict | None
         if not entry:
             warnings.append(f"LoRA '{u.id}' not found, skipped.")
             continue
-        path, why = ace15_adapter(entry, warnings, prepare=True)
+        path, why = ace15_adapter(entry, warnings, prepare=True, xl=req.engine == "ace-step-cpp-xl")
+        if path and acecpp_engine and Path(path).is_file():
+            path, why = None, f"The LoRA '{entry['name']}' is a LoKr file; the fast engine can only use plain LoRA folders, so it was left out."
         if path:
             usable.append((entry, path, u.strength))
         else:
@@ -1107,8 +1113,13 @@ def _ace15_lora(req: "GenerateMusicRequest", warnings: list[str]) -> dict | None
 
 
 def _run_ace15_job(job_id: str, req: GenerateMusicRequest) -> None:
-    """ACE-Step 1.5 turbo: songs with vocals, also on the CPU, in its own environment."""
+    """ACE-Step 1.5 turbo: songs with vocals, also on the CPU, in its own environment. With the engines
+    'ace-step-cpp' / 'ace-step-cpp-xl' the same job runs on acestep.cpp (Vulkan / CUDA, fast)."""
+    from services import acecpp
     from services.music_engines import generate_ace15
+    cpp = acecpp.is_cpp_engine(req.engine)
+    if cpp:
+        generate_ace15 = lambda *a, **k: acecpp.generate(*a, engine=req.engine, cancelled=lambda: bool(_jobs[job_id].get("cancel")), **k)  # noqa: E731
     job = _jobs[job_id]
     warnings: list[str] = []
     duration = max(10, min(req.duration or 60, 600))
@@ -1157,7 +1168,7 @@ def _run_ace15_job(job_id: str, req: GenerateMusicRequest) -> None:
                 if req.singer_voice and not req.instrumental and not req.preview:
                     _revoice(job, wav, req, label(i), warnings)
                 final = _finalize(wav, req, warnings if i == 0 else [])
-                results.append({"seed": seeds[i], "duration": round(secs, 1), **_keep(final, req, seeds[i], secs, "ace-step-1.5")})
+                results.append({"seed": seeds[i], "duration": round(secs, 1), **_keep(final, req, seeds[i], secs, req.engine if cpp else "ace-step-1.5")})
                 job["progress"] = {"done": i + 1, "total": total}
                 job["results"] = list(results)
                 current["i"] = i + 1
@@ -1174,13 +1185,13 @@ def _run_ace15_job(job_id: str, req: GenerateMusicRequest) -> None:
                 return
         finally:
             stop_watch.set()
-    job.update(status="done", engine="ace-step-1.5", audio_file=results[0]["audio_file"], results=results,
+    job.update(status="done", engine=req.engine if cpp else "ace-step-1.5", audio_file=results[0]["audio_file"], results=results,
                duration=results[0]["duration"], warnings=warnings, finished=time.time(),
                stage="done", stage_text="Done", step=None, step_total=None)
 
 
 def _run_engine_job(job_id: str, req: GenerateMusicRequest) -> None:
-    if req.engine == "ace-step-1.5":
+    if req.engine in ("ace-step-1.5", "ace-step-cpp", "ace-step-cpp-xl"):
         return _run_ace15_job(job_id, req)
     if req.engine == "diffrhythm":
         return _run_dr_job(job_id, req)
@@ -1322,11 +1333,11 @@ async def generate_music(req: GenerateMusicRequest):
     if req.acapella:
         if not req.lyrics.strip():
             raise HTTPException(400, "A cappella needs lyrics: write the text that should be sung.")
-        if req.engine not in ("ace-step", "ace-step-1.5", "diffrhythm"):
+        if req.engine not in SINGING_ENGINES:
             raise HTTPException(400, "A cappella needs a model that can sing: choose ACE-Step, ACE-Step 1.5 or DiffRhythm.")
         req.instrumental = False
         req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), ACAPELLA_NEGATIVE) if p)
-    if req.instrumental and not req.acapella and req.engine in ("ace-step", "ace-step-1.5", "diffrhythm"):
+    if req.instrumental and not req.acapella and req.engine in SINGING_ENGINES:
         req.negative_prompt = ", ".join(p for p in (req.negative_prompt.strip(), INSTRUMENTAL_NEGATIVE) if p)
     pre: list[str] = []
     _prepare_loop(req, pre)
@@ -1336,6 +1347,8 @@ async def generate_music(req: GenerateMusicRequest):
     threading.Thread(target=_run_job, args=(job_id, req), daemon=True).start()
     return {"jobId": job_id}
 
+
+SINGING_ENGINES = ("ace-step", "ace-step-1.5", "ace-step-cpp", "ace-step-cpp-xl", "diffrhythm")
 
 HARD_CANCEL_AFTER = 8.0
 

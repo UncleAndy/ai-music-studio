@@ -128,10 +128,17 @@ function Select({ value, onChange, options, placeholder }: {
 
 // Which LoRAs a music model can use: ACE-Step v1 its own (and unknown ones), ACE-Step 1.5 turbo LoRAs made for 1.5
 // (not the XL ones), the other models none.
+/** the ACE-Step 1.5 models of the fast engine (acestep.cpp): always 8 steps, no PyTorch status to wait for */
+const isFastAce = (engine: string): boolean => engine === 'ace-step-cpp' || engine === 'ace-step-cpp-xl'
+
 function loraFit(engine: string, family: Lora['family']): { ok: boolean; why: string } {
   if (engine === 'ace-step') return family === '1.5' || family === 'xl'
     ? { ok: false, why: `made for ACE-Step 1.5${family === 'xl' ? ' XL' : ''}` } : { ok: true, why: '' }
   // only LoRAs known not to fit are greyed out; an unclear one may be tried (the engine skips it with a note)
+  // the fast engines (acestep.cpp) take plain LoRA folders: the turbo one those made for 1.5, the XL one those made for XL
+  if (engine === 'ace-step-cpp-xl') return family === 'xl' ? { ok: true, why: '' } : { ok: false, why: 'made for the smaller 2B model (this one is XL)' }
+  if (engine === 'ace-step-cpp') return family === 'xl' ? { ok: false, why: 'made for the larger XL model' }
+    : family === 'v1' ? { ok: false, why: 'made for ACE-Step v1' } : { ok: true, why: '' }
   if (engine === 'ace-step-1.5') return family === 'xl' ? { ok: false, why: 'made for the larger XL model' }
     : family === 'v1' ? { ok: false, why: 'made for ACE-Step v1' } : { ok: true, why: '' }
   return { ok: false, why: 'this model uses no LoRA' }
@@ -457,7 +464,7 @@ export function CreateMusic(): React.ReactElement {
   }, [job, intoProject, addToProject, previewJobId])
 
   // voice previews: three short takes of the first lines with different seeds; the chosen seed makes the whole song
-  const canPreview = !p.instrumental && (p.engine === 'ace-step' || p.engine === 'ace-step-1.5')
+  const canPreview = !p.instrumental && (p.engine === 'ace-step' || p.engine === 'ace-step-1.5' || isFastAce(p.engine))
   const previewVoices = async () => {
     setError(null); setNotice(null); setJob(null)
     try {
@@ -555,12 +562,15 @@ export function CreateMusic(): React.ReactElement {
   const loopMode = mode === 'loop'
 
   const cur = engines.find((e) => e.id === p.engine)
-  const statusColor = !online ? 'var(--orange)' : engine === 'ready' ? 'var(--green)' : engine === 'broken' ? 'var(--red)' : engine === 'missing' ? 'var(--yellow)' : 'var(--text-secondary)'
-  const statusText = !online ? tr('Backend offline') : engine === 'ready' ? tr('Engine ready') : engine === 'broken' ? tr('Engine error') : engine === 'missing' ? tr('Engine not installed') : tr('Checking engine…')
+  // the fast engines have their own program: their state is the card of the list, not the PyTorch check of ACE-Step v1
+  const fast = isFastAce(p.engine)
+  const engineState = fast ? (cur && cur.status !== 'unavailable' && !/Not installed yet/.test(cur.reason ?? '') ? 'ready' : 'missing') : engine
+  const statusColor = !online ? 'var(--orange)' : engineState === 'ready' ? 'var(--green)' : engineState === 'broken' ? 'var(--red)' : engineState === 'missing' ? 'var(--yellow)' : 'var(--text-secondary)'
+  const statusText = !online ? tr('Backend offline') : engineState === 'ready' ? tr('Engine ready') : engineState === 'broken' ? tr('Engine error') : engineState === 'missing' ? tr('Engine not installed') : tr('Checking engine…')
   const engineProblem = !online ? tr("The AI backend is offline. Open Settings → AI Engines and install the core backend. LoRA import works without it.")
-    : engine === 'missing' ? tr("ACE-Step is not installed: results are silent placeholders. Install it in Settings → AI Engines.")
-    : engine === 'broken' ? `${tr('ACE-Step is installed but cannot start:')} ${engineError || tr('unknown error')}. ${tr('Songs cannot be generated until this is fixed.')}`
-    : engine === 'checking' ? tr("Checking the music engine. The first check loads PyTorch and takes about 30 seconds.") : null
+    : engineState === 'missing' ? (fast ? tr("The fast ACE-Step engine is not installed. Install it in Settings → AI Engines → ACE-Step fast.") : tr("ACE-Step is not installed: results are silent placeholders. Install it in Settings → AI Engines."))
+    : engineState === 'broken' ? `${tr('ACE-Step is installed but cannot start:')} ${engineError || tr('unknown error')}. ${tr('Songs cannot be generated until this is fixed.')}`
+    : engineState === 'checking' ? tr("Checking the music engine. The first check loads PyTorch and takes about 30 seconds.") : null
   const stepFrac = job?.step && job.step_total ? job.step / job.step_total : null
   const overall = stepFrac === null ? null : job?.progress && job.progress.total > 1 ? (job.progress.done + stepFrac) / job.progress.total : stepFrac
   const canCreate = !busy && (p.prompt.trim() || p.lyrics.trim() || p.sourceTrack) && online
@@ -589,7 +599,7 @@ export function CreateMusic(): React.ReactElement {
             title={tr("Simple and Studio make songs; Loops makes loops of exactly 1 to 16 bars that repeat without a gap")} />
         </div>
       </div>
-      {engineProblem && engine !== 'checking' && (
+      {engineProblem && engineState !== 'checking' && (
         <div style={{ padding: '6px 18px', fontSize: 12, color: statusColor, borderBottom: '1px solid var(--border-subtle)', flexShrink: 0 }}>{engineProblem}</div>
       )}
 
@@ -739,10 +749,10 @@ export function CreateMusic(): React.ReactElement {
               </>
             )}
             {/* the Turbo engine always renders with 8 steps: the slider would do nothing there */}
-            <RackRow k={tr("Steps")} help={hp("Steps")} title={p.engine === 'ace-step-1.5' ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
-              <input type="range" min={4} max={100} step={1} value={p.engine === 'ace-step-1.5' ? 8 : p.steps} disabled={p.engine === 'ace-step-1.5'}
-                onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: p.engine === 'ace-step-1.5' ? 0.45 : 1 }} />
-              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{p.engine === 'ace-step-1.5' ? 8 : p.steps}</span>
+            <RackRow k={tr("Steps")} help={hp("Steps")} title={(p.engine === 'ace-step-1.5' || fast) ? tr("The Turbo model always renders with 8 steps.") : tr("More steps are slower and usually cleaner. Turbo models need only about 8.")}>
+              <input type="range" min={4} max={100} step={1} value={(p.engine === 'ace-step-1.5' || fast) ? 8 : p.steps} disabled={p.engine === 'ace-step-1.5' || fast}
+                onChange={(e) => set('steps', Number(e.target.value))} style={{ flex: 1, accentColor: 'var(--accent)', opacity: (p.engine === 'ace-step-1.5' || fast) ? 0.45 : 1 }} />
+              <span style={{ ...lcdBox, width: 44, textAlign: 'center' }}>{(p.engine === 'ace-step-1.5' || fast) ? 8 : p.steps}</span>
             </RackRow>
             <RackRow k={tr("Takes")} help={hp("Takes")} title={tr("How many songs and how many versions of each song to make. Songs are separate plans, versions are renders of each plan with the next seeds.")}>
               <LabeledStepper label={tr('Songs')} value={p.songs} min={1} max={8} onChange={(v) => set('songs', v)} />

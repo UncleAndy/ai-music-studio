@@ -59,3 +59,8 @@ export function backendModelEnv(): Record<string, string> {
 export function enginesDirSetting(): string | undefined {
   return readSettings().enginesDir || undefined
 }
+
+/** Where the engine environments live: the folder chosen in Settings → AI Engines, else <userData>/engines. */
+export function enginesRoot(): string {
+  return enginesDirSetting() ?? join(app.getPath('userData'), 'engines')
+}

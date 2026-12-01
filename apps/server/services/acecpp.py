@@ -1,0 +1,415 @@
+"""ACE-Step 1.5 through acestep.cpp (GGML): fast on AMD / Intel graphics cards (Vulkan), NVIDIA (CUDA) and the CPU.
+
+acestep.cpp (MIT, https://github.com/ServeurpersoCom/acestep.cpp) is a C++ port of ACE-Step 1.5 without PyTorch. Its
+`ace-server` is started here for the length of one job and talked to over HTTP on 127.0.0.1:
+
+    POST /lm      caption (+ lyrics) -> the same request with lyrics, metadata and audio codes filled in
+    POST /synth   that request -> audio (multipart/mixed: an audio part and a latent part)
+    GET  /job?id= status, GET /job?id=&result=1 the result, POST /job?id=&cancel=1 stop
+
+Both calls are asynchronous (they return a job id that is polled). The models are GGUF files in one folder.
+The desktop app installs the program (AMS_ACECPP_DIR) and the models (AMS_ACECPP_MODELS); this module only uses them.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.error
+import urllib.request
+from email import policy
+from email.parser import BytesParser
+
+# engine id -> (DiT file stem, label)
+VARIANTS = {
+    "ace-step-cpp": ("acestep-v15-turbo", "ACE-Step 1.5 Turbo"),
+    "ace-step-cpp-xl": ("acestep-v15-xl-turbo", "ACE-Step 1.5 XL Turbo"),
+}
+CPP_ENGINES = tuple(VARIANTS)
+
+QUANT_ORDER = ["Q4_K_M", "Q5_K_M", "Q6_K", "Q8_0", "BF16"]   # smaller first: what the app installs is what is used
+LM_ORDER = ["1.7B", "0.6B", "4B"]
+
+
+def is_cpp_engine(engine: str | None) -> bool:
+    return engine in VARIANTS
+
+
+def server_exe() -> str | None:
+    d = os.environ.get("AMS_ACECPP_DIR", "")
+    for name in ("ace-server.exe", "ace-server"):
+        p = os.path.join(d, name) if d else ""
+        if p and os.path.isfile(p):
+            return p
+    return None
+
+
+def models_dir() -> str:
+    return os.environ.get("AMS_ACECPP_MODELS", "")
+
+
+def _ggufs(folder: str | None = None) -> list[str]:
+    try:
+        return sorted(f for f in os.listdir(folder or models_dir()) if f.lower().endswith(".gguf"))
+    except OSError:
+        return []
+
+
+def _stem(name: str) -> str:
+    return name[:-5] if name.lower().endswith(".gguf") else name
+
+
+def pick_dit(names: list[str], engine: str) -> str | None:
+    """The DiT file of the variant: the smallest quantisation present (Q4_K_M first)."""
+    base = VARIANTS[engine][0]
+    found = {}
+    for n in names:
+        m = re.fullmatch(re.escape(base) + r"-(Q\d\w*|BF16)(?:\.gguf)?", n, re.I)
+        if m:
+            found[m.group(1).upper()] = n
+    for q in QUANT_ORDER:
+        if q in found:
+            return found[q]
+    return next(iter(found.values()), None)
+
+
+def pick_lm(names: list[str]) -> str | None:
+    for size in LM_ORDER:
+        hits = sorted(n for n in names if re.match(r"acestep-5Hz-lm-" + re.escape(size) + r"-", n, re.I))
+        if hits:
+            return hits[0]
+    return None
+
+
+def pick_embedding(names: list[str]) -> str | None:
+    return next((n for n in names if n.lower().startswith("qwen3-embedding")), None)
+
+
+def pick_vae(names: list[str]) -> str | None:
+    return next((n for n in names if n.lower().startswith("vae-")), None)
+
+
+def missing_models(engine: str, folder: str | None = None) -> list[str]:
+    """What is missing in the models folder for this variant (empty list: ready)."""
+    names = _ggufs(folder)
+    out = []
+    if pick_dit(names, engine) is None:
+        out.append(VARIANTS[engine][1])
+    if pick_lm(names) is None:
+        out.append("language model")
+    if pick_embedding(names) is None:
+        out.append("text encoder")
+    if pick_vae(names) is None:
+        out.append("VAE")
+    return out
+
+
+def installed(engine: str | None = None) -> bool:
+    """The program and every model file of the variant (or of at least one variant) are there."""
+    if server_exe() is None:
+        return False
+    if engine:
+        return not missing_models(engine)
+    return any(not missing_models(e) for e in VARIANTS)
+
+
+def not_installed_text(engine: str) -> str:
+    if server_exe() is None:
+        return "The fast ACE-Step engine is not installed. Open Settings → AI Engines, tick it and press Install selected."
+    miss = missing_models(engine)
+    return ("These model files are missing: " + ", ".join(miss) + ". Open Settings → AI Engines and install again.") if miss else ""
+
+
+# ── request ───────────────────────────────────────────────────────────────────
+
+def build_request(song: dict, *, lm_model: str = "", synth_model: str = "", adapter: str = "",
+                  adapter_scale: float = 1.0) -> dict:
+    """The JSON body for /lm from the song dict the Create page fills (see music_gen._run_ace15_job)."""
+    lyrics = (song.get("lyrics") or "").strip()
+    if song.get("instrumental") or not lyrics:
+        lyrics = "[Instrumental]" if song.get("instrumental") else ""
+    from services.music_engines import LANG_CODES
+    raw_lang = (song.get("language") or "").strip().lower()
+    lang = LANG_CODES.get(raw_lang, raw_lang if len(raw_lang) == 2 else "unknown")
+    req: dict = {
+        "caption": song.get("caption") or "",
+        "lyrics": lyrics,
+        "duration": float(song.get("seconds") or 0),
+        "seed": int(song["seed"]) if song.get("seed") is not None else -1,
+        "output_format": "wav16",
+        "task_type": "text2music",
+    }
+    if lang and lang != "unknown":
+        req["vocal_language"] = lang
+    if song.get("bpm"):
+        req["bpm"] = int(song["bpm"])
+    if song.get("key"):
+        req["keyscale"] = str(song["key"])
+    ts = str(song.get("time_signature") or "").strip()
+    if ts:
+        req["timesignature"] = ts
+    if lm_model:
+        req["lm_model"] = lm_model
+    if synth_model:
+        req["synth_model"] = synth_model
+    if adapter:
+        req["adapter"] = adapter
+        req["adapter_scale"] = float(adapter_scale)
+    return req
+
+
+def audio_from_multipart(content_type: str, body: bytes) -> bytes:
+    """The first audio part of a multipart/mixed answer of /synth (the latent part after it is not needed)."""
+    if not content_type.lower().startswith("multipart/"):
+        if content_type.lower().startswith("audio/"):
+            return body
+        raise RuntimeError("The engine answered with %s instead of audio." % (content_type or "nothing"))
+    msg = BytesParser(policy=policy.HTTP).parsebytes(b"Content-Type: " + content_type.encode() + b"\r\n\r\n" + body)
+    for part in msg.iter_parts():
+        if (part.get_content_type() or "").startswith("audio/"):
+            data = part.get_payload(decode=True)
+            if data:
+                return data
+    raise RuntimeError("The engine answer had no audio part.")
+
+
+# ── the server process ────────────────────────────────────────────────────────
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        return s.getsockname()[1]
+
+
+class Server:
+    """ace-server for the length of one job."""
+
+    def __init__(self, models: str, adapters: str = "", log=print, exe: str | None = None, extra: list[str] | None = None):
+        self.exe = exe or server_exe()
+        if not self.exe:
+            raise RuntimeError("The fast ACE-Step engine is not installed.")
+        self.models, self.adapters, self.log = models, adapters, log
+        self.port = _free_port()
+        self.base = f"http://127.0.0.1:{self.port}"
+        self.proc: subprocess.Popen | None = None
+        self.extra = list(extra or [])
+        self.lines: list[str] = []
+
+    def start(self, timeout: float = 120.0) -> subprocess.Popen:
+        cmd = [self.exe, "--models", self.models, "--host", "127.0.0.1", "--port", str(self.port), "--max-batch", "1"]
+        if self.adapters and os.path.isdir(self.adapters):
+            cmd += ["--adapters", self.adapters]
+        device = os.environ.get("AMS_ACECPP_DEVICE", "").strip()
+        if device:
+            cmd += ["--device", device]
+        cmd += self.extra
+        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
+        self.proc = subprocess.Popen(cmd, cwd=os.path.dirname(self.exe), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                     creationflags=flags, **({"start_new_session": True} if sys.platform != "win32" else {}))
+        threading.Thread(target=self._read, daemon=True).start()
+        end = time.time() + timeout
+        while time.time() < end:
+            if self.proc.poll() is not None:
+                raise RuntimeError("The engine program stopped at start: " + self.tail())
+            try:
+                if self.get_json("/health", timeout=2).get("status") == "ok":
+                    return self.proc
+            except Exception:  # noqa: BLE001 - not up yet
+                time.sleep(0.4)
+        self.stop()
+        raise RuntimeError("The engine program did not start in time: " + self.tail())
+
+    def _read(self) -> None:
+        try:
+            for raw in self.proc.stdout:  # type: ignore[union-attr]
+                line = raw.decode("utf-8", "replace").rstrip()
+                if line:
+                    self.lines.append(line)
+                    del self.lines[:-60]
+                    self.log("[acestep.cpp] " + line)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def tail(self, n: int = 6) -> str:
+        return " | ".join(self.lines[-n:]) or "(no output)"
+
+    def stop(self) -> None:
+        p = self.proc
+        if p and p.poll() is None:
+            try:
+                p.terminate()
+                p.wait(timeout=5)
+            except Exception:  # noqa: BLE001
+                try:
+                    p.kill()
+                except Exception:  # noqa: BLE001
+                    pass
+
+    # HTTP -------------------------------------------------------------------
+
+    def _open(self, req: urllib.request.Request, timeout: float):
+        try:
+            return urllib.request.urlopen(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            body = e.read()[:400].decode("utf-8", "replace")
+            try:
+                body = json.loads(body).get("error", body)
+            except Exception:  # noqa: BLE001
+                pass
+            raise RuntimeError(f"Engine error {e.code}: {body}") from None
+        except (urllib.error.URLError, OSError) as e:      # the program ended while we were talking to it
+            time.sleep(0.3)
+            raise RuntimeError(f"The engine program does not answer ({e}): {self.tail()}") from None
+
+    def get_json(self, path: str, timeout: float = 30):
+        with self._open(urllib.request.Request(self.base + path), timeout) as r:
+            return json.loads(r.read())
+
+    def post_json(self, path: str, body, timeout: float = 60):
+        data = json.dumps(body).encode()
+        req = urllib.request.Request(self.base + path, data=data, headers={"Content-Type": "application/json"}, method="POST")
+        with self._open(req, timeout) as r:
+            return json.loads(r.read())
+
+    def job(self, path: str, body, on_wait=None, poll: float = 0.5, cancelled=None):
+        """Submit to /lm or /synth, wait for the job and return (content type, bytes) of its result."""
+        job_id = str(self.post_json(path, body)["id"])
+        started = time.time()
+        while True:
+            if cancelled and cancelled():
+                try:
+                    self.post_json(f"/job?id={job_id}&cancel=1", {}, timeout=5)
+                except Exception:  # noqa: BLE001
+                    pass
+                raise RuntimeError("Stopped.")
+            if self.proc is not None and self.proc.poll() is not None:
+                raise RuntimeError("The engine program stopped: " + self.tail())
+            st = self.get_json(f"/job?id={job_id}").get("status")
+            if st == "done":
+                break
+            if st in ("failed", "cancelled"):
+                raise RuntimeError(("Stopped." if st == "cancelled" else "The engine failed: " + self.tail()))
+            if on_wait:
+                on_wait(time.time() - started)
+            time.sleep(poll)
+        with self._open(urllib.request.Request(self.base + f"/job?id={job_id}&result=1"), 600) as r:
+            return r.headers.get("Content-Type", ""), r.read()
+
+
+# ── generation (same shape as music_engines.generate_ace15) ───────────────────
+
+GPU_LOST_WORDS = ("device lost", "device_lost", "vk_error", "out of device memory", "out of memory", "stopped")
+TRIES_PER_TAKE = 3
+
+
+def generate(song: dict, wav_path: str, on_stage=None, on_step=None, on_proc=None, log=print, on_warning=None,
+             more: list[dict] | None = None, on_done=None, engine: str = "ace-step-cpp", cancelled=None) -> float:
+    """Make the song (and every take in `more`) with acestep.cpp; `on_done(index, seconds)` after each take.
+
+    Older graphics cards sometimes lose the Vulkan device in the middle of a song ("device lost"): the engine program
+    ends. A take is then tried again with a fresh program (up to three tries); takes that are finished are kept."""
+    if engine not in VARIANTS:
+        raise ValueError("Unknown engine: %s" % engine)
+    why = not_installed_text(engine)
+    if why:
+        raise RuntimeError(why)
+    folder = models_dir()
+    names = _ggufs(folder)
+    lm, dit = pick_lm(names), pick_dit(names, engine)
+    takes = [{"seed": song.get("seed"), "out": wav_path}] + list(more or [])
+    adapter, adapters_dir, scale = "", "", 1.0
+    if song.get("lora_path"):
+        adapters_dir, adapter = os.path.dirname(song["lora_path"]), os.path.basename(song["lora_path"])
+        scale = float(song.get("lora_scale", 1.0))
+    stage = on_stage or (lambda *_: None)
+    state: dict = {"srv": None, "lm": "", "dit": ""}
+
+    def start() -> Server:
+        old = state["srv"]
+        if old is not None:
+            old.stop()
+        srv = Server(folder, adapters_dir, log=log)
+        state["srv"] = srv
+        proc = srv.start()
+        if on_proc:
+            on_proc(proc)
+        props: dict = {}
+        try:
+            props = srv.get_json("/props")
+        except Exception:  # noqa: BLE001 - only used to spell the file names the way the server lists them
+            pass
+        models = props.get("models", {}) if isinstance(props, dict) else {}
+
+        def spell(file: str | None, kind: str) -> str:
+            if not file:
+                return ""
+            for entry in models.get(kind, []) or []:
+                if _stem(entry).lower() == _stem(file).lower():
+                    return entry
+            return file
+
+        state["lm"], state["dit"] = spell(lm, "lm"), spell(dit, "dit")
+        return srv
+
+    def one_take(srv: Server, i: int, take: dict, prefix: str) -> float:
+        body = build_request(dict(song, seed=take["seed"]), lm_model=state["lm"], synth_model=state["dit"],
+                             adapter=adapter, adapter_scale=scale)
+        stage("render", prefix + "planning the song (lyrics and structure)")
+        _, raw = srv.job("/lm", body, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "planning the song, %d s" % s))
+        plan = json.loads(raw)
+        item = plan[0] if isinstance(plan, list) else plan
+        item.update(output_format="wav16", synth_model=state["dit"], seed=body["seed"])
+        if adapter:
+            item.update(adapter=adapter, adapter_scale=scale)
+        else:
+            item.pop("adapter", None)
+            item.pop("adapter_scale", None)
+        stage("render", prefix + "making the music")
+        ctype, raw = srv.job("/synth", item, cancelled=cancelled, on_wait=lambda s: stage("render", prefix + "making the music, %d s" % s))
+        audio = audio_from_multipart(ctype, raw)
+        os.makedirs(os.path.dirname(os.path.abspath(take["out"])), exist_ok=True)
+        with open(take["out"], "wb") as f:
+            f.write(audio)
+        return float(item.get("duration") or song.get("seconds") or 0)
+
+    first: float | None = None
+    try:
+        stage("load", "starting the fast ACE-Step engine")
+        srv = start()
+        log("[acestep.cpp] %s | LM %s | DiT %s | %s s" % (VARIANTS[engine][1], state["lm"], state["dit"], song.get("seconds")))
+        for i, take in enumerate(takes):
+            prefix = ("Song %d of %d: " % (i + 1, len(takes))) if len(takes) > 1 else ""
+            t0 = time.time()
+            for attempt in range(1, TRIES_PER_TAKE + 1):
+                try:
+                    secs = one_take(srv, i, take, prefix)
+                    break
+                except RuntimeError as e:
+                    text = (str(e) + " " + srv.tail()).lower()
+                    if (cancelled and cancelled()) or str(e) == "Stopped." or attempt == TRIES_PER_TAKE \
+                            or not any(w in text for w in GPU_LOST_WORDS):
+                        raise
+                    msg = "The graphics card failed during song %d (%s); the engine was started again and the song is tried again." % (
+                        i + 1, "device lost" if "lost" in text else "out of memory")
+                    log("[acestep.cpp] " + msg)
+                    if on_warning:
+                        on_warning(msg)
+                    stage("load", prefix + "restarting the engine after a graphics card error")
+                    time.sleep(2)
+                    srv = start()
+            log("[acestep.cpp] take %d ready in %.1f s" % (i + 1, time.time() - t0))
+            if i == 0:
+                first = secs
+            if on_done:
+                on_done(i, secs)
+    finally:
+        if state["srv"] is not None:
+            state["srv"].stop()
+    if first is None:
+        raise RuntimeError("The engine made no song.")
+    return first
