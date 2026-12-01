@@ -3,6 +3,12 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.22
+
+### Fixed
+
+- **Fast ACE-Step: "The engine answer had no audio part" on graphics cards with little memory.** The music model finished, but the last step (turning the song into sound) wanted 3.9 GB of graphics memory at once and a 4 GB card could not give it. The engine now works in smaller pieces for that step, sized from the graphics memory of your card (256 frames on 4 GB, 1024 on 12 GB and more), and if memory still runs out it starts again with half the size and tries the song again. A failure now says what happened ("The graphics card ran out of memory while making the song.") instead of an internal message.
+
 ## 1.0.21
 
 ### Fixed

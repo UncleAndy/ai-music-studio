@@ -1273,3 +1273,12 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 92.2 | Den Song anhören | Von Anfang an Musik (kein Leerlauf), Techno mit Acid, keine Stimme | | | 1.0.21 |
 | 92.3 | Dieselbe Eingabe mit **3 Versionen** | Alle drei Versionen kommen an, auch wenn die Karte einmal ausfällt (dann ein Hinweis) | | | 1.0.21 |
 | 92.4 | Dasselbe mit **Turbo, fast** und einmal mit Gesang und eigenem Text | Es wird gesungen; der Text ist erkennbar | | | 1.0.21 |
+
+## 93. Version 1.0.22: ACE-Step fast mit kleinen Stücken im letzten Schritt
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 93.1 | Update auf 1.0.22, Create: **XL Turbo, fast**, *Techno rave track mit acid sounds*, Instrumental, 60 s, **Create** | Der Song wird fertig (kein „no audio part“); nach den 8 Schritten kommt das Umwandeln in Klang ohne Speicherfehler | | | 1.0.22 |
+| 93.2 | Den Song anhören und in der Library ansehen | Von Anfang an Musik, Techno mit Acid, keine Stimme; Länge stimmt | | | 1.0.22 |
+| 93.3 | Settings → Hardware → *Show backend log file*, nach „VAE tiles of“ suchen | Dort steht „VAE tiles of 256 frames“ (4-GB-Karte); keine „FATAL“-Zeile | | | 1.0.22 |
+| 93.4 | Dasselbe mit **3 Versionen** | Alle drei Versionen kommen an; die Gesamtzeit passt zu etwa 2 Minuten pro Version | | | 1.0.22 |
