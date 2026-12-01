@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react'
+import { offloadAnalyze } from '../../audio/dsp/offload'
 import { api } from '../../lib/api'
 import { renderChain, TARGETS, type Chain } from '../../audio/master/chain'
 import { analyze, type Analysis } from '../../audio/master/dsp'
@@ -103,7 +104,7 @@ export function Mastering(): React.ReactElement {
       setBuffer(buf); setAfter(null); afterFor.current = null
       setMeasuring(true)
       await later()
-      const a = analyze(chansOf(buf), buf.sampleRate)
+      const a = await offloadAnalyze(chansOf(buf), buf.sampleRate)
       if (!gone) setABefore(a)
     })()
     return () => { gone = true }
@@ -128,7 +129,7 @@ export function Mastering(): React.ReactElement {
       const out = await renderChain(buf, c)
       if (v !== version.current) return null
       await later()
-      const a = analyze(chansOf(out), out.sampleRate)
+      const a = await offloadAnalyze(chansOf(out), out.sampleRate)
       if (v !== version.current) return null
       afterFor.current = { chain: c, buf: out }
       setAfter(out); setAAfter(a)

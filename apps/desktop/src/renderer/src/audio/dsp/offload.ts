@@ -6,11 +6,16 @@
 // copying) them would detach the memory the audio graph still uses. The freshly built results travel back by
 // transfer, which is free.
 import * as kernels from './kernels'
+import { analyze } from '../master/dsp'
+import type { Analysis } from '../master/dsp'
 
-export type Kernel = keyof typeof kernels
+export type Kernel = keyof typeof kernels | 'analyze'
 
 /** below this the round trip costs more than the loop itself (about 1 M samples = 20 s of one channel at 48 kHz) */
 export const OFFLOAD_SAMPLES = 1_000_000
+
+// what the worker can run: the pure kernels and the whole-file analysis of audio/master/dsp.ts
+const table = { ...kernels, analyze }
 
 let worker: Worker | null = null
 let started = false
@@ -44,7 +49,7 @@ function getWorker(): Worker | null {
 export async function offload(kind: Kernel, args: unknown[], transfer: Transferable[] = []): Promise<unknown> {
   const w = getWorker()
   if (!w) {
-    const fn = kernels[kind] as unknown as (...a: unknown[]) => unknown
+    const fn = table[kind] as unknown as (...a: unknown[]) => unknown
     return fn(...args)
   }
   const id = ++seq
@@ -54,7 +59,7 @@ export async function offload(kind: Kernel, args: unknown[], transfer: Transfera
       w.postMessage({ id, kind, args }, transfer)
     } catch (err) {
       pending.delete(id)
-      const fn = kernels[kind] as unknown as (...a: unknown[]) => unknown
+      const fn = table[kind] as unknown as (...a: unknown[]) => unknown
       resolve(fn(...args))
       void err
     }
@@ -69,6 +74,19 @@ export async function offloadLowShare(x: Float32Array, sr: number, f?: number): 
 
 export function offloadMixInto(L: Float32Array, R: Float32Array, l: Float32Array, r: Float32Array, gl: number, gr: number): Promise<[Float32Array, Float32Array]> {
   return offload('mixInto', [L, R, l, r, gl, gr], [L.buffer, R.buffer]) as Promise<[Float32Array, Float32Array]>
+}
+
+/**
+ * The whole-file analysis (LUFS with true peak, the loudness range, the clips) of audio/master/dsp.ts. Measured
+ * on the interface thread it costs about 340 ms for a minute of stereo and about 1.7 s for five minutes, which is
+ * exactly the freeze that was reported, frame for frame.
+ *
+ * The input is copied and the copy is transferred, because the original belongs to an AudioBuffer the audio graph
+ * is still using. The copy is a memcpy of tens of milliseconds against the seconds the analysis itself needs.
+ */
+export async function offloadAnalyze(channels: Float32Array[], sr: number): Promise<Analysis> {
+  const copies = channels.map((c) => c.slice())
+  return (await offload('analyze', [copies, sr], copies.map((c) => c.buffer))) as Analysis
 }
 
 export function offloadMixTracks(parts: Array<{ l: Float32Array; r: Float32Array; gl: number; gr: number }>, len: number): Promise<[Float32Array, Float32Array]> {

@@ -1,15 +1,19 @@
 // The worker that runs the heavy audio kernels off the interface thread. It only imports the pure kernels, so
 // nothing of Electron, the stores or the audio graph can leak in here.
 import * as kernels from './kernels'
+import { analyze } from '../master/dsp'
 
 type Req = { id: number; kind: string; args: unknown[] }
 
 const ctx = self as unknown as Worker
 
+// the pure kernels plus the whole-file analysis, which is what actually froze the window
+const table = { ...kernels, analyze }
+
 ctx.onmessage = (e: MessageEvent<Req>): void => {
   const { id, kind, args } = e.data
   try {
-    const fn = (kernels as unknown as Record<string, (...a: unknown[]) => unknown>)[kind]
+    const fn = (table as unknown as Record<string, (...a: unknown[]) => unknown>)[kind]
     if (typeof fn !== 'function') throw new Error('unknown kernel: ' + kind)
     const result = fn(...args)
     ctx.postMessage({ id, ok: true, result }, buffersOf(result))

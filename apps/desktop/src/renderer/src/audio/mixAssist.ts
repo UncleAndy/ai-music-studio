@@ -3,22 +3,22 @@
 // panning, a clash in the low end, the headroom. The measuring is done offline, without effects and sends (a
 // plugin or send changes the result a little), for the first minute of the song.
 import { analyze } from './master/dsp'
+import { offloadAnalyze } from './dsp/offload'
 import { beatToSec } from './timemap'
-import { isDrumSound } from './synth'
 import { projectEndBeat, renderClips, renderMidiGuide } from './engine'
 import { useProjectStore } from '../stores/project.store'
 import { useAudioStore } from '../stores/audio.store'
 import { insertDefaults } from './fx'
-import { nanoid } from 'nanoid'
 import { offloadMixTracks } from './dsp/offload'
+import { nanoid } from 'nanoid'
 import type { Project, Track } from '../types'
 
 export type Role = 'vocal' | 'drums' | 'bass' | 'music'
 
 export function roleOf(t: Pick<Track, 'name' | 'type' | 'sound'>): Role {
   if (t.type === 'vocal' || /vocal|gesang|voice|sing|stimme|vox|\brap\b/i.test(t.name)) return 'vocal'
-  if (isDrumSound(t.sound) || /drum|schlagz|beat|perc|kick|snare/i.test(t.name)) return 'drums'
-  if (t.sound === 'bass' || t.sound === '808' || t.sound === 'acid' || /bass/i.test(t.name)) return 'bass'
+  if (t.sound === 'drums' || /drum|schlagz|beat|perc|kick|snare/i.test(t.name)) return 'drums'
+  if (t.sound === 'bass' || t.sound === '808' || /bass/i.test(t.name)) return 'bass'
   return 'music'
 }
 
@@ -126,7 +126,7 @@ export async function measureMix(project: Project, progress: (text: string, pct:
     try {
       const buf = t.clips.some((c) => c.audioFile) ? await renderClips(project, t.clips.filter((c) => c.audioFile), 0, to) : await renderMidiGuide(project, t, 0, to)
       const data = [buf.getChannelData(0), buf.getChannelData(Math.min(1, buf.numberOfChannels - 1))]
-      const a = analyze(data, buf.sampleRate)
+      const a = await offloadAnalyze(data, buf.sampleRate)
       stats.push({ id: t.id, name: t.name, role: roleOf(t), lufs: a.integrated, low: lowShare(data[0], buf.sampleRate), volume: t.volume, pan: t.pan ?? 0 })
       bufs.push({ t, data, sr: buf.sampleRate })
     } catch (e) { console.warn('[mix assistant]', t.name, e) }
@@ -142,7 +142,7 @@ export async function measureMix(project: Project, progress: (text: string, pct:
       return { l: data[0], r: data[1], gl: Math.cos(((p + 1) * Math.PI) / 4) * t.volume * master, gr: Math.sin(((p + 1) * Math.PI) / 4) * t.volume * master }
     })
     const [L, R] = await offloadMixTracks(parts, len)
-    const a = analyze([L, R], sr)
+    const a = await offloadAnalyze([L, R], sr)
     mix = { lufs: a.integrated, truePeak: a.truePeak }
   }
   return { stats, mix, seconds: beatToSec(project, to) }

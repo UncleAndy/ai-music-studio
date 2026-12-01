@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { offloadAnalyze } from '../../audio/dsp/offload'
 import i18n from '../../i18n'
 import { tr } from '../../i18n/tr'
 import { masterPlayer } from '../../audio/master/player'
@@ -55,7 +56,7 @@ export function MasterAssistant({ buffer, after, before, chain, onApply, onEdit,
       // a second round measures the master (the song through the chain as it is set now)
       const src = onMaster && after ? after : buffer
       const ch = [src.getChannelData(0), src.getChannelData(1)]
-      const a = src === buffer && before ? before : analyze(ch, src.sampleRate)
+      const a = src === buffer && before ? before : await offloadAnalyze(ch, src.sampleRate)
       const song = measureBalance(ch, buffer.sampleRate)
       let ref: Balance | null = null
       if (refPath) {
