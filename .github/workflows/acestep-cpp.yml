@@ -37,6 +37,13 @@ jobs:
           version: 1.4.309.0
           cache: true
 
+      - name: SPIRV-Headers (the Vulkan part of ggml needs its CMake package)
+        shell: pwsh
+        run: |
+          & "$env:VCPKG_INSTALLATION_ROOT\vcpkg.exe" install spirv-headers --triplet x64-windows
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "SPIRV_PREFIX=$env:VCPKG_INSTALLATION_ROOT/installed/x64-windows" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+
       - name: Configure and build
         shell: pwsh
         working-directory: src
@@ -45,7 +52,9 @@ jobs:
             -DGGML_CPU_ALL_VARIANTS=ON `
             -DGGML_VULKAN=ON `
             -DGGML_BACKEND_DL=ON `
+            "-DCMAKE_PREFIX_PATH=$env:SPIRV_PREFIX" `
             --log-level=ERROR
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           cmake --build build-msvc --config Release -j $env:NUMBER_OF_PROCESSORS -- /v:minimal /consoleloggerparameters:ErrorsOnly
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
