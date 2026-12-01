@@ -24,3 +24,4 @@ middle, in the colours of the app, and understandable at first sight.
 |---|---|
 | `F-compressor.png` | Compressor: Threshold, Ratio, Knee left; gain-reduction needle in the middle; Attack, Release, Make-up, Mix right; plain-language hint under each knob, "?" for details, presets Glue / Punch / Gentle / Loud |
 | `G-master.png` | Master: Louder, Ceiling, Lookahead, Release left; level display (LUFS, true peak, limiter) in the middle; Target, Output, Dither, Width right; "Reach target" button, presets Streaming / Club / CD |
+| `H-multiband.png` | Multiband compressor: four bands (own colour, knobs, solo, GR LED) left and right, the analog needle for the total in the middle, crossovers to drag under it. All knobs are backlit (glowing ring, glowing pointer); F and G got the same lit knobs |
