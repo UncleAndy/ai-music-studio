@@ -1338,3 +1338,11 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 98.2 | Im Backend-Log: die Zeile „caption:“ der Planung | Ein sinnvoller Stil-Text statt Kauderwelsch, und „codes“ größer als 0 | | | 1.0.30 |
 | 98.3 | Einen zweiten Song nacheinander | Die Planung geht gleich auf den Prozessor (kein zweiter Versuch auf der Grafikkarte) | | | 1.0.30 |
 | 98.4 | Eine **LoRA** (z. B. die EDM-LoRA) wählen und erzeugen | Kein Absturz: ein Hinweis sagt, dass die LoRA mit dem 4-Bit-Modell auf dieser Karte nicht geht; der Song wird ohne sie fertig | | | 1.0.30 |
+
+## 99. Version 1.0.31: ACE-Step fast, Genre-Zusatz
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 99.1 | Update auf 1.0.31; Create: **XL Turbo, fast**, Stil nur *techno, acid, 132 bpm*, Instrumental, 60 s | Der Track klingt nach Techno (Vierviertel-Kick, Acid-Bass, Offbeat-Hi-Hats), nicht nach Synth-Pop | | | 1.0.31 |
+| 99.2 | Dasselbe mit einem anderen Genre (z. B. *house*, *drum and bass*, *ambient*) | Der Track passt zum Genre | | | 1.0.31 |
+| 99.3 | Einen Stil ohne bekanntes Genre (*sad piano ballad*) | Wird unverändert an das Modell gegeben, klingt wie bisher | | | 1.0.31 |

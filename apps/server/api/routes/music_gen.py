@@ -411,6 +411,10 @@ def _prepare_loop(req: GenerateMusicRequest, warnings: list[str]) -> None:
 
 def _compose_prompt(req: GenerateMusicRequest) -> str:
     parts = [req.prompt.strip()] if req.prompt.strip() else []
+    if parts and req.engine in ("ace-step-cpp", "ace-step-cpp-xl"):
+        # the fast engines: the typical features of the named genre are added (services/style_boost.py)
+        from services.style_boost import boost_style
+        parts = [boost_style(parts[0])]
     if req.acapella:
         parts.insert(0, ACAPELLA_TAGS)
     elif req.instrumental and req.engine in ("ace-step-cpp", "ace-step-cpp-xl"):
