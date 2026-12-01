@@ -1397,3 +1397,12 @@ Mit Mikrofon oder Audio-Interface und MIDI-Keyboard.
 | 106.1 | Create: XL Turbo schnell; Regler **Schritte** auf 32 stellen, *techno, acid, 132 bpm* | Im Log „steps=32“; die Musik braucht etwa 4× so lange wie mit 8 | | | 1.0.38 |
 | 106.2 | Klingt der Track mit 32 besser/mehr nach Techno als mit 8? | Notieren | | | 1.0.38 |
 | 106.3 | Engine ACE-Step 1.5 wählen | Regler bleibt auf 8 gesperrt | | | 1.0.38 |
+
+## 107. Version 1.0.39: Genre-Chips, Planung abschaltbar
+
+| Nr. | Schritt | Erwartet | Ergebnis | Notiz | Version |
+|---|---|---|---|---|---|
+| 107.1 | Create: unter dem Stil-Feld ansehen | Immer da: techno, rock, pop, edm, soul, jazz, metal, country, latin (+ 3 wechselnde); Pfeil zeigt andere | | | 1.0.39 |
+| 107.2 | Klick auf ein Chip | Das Genre wird an den Stil angehängt | | | 1.0.39 |
+| 107.3 | XL Turbo schnell; Parameter → „Let the model think“ **aus**; *techno, acid, 132 bpm* | Im Log kein `/lm`, nur Synth; schneller; Beat vorhanden? Notieren | | | 1.0.39 |
+| 107.4 | Dasselbe mit „think“ **an** | Wie 1.0.37 | | | 1.0.39 |

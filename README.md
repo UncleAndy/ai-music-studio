@@ -33,9 +33,9 @@ AI Music Studio is free and stays free, made in my spare time. If it saves you t
 
 ## What's new
 
-### New in 1.0.38: Steps slider for fast ACE-Step
+### New in 1.0.39: genre chips, planning switch
 
-- **Create:** the Steps slider works for the fast ACE-Step models (8 to 50, default 8).
+- **Create:** the genre chips always include techno, rock, pop, edm, soul, jazz, metal, country and latin; for fast ACE-Step the planning step can be switched off (Let the model think) and the Steps slider works (8 to 50, default 8).
 - **Fast ACE-Step** (since 1.0.37) makes a song instrumental by itself when the style says "no vocals" or names techno, trance, ambient and similar genres and no lyrics are written (before, the planning step invented babbling vocals).
 - **Create** (since 1.0.36): genre chips for rock, pop, edm, soul, jazz, metal, country and latin; fast ACE-Step adds the typical features of each and makes techno darker and harder.
 - **Fast ACE-Step** (since 1.0.35) plans the song on the processor on cards without fast 16-bit maths (no more babble), switches flash attention off by itself on graphics cards that calculate it wrongly (older Radeons), and asks for a prominent bassline in techno, acid and other dance styles; it needs no setting.

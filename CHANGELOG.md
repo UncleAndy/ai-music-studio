@@ -3,6 +3,13 @@
 What changed in each version of AI Music Studio. The release workflow puts the section of the released version
 on its GitHub release page, so every version needs a `## <version>` section here before it is released.
 
+## 1.0.39
+
+### New
+
+- **Create: the genre chips under the style field always include techno, rock, pop, edm, soul, jazz, metal, country and latin** (they wrap onto a second line), followed by three changing ones; the arrow button shows other changing ones.
+- **Fast ACE-Step: the planning step can be switched off in Create** (Parameters → Let the model think). Off: faster, and the music model works from your style text alone (with the genre features). If the planned songs miss the style (no beat), try it. It is on by default.
+
 ## 1.0.38
 
 ### New
