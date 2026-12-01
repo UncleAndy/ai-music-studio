@@ -97,6 +97,12 @@ after his trip); the plugin-host crash on the first scan still lacks a user log;
 3. Prepare the emails to the blogs (short: what it is, why it is different – local, free, open source –, video link,
    download link, one screenshot).
 
+## Next after the ACE-Step fast test (owner, 01.12.2026)
+
+When the fast ACE-Step engine is tested successfully (the techno prompt sounds like techno with 1.0.25, test plan 95), the owner wants a **small
+redesign of Mastering**: use the space better and make it look more professional. Standing rule (CLAUDE.md): show **5 different modern layout
+proposals as pictures (mock-ups)** first, then build the one the owner chooses. Do not start it before the ACE-Step test is done and the owner says so.
+
 ## Fast ACE-Step (acestep.cpp, owner 01.12.2026)
 
 Built on 01.12.: engine "ACE-Step fast" (Settings → AI Engines), models `ace-step-cpp-xl` (XL Turbo Q4) and `ace-step-cpp` (Turbo Q4),
